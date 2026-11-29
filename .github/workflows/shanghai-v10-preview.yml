@@ -1,0 +1,30 @@
+name: Attach signed Shanghai V10 development preview
+on:
+  push:
+    branches: [delivery/v10-blueprint-preview-build21]
+    paths: [.github/workflows/shanghai-v10-preview.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify and publish development preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=v10-blueprint-preview-build21
+          apk=Shanghai-Skyline-V10-ARM64-Development-Preview.apk
+          src="https://media.githubusercontent.com/media/$GITHUB_REPOSITORY/$GITHUB_SHA"
+          curl --fail --location --retry 3 --max-time 300 --output "$apk" "$src/$apk"
+          printf '%s  %s\n' 'c66c3b1d6b690bc18409b2081b3a9472d90912d7483fa519a873abf03845f1d7' "$apk" > SHA256SUMS
+          sha256sum --check SHA256SUMS
+          unzip -tq "$apk"
+          if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            curl --fail --location --retry 2 --output RELEASE_NOTES.md "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/RELEASE_NOTES.md"
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target 47cc892e1aaf7c3fe8762cf8ebfec4aac7982348 --title 'V10 图纸返工 · Android 开发预览' --notes-file RELEASE_NOTES.md --prerelease
+          fi
+          gh release upload "$tag" "$apk" SHA256SUMS --repo "$GITHUB_REPOSITORY"
