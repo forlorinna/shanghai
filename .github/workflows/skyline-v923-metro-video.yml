@@ -1,0 +1,31 @@
+name: Attach verified V9.2.3 metro recordings
+on:
+  push:
+    branches:
+      - release/skyline-v9.2.3-metro-video
+    paths:
+      - .github/workflows/skyline-v923-metro-video.yml
+permissions:
+  contents: write
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify and attach both continuous recordings
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://raw.githubusercontent.com/forlorinna/shanghai/108747407fa5cf753dbfa535b59a761e3b4ba6b2/Shanghai-OpenWorld/docs/metro-evidence
+          for line in 2 14; do
+            file="Shanghai-Metro-Line-$line.mp4"
+            curl --fail --location --retry 2 --max-time 100 --output "$file" "$base/$file"
+          done
+          cat > VIDEO_SHA256SUMS <<'SUM'
+          69af021b3477c02e577432704b882e7cb149b9b7e81140e6dd1b18a107d44224  Shanghai-Metro-Line-2.mp4
+          52f66bc57e01507b26c149443ad2ad9a8065d496501e6234bc2794a38d46233e  Shanghai-Metro-Line-14.mp4
+          SUM
+          sha256sum --check VIDEO_SHA256SUMS
+          gh release upload skyline-v9.2.3 Shanghai-Metro-Line-2.mp4 Shanghai-Metro-Line-14.mp4 VIDEO_SHA256SUMS --repo forlorinna/shanghai
