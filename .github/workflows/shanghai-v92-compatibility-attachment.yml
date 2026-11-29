@@ -1,0 +1,24 @@
+name: Attach Shanghai V9.2.4 compatibility APK
+on:
+  push:
+    branches: [delivery/v92-compatibility-apk]
+    paths: [.github/workflows/shanghai-v92-compatibility-attachment.yml]
+permissions:
+  contents: write
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify and attach compatibility APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk=Shanghai-Skyline-V9.2.4-ARM64-Compatibility.apk
+          curl --fail --location --retry 2 --max-time 240 --output "$apk" "https://media.githubusercontent.com/media/$GITHUB_REPOSITORY/$GITHUB_SHA/$apk"
+          printf '%s  %s\n' '3bc4adcc46d7349164e803d22b0045ecb61572e875aa0ce24bb5a72f08c4ffff' "$apk" > "${apk}.sha256"
+          sha256sum --check "${apk}.sha256"
+          unzip -tq "$apk"
+          gh release upload skyline-v9.2.3 "$apk#V9.2.4 compatibility APK (ARM64)" "${apk}.sha256" --repo "$GITHUB_REPOSITORY"
