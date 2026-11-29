@@ -29,10 +29,11 @@ preset = (root / 'export_presets.cfg').read_text()
 code = re.search(r'^version/code=(\d+)$', preset, re.M).group(1)
 version = re.search(r'^version/name="([^"]+)"$', preset, re.M).group(1)
 compat = "--compat" in sys.argv[2:]
+preview = "--preview" in sys.argv[2:]
 if compat:
     from repack_android_compat import CODE, VERSION
 
-    code, version = (code if "--preview" in sys.argv[2:] else str(CODE)), VERSION
+    code, version = (code if preview else str(CODE)), VERSION
     legacy = query('apksigner', 'verify', '--min-sdk-version', '23', '--max-sdk-version', '23',
                    '--verbose', str(apk))
     assert "Verified using v1 scheme (JAR signing): true" in legacy
@@ -64,7 +65,7 @@ with ZipFile(apk) as pack:
                      'assets/maps/chunks/skyline.scn', 'assets/assets/licenses/V07-ASSET-MANIFEST.txt', 'assets/assets/licenses/V04-ASSET-CREDITS.txt']:
         assert required in names, required
     chunks = [name for name in names if name.startswith('assets/maps/chunks/') and name.endswith('.scn')]
-    assert len(chunks) == 141, len(chunks)
+    assert len(chunks) == (142 if preview else 141), len(chunks)
     reality = json.loads(pack.read("assets/maps/reality/index.json"))
     assert len(reality["buildings"]) >= 12
     if "--integrated" in sys.argv[2:]:
@@ -75,8 +76,11 @@ with ZipFile(apk) as pack:
         for model in ("asia_bund1", "shanghai_club_bund2"):
             for lod in ("near", "far"):
                 assert any(f"/{model}_{lod}.glb-" in name and name.endswith(".scn") for name in names), (model, lod)
-    if "--preview" in sys.argv[2:]:
-        for model in ("ioniq5_v10", "ioniq5_v10_traffic"):
+    if preview:
+        transport = json.loads(pack.read("assets/maps/transport_v9.json"))
+        assert transport["stations"]["tiantong"]["exit"]["ref"] == "3"
+        assert transport["stations"]["pudong14"]["exit"]["ref"] == "2"
+        for model in ("ioniq5_v10", "ioniq5_v10_traffic", "swfc_mid"):
             assert any(f"/{model}.glb-" in name and name.endswith(".scn") for name in names), model
     for tile in reality["tiles"] + ["skyline"]:
         assert f"assets/maps/reality/{tile}.scn" in names, tile
@@ -135,5 +139,5 @@ with ZipFile(apk) as pack:
         print(f'PASS {lib}: ARM64, V7-style compressed and extractable, 16 KiB ELF segments')
 with apk.open('rb') as stream:
     digest = hashlib.file_digest(stream, 'sha256').hexdigest()
-print('PASS original release signature, Android 16 target, landscape, permission allowlist, renderer routes, ETC2 texture and 141 city scenes')
+print(f'PASS original release signature, Android 16 target, landscape, permission allowlist, renderer routes, ETC2 texture and {len(chunks)} city scenes')
 print(f'SHA256 {digest}')
