@@ -265,7 +265,8 @@ func _spawn(at: Vector3, limit: int, walk: bool) -> void:
 		node.scale = Vector3.ONE * randf_range(0.91, 1.05)
 	else:
 		node = Car.new()
-		node.create(game, [0, 0, 1, 2, 3, 3, 4, 5].pick_random(), PAINT.pick_random(), true, true)
+		var models := [0, 0, 1, 2, 3, 3, 4, 5, Car.IONIQ_5]
+		node.create(game, models.pick_random(), PAINT.pick_random(), true, true)
 	add_child(node)
 	node.position = Vector3(p.x, 0.04, p.y)
 	entry.node = node

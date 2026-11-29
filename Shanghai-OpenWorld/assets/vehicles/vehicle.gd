@@ -30,6 +30,8 @@ var driver_door: Node3D
 var door_closed := Basis.IDENTITY
 var cabin_wheel: Node3D
 var cabin_wheel_rest := Basis.IDENTITY
+var ev_speed_display: Label3D
+var ev_gear_display: Label3D
 var paint_surfaces := []
 var indicator_materials := []
 var model_headlights: Array[BaseMaterial3D] = []
@@ -65,11 +67,12 @@ func create(context, model: int, color: Color, is_traffic := false, stripped := 
 	hit.position.y = shape.size.y * 0.5 + 0.014
 	add_child(hit)
 	add_child(shell)
-	if variant == IONIQ_5 and not stripped:
-		imported = Ioniq.mount(self)
+	if variant == IONIQ_5:
+		imported = Ioniq.mount(self,stripped)
 		if imported:
 			Imported.repaint(self)
-			Art.contact(self,Vector2(size.x*1.46,size.z*1.09))
+			if not stripped:
+				Art.contact(self,Vector2(size.x*1.46,size.z*1.09))
 	else:
 		imported = Imported.mount(self,stripped)
 	if not imported:

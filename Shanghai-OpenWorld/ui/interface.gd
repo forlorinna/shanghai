@@ -10,8 +10,8 @@ const MUTED := Color("#a6bdc3")
 const HONEY := Color("#efba87")
 const AQUA := Color("#a0dfd7")
 const DARK := Color("#101923")
-const MODEL_ZH := ["轿车", "SUV", "跑车", "出租车", "公交车", "摩托车", "警车", "IONIQ 5 · 测试"]
-const MODEL_EN := ["Sedan", "SUV", "Sports car", "Taxi", "Bus", "Motorcycle", "Police", "IONIQ 5 · Preview"]
+const MODEL_ZH := ["轿车", "SUV", "跑车", "出租车", "公交车", "摩托车", "警车", "IONIQ 5"]
+const MODEL_EN := ["Sedan", "SUV", "Sports car", "Taxi", "Bus", "Motorcycle", "Police", "IONIQ 5"]
 const PRICE := [0, 320, 740, 210, 650, 235, 999, 730]
 var game
 var screen := ""
@@ -864,8 +864,6 @@ func _garage() -> void:
 	col.add_child(_label(t("余额  ", "Balance  ") + "¥%s" % game.money, 16, AQUA))
 	var list := _scroll(col)
 	for i: int in [0,1,2,3,4,5,Car.IONIQ_5]:
-		if i == Car.IONIQ_5 and not game.sandbox:
-			continue
 		var name := t(MODEL_ZH[i], MODEL_EN[i])
 		var owned: bool = game.owned.has(i) or game.sandbox
 		var text := name + t("   召唤", "   Summon") if owned else name + "   ¥%s" % PRICE[i]

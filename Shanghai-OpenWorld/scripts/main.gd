@@ -253,7 +253,7 @@ func begin(mode: String) -> void:
 		enter_vehicle(vehicle)
 	else:
 		var road: Dictionary = streets.spawn_space(pos)
-		spawn_car(0, road.pos, road.yaw, Color("#343e4c"))
+		spawn_car(Car.IONIQ_5, road.pos, road.yaw, Color("#59636f"))
 		var shoulder := Basis(Vector3.UP, float(road.yaw)).x * 3.0
 		var parking: Vector3 = road.pos + shoulder + Vector3.UP * 0.12
 		if world.in_bounds(parking) and not world.is_water(parking):
