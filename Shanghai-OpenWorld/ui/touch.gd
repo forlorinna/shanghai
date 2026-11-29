@@ -38,7 +38,16 @@ func _process(_delta: float) -> void:
 	var swap: bool = game.settings.lefty
 	base = Vector2(margin + 45.0, size.y - margin - 37.0 + y_offset)
 	buttons.clear()
-	if game.driving == null:
+	if game.player.flight.active:
+		_button("flight_up", "↑", right_x - 9, size.y - 100 + y_offset, 34)
+		_button("flight_down", "↓", right_x - 86, size.y - 78 + y_offset, 29)
+		_button("flight_faster", "+", right_x - 12, size.y - 190 + y_offset, 29)
+		_button("flight_slower", "−", right_x - 95, size.y - 160 + y_offset, 26)
+		_button("flight_hover", game.bi("悬停", "HOLD"), right_x - 164, size.y - 104 + y_offset, 25)
+		_button("flight_glide", game.bi("滑翔", "GLIDE"), right_x - 99, size.y - 234 + y_offset, 27)
+		_button("flight", game.bi("降落", "LAND"), right_x - 12, size.y - 255 + y_offset, 25)
+	elif game.driving == null:
+		_button("flight", game.bi("飞行", "FLY"), right_x - 100, size.y - 311 + y_offset, 24)
 		_button("jump", "↑", right_x - 20, size.y - 111.0 + y_offset, 35)
 		_button("sprint", game.bi("跑", "RUN"), right_x - 104, size.y - 78.0 + y_offset, 29)
 		_button("crouch", game.bi("蹲", "DUCK"), right_x - 117, size.y - 154 + y_offset, 27)

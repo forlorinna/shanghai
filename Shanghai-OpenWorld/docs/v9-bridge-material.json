@@ -1,0 +1,48 @@
+{
+  "asset_id": "rusty_painted_metal",
+  "provider": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/rusty_painted_metal",
+  "license": "CC0-1.0",
+  "authors": [
+    "Amal Kumar"
+  ],
+  "runtime_binding": "waibaidu_v9 / painted truss steel",
+  "files": [
+    {
+      "path": "assets/runtime/textures/v7_bridge_steel_albedo.jpg",
+      "bytes": 471866,
+      "sha256": "b086937b45c3628116a838363364a29bd3c5d2542cff906ec1d92d681ee80e15",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_painted_metal/rusty_painted_metal_diff_1k.jpg",
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "source_md5": "3846f5567b6e7985b275a6b3867a648f",
+      "channel": "albedo"
+    },
+    {
+      "path": "assets/runtime/textures/v7_bridge_steel_normal.jpg",
+      "bytes": 484158,
+      "sha256": "f3372e2f60517df2d0e02c1472eb24071d95182d771c30b7ecd8e1b5142768bb",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_painted_metal/rusty_painted_metal_nor_gl_1k.jpg",
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "source_md5": "b5a2c2b08219304dcd4e0b00837f3e2d",
+      "channel": "normal"
+    },
+    {
+      "path": "assets/runtime/textures/v7_bridge_steel_arm.jpg",
+      "bytes": 372615,
+      "sha256": "cd3ef3750348bd8afa552ac41120310f740cd4bfd3c303d81e68e3100bdf7fdd",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_painted_metal/rusty_painted_metal_arm_1k.jpg",
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "source_md5": "fdbc2e55370ea387899e25d84c49b203",
+      "channel": "arm"
+    }
+  ]
+}

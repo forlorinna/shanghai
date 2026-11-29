@@ -34,8 +34,10 @@ LANDMARKS = [
     ('convention', '上海国际会议中心', 'International Convention Center', '40778072', (121.49284, 31.24131)),
     ('peace', '和平饭店', 'Peace Hotel', '177998986', (121.48455, 31.24114)),
     ('customs', '江海关大楼', 'Customs House', '476149343', (121.48532, 31.23872)),
+    ('hsbc', '外滩汇丰银行大楼', 'Former HSBC Building', '476149515', (121.4857569, 31.2380045)),
     ('bridge', '外白渡桥', 'Waibaidu Bridge', '27498117', (121.48575, 31.24531)),
     ('wharf', '十六铺码头', 'Shiliupu Wharf', '530696824', (121.49220, 31.23140)),
+    ('aurora', '震旦国际大楼', 'Aurora Plaza', '', (121.49526, 31.23654)),
     ('bund', '外滩', 'The Bund', '', (121.48681, 31.24007)),
     ('nanjing', '南京东路', 'East Nanjing Road', '', (121.48348, 31.24062)),
     ('green', '陆家嘴中心绿地', 'Lujiazui Central Green', '', (121.49962, 31.24013)),
@@ -55,7 +57,7 @@ DRIVE = {'motorway': 13, 'trunk': 12, 'primary': 11, 'secondary': 9,
 WALK = {'footway': 1.8, 'pedestrian': 4.0, 'cycleway': 2.2, 'path': 1.35,
         'steps': 1.8, 'track': 2.8}
 REPLACE = {row[3] for row in LANDMARKS[:6]}
-REPLACE.update(('177998987', '177998982'))
+REPLACE.update(('177998987',))
 SKYWALK_GEOMETRY = {'48876367', '104441053', '166125936', '166125933', '166125934', '104441056'}
 
 
@@ -253,21 +255,17 @@ def main():
 
     water = unary_union(river)
     green = unary_union(parks).difference(water)
-    for section, bucket in tiles.values():
-        bucket['ground'] = triangles(section.difference(water))
-        bucket['water'] = triangles(section.intersection(water))
-        bucket['park'] = triangles(section.intersection(green))
-
+    road_layers = defaultdict(lambda: defaultdict(list))
+    marking_candidates = []
     for road, width, is_drive, altitude, ident, highway in sorted(graphics, key=lambda row: row[2]):
         rank = 3 if highway in ('motorway', 'trunk', 'primary') else (2 if width >= 6 else 1)
         road_shape = road.buffer(width * 0.5, cap_style='round', join_style='round').simplify(0.14)
         clipped = road_shape if altitude > 0 else road_shape.difference(water)
         if is_drive:
             curb = road.buffer(width * 0.5 + 1.1, cap_style='round', join_style='round').simplify(0.22)
-            distribute('road', curb if altitude > 0 else curb.difference(water), [0, altitude + 0.022])
-        distribute('road', clipped, [rank if is_drive else 4, altitude + 0.036 + rank * 0.003])
+            road_layers[altitude][0].append(curb)
+        road_layers[altitude][rank if is_drive else 4].append(clipped)
         if altitude > 0:
-            distribute('deck', clipped, [altitude + 0.05])
             if ident != '27498117':
                 d = 6
                 while d < road.length - 3:
@@ -283,7 +281,7 @@ def main():
                 a, b = road.interpolate(d), road.interpolate(d + 2.4)
                 if boundary.contains(a) and (altitude > 0 or not water.covers(a)):
                     tile = (math.floor(a.x / SIZE), math.floor(a.y / SIZE))
-                    tiles[tile][1]['marks'].append([*xy(a.coords[0]), *xy(b.coords[0]), altitude + 0.063])
+                    marking_candidates.append((tile, altitude, a, b))
                 d += 9
         if is_drive and width >= 7 and road.length > 25 and altitude == 0:
             d = 10 + int(ident) % 13
@@ -296,6 +294,65 @@ def main():
                         tile = (math.floor(pole.x / SIZE), math.floor(pole.y / SIZE))
                         tiles[tile][1]['lamps'].append([*xy(pole.coords[0]), round(math.atan2(v[0], v[1]), 2)])
                 d += 34
+
+    # Resolve every surface level before slicing by tile. Adjacent tile polygons
+    # share clipped edges, while carriageways, paths, shoulders and park never stack.
+    markings_by_level = {}
+    ground_coverage = Polygon()
+    overlap_before = 0.0
+    for altitude, layers in road_layers.items():
+        covered = water if altitude == 0 else Polygon()
+        drive = unary_union([shape for rank in (1, 2, 3) for shape in layers[rank]])
+        markings_by_level[altitude] = drive.difference(water) if altitude == 0 else drive
+        for rank in (3, 2, 1, 4, 0):
+            union = unary_union(layers[rank])
+            overlap_before += max(0.0, sum(shape.area for shape in layers[rank]) - union.area)
+            unique = union.difference(covered)
+            distribute('road', unique, [rank, altitude + (0.044 if rank in (1, 2, 3) else 0.022)])
+            covered = covered.union(unique)
+        if altitude == 0:
+            ground_coverage = covered
+    # The existing OSM shoreline locates the west-bank demonstration strip.
+    # Width and surface are approximations checked against the public promenade photos.
+    bund_reach = box(-1275, -593, -995, -348)
+    promenade = water.buffer(13.2).difference(water).intersection(bund_reach).difference(ground_coverage)
+    distribute('promenade', promenade)
+    for shore in parts(water.boundary.intersection(bund_reach), 'LineString'):
+        centerline = shore.simplify(.65)
+        for a, b in zip(centerline.coords, list(centerline.coords)[1:]):
+            edge = LineString((a,b))
+            for index in range(max(1, math.ceil(edge.length / 3.0))):
+                count = max(1, math.ceil(edge.length / 3.0))
+                first, last = [edge.interpolate(j/count, normalized=True) for j in (index,index+1)]
+                if first.distance(last) < .25:
+                    continue
+                at = edge.interpolate((index+.5)/count, normalized=True)
+                corners = [edge.parallel_offset(.42, side).interpolate((index+.5)/count, normalized=True)
+                           for side in ('left','right')]
+                inside = next((c for c in corners if promenade.covers(c)), None)
+                if inside is None:
+                    continue
+                dx, dz = inside.x-at.x, inside.y-at.y
+                ix, iz = math.floor(inside.x/SIZE), math.floor(inside.y/SIZE)
+                tiles[ix,iz][1]['bund_rail'].append([*xy((first.x+dx,first.y+dz)), *xy((last.x+dx,last.y+dz)),dx,dz])
+    for section, bucket in tiles.values():
+        land = section.difference(water)
+        bucket['land'] = triangles(land)
+        bucket['ground'] = triangles(land.difference(ground_coverage).difference(green).difference(promenade))
+        bucket['water'] = triangles(section.intersection(water))
+        bucket['park'] = triangles(section.intersection(green).difference(ground_coverage).difference(promenade))
+    seen_marks = set()
+    for tile, altitude, a, b in marking_candidates:
+        # Reject markings at junctions where they fall off the resolved carriageway.
+        shape = LineString((a, b))
+        if not markings_by_level[altitude].covers(shape.buffer(.075)):
+            continue
+        key = (altitude, *sorted((tuple(xy(a.coords[0])), tuple(xy(b.coords[0])))))
+        if key in seen_marks:
+            continue
+        seen_marks.add(key)
+        tiles[tile][1]['marks'].append([*xy(a.coords[0]), *xy(b.coords[0]), altitude + 0.072])
+    print(f'Resolved {overlap_before:.1f} m² intra-layer road overlap and retained {len(seen_marks)} unique lane segments')
 
     # Street objects supplement mapped corridors. Place furniture off the drive line
     # and reject candidates inside a building or the river.
@@ -371,7 +428,7 @@ def main():
     landmarks = []
     for key, zh, en, ident, position in LANDMARKS:
         point = metre(*position)
-        if ident.isdigit() and int(ident) in nodes and key in ('customs', 'wharf'):
+        if ident.isdigit() and int(ident) in nodes and key in ('customs', 'wharf', 'hsbc'):
             point = nodes[int(ident)]
         landmarks.append([key, zh, en, xy(point)])
     tunnel = route_from(('479210212','484295023','484295022','479210211','484295019','484295016','484295017'), ways, nodes)

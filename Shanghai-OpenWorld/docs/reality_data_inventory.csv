@@ -1,0 +1,15 @@
+asset_id,provider_or_creator,scope,view_or_type,source_url,reference_date,license,download_state,coverage_or_notes
+osm:way:27498117,OpenStreetMap contributors,Waibaidu Bridge,bridge and endpoint nodes,https://api.openstreetmap.org/api/0.6/way/27498117/full,2026-11-28,ODbL 1.0,public API verified,both ends agree with archived nodes
+waibaidu:archive-section,Shanghai Municipal Archives,Waibaidu Bridge,side elevation,https://www.shda.gov.cn/office-utils-data/202601/20260120/20260120bde80294.009.jpeg,1977,reference only,reviewed in scratch,11 proportional truss bays per span
+waibaidu:archive-aerial,Shanghai Municipal Archives,Waibaidu Bridge,night aerial,https://www.shda.gov.cn/office-utils-data/202601/20260120/20260120bde80294.011.jpeg,2021,reference only,reviewed in scratch,bridge and adjacent banks
+waibaidu:hongkou,Shanghai Hongkou district government,Waibaidu Bridge,width and two-span measurements,https://www.shhk.gov.cn/xwzx/002006/20190916/d01352cc-cf6f-4e80-a001-50367ee64319.html,2019-09-16,reference only,viewed,metric numbers with conflicting historical sources
+skywalk:existing,Shanghai government,Lujiazui,official field visit and connection description,https://www.shanghai.gov.cn/nw15343/20250106/5664fd06ca3d41f791e4dc09fb5644e8.html,2025-01-06,reference only,viewed,existing structure
+skywalk:proposed,Shanghai government,Lujiazui,planning status,https://www.shanghai.gov.cn/nw4411/20261026/6ec2411da6db40b6846b2979f4587f9e.html,2026-10-26,reference only,viewed,future work not included
+metro:name,Shanghai government,South Pudong Road,official station name change,https://www.shanghai.gov.cn/nw4411/20240922/f5fd81dbfe9244a298fd13806c993ca3.html,2024-09-22,reference only,viewed,formerly Dongchang Road
+metro:lujiazui,MetroMan,Lujiazui,public passenger information,https://metroman.cc/cities/shanghai/stations/lujiazui/guide,,reference only,viewed,supplementary only
+tower:jinmao,SOM,Jin Mao Tower,design and exterior reference,https://www.som.com/projects/jin-mao-tower/,,reference only,HTTP 200,four sides and roof still lack full independent comparison
+tower:swfc,KPF,Shanghai World Financial Center,design and exterior reference,https://www.kpf.com/project/shanghai-world-financial-center,,reference only,HTTP 200,opening tested independently in Blender
+tower:shanghai,Gensler,Shanghai Tower,design and exterior reference,https://www.gensler.com/projects/shanghai-tower,,reference only,HTTP 200,four sides and roof still lack full independent comparison
+rusty_painted_metal,Amal Kumar via Poly Haven,Waibaidu Bridge,Albedo NormalGL ARM,https://polyhaven.com/a/rusty_painted_metal,,CC0-1.0,downloaded hashed decoded and applied,1024 textures
+gs:plant,Marcel Padilla,non-Shanghai demo,phone video Gaussian scan,https://github.com/marcelpadilla/splats/tree/data-2026-08-11/data/plant,2026-07-23,CC-BY-4.0,downloaded verified and rendered in isolated lab,113648 gaussians outside APK
+gs:shanghai,Unverified,Lujiazui and Bund,multi-view training or photogrammetry,,,No redistributable source verified,BLOCKED_DATA,0 km2

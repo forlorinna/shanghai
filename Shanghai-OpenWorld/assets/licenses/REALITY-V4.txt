@@ -1,0 +1,6 @@
+Reality V4 data and materials
+OpenStreetMap contributors, ODbL 1.0 — road geometry, water and building footprints
+https://www.openstreetmap.org/copyright
+Poly Haven, CC0 1.0 — Jan Burghardt: Pavement 05; Dimitrios Savva: Granite Wall;
+Kirill Sannikov: Painted Wooden Bench. https://polyhaven.com/license
+Palace Hotel and Shanghai World Financial Center models are original reference reconstructions.

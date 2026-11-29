@@ -1,6 +1,6 @@
 extends Node
 
-const SAMPLES := ["motor", "horn", "impact", "step", "skid", "rain", "river", "ambience", "thunder", "complete", "ferry", "night"]
+const SAMPLES := ["motor", "horn", "impact", "step", "skid", "rain", "river", "ambience", "thunder", "complete", "ferry", "night", "flight_wind"]
 var samples: Dictionary = {}
 var emitters: Array[AudioStreamPlayer3D] = []
 var position_index := 0
@@ -13,7 +13,7 @@ func start() -> void:
 			AudioServer.set_bus_name(AudioServer.get_bus_count() - 1, bus)
 	for sample in SAMPLES:
 		var stream: AudioStreamWAV = load("res://assets/audio/%s.wav" % sample)
-		if sample in ["motor", "rain", "river", "ambience", "night"]:
+		if sample in ["motor", "rain", "river", "ambience", "night", "flight_wind"]:
 			stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
 			stream.loop_end = int(stream.get_length() * stream.mix_rate) - 1
 		samples[sample] = stream
@@ -24,7 +24,7 @@ func start() -> void:
 		thing.unit_size = 14
 		add_child(thing)
 		emitters.append(thing)
-	for sample in ["ambience", "rain", "river", "night"]:
+	for sample in ["ambience", "rain", "river", "night", "flight_wind"]:
 		var player := AudioStreamPlayer.new()
 		player.bus = &"Music" if sample == "night" else &"City"
 		player.stream = samples[sample]
@@ -58,6 +58,10 @@ func mix(wetness: float, night: float, river: bool, wanted: int) -> void:
 	loops.river.volume_db = -13 if river else -65
 	loops.night.volume_db = lerpf(-47, -13, maxf(night, float(wanted) / 5.0))
 	loops.night.pitch_scale = 1.0 + wanted * 0.042
+
+func flight_wind(speed: float) -> void:
+	loops.flight_wind.volume_db = lerpf(-72.0,-9.0,smoothstep(4.0,170.0,speed))
+	loops.flight_wind.pitch_scale = lerpf(.72,1.24,smoothstep(7.0,196.0,speed))
 
 func _exit_tree() -> void:
 	for player in loops.values():

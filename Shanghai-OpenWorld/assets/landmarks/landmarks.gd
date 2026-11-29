@@ -1,21 +1,26 @@
 extends Node3D
 
 const A = preload("res://scripts/art.gd")
-const SURFACE = preload("res://shaders/landmarks.gdshader")
-const MODEL_KEYS := ["pearl", "shanghai", "jinmao", "swfc", "convention", "peace", "customs", "bridge"]
+const PBR = preload("res://systems/pbr_materials.gd")
+const MODEL_KEYS := ["pearl", "shanghai", "jinmao", "swfc", "convention", "peace", "customs", "bridge", "hsbc"]
 const PALETTE := {
+	"PearlGlass": ["#8e657a", 2, 0.0, .31],
+	"Roof": ["#99978e", 6, 0.0, .76], "Brick": ["#995e4b", 0, 0.0, .82],
 	"Limestone": ["#b7afa1", 0, 0.0, 0.78], "Plinth": ["#84827a", 0, 0.0, 0.78],
 	"Steel": ["#657476", 1, 0.60, 0.48], "Silver": ["#9aa9ac", 1, 0.62, 0.42],
+	"PortalAluminum": ["#b3c0c4", 1, 0.25, .48],
+	"TowerSkin": ["#788e9c", 2, 0.0, .24], "TowerBelt": ["#8a9ca0", 1, .42, .51],
+	"JinMaoTrim": ["#a7a9a1", 1, .42, .52],
 	"Glazing": ["#657d8d", 2, 0.50, 0.22], "GlassDark": ["#364853", 2, 0.38, 0.31],
 	"Rose": ["#9d4160", 1, 0.35, 0.41], "Copper": ["#47655e", 1, 0.43, 0.58],
 	"NightWarm": ["#f0af68", 3, 0.05, 0.44], "NightRose": ["#ed3868", 4, 0.12, 0.41],
-	"NightCool": ["#70bbdf", 5, 0.12, 0.42], "Clock": ["#e5d4a1", 3, 0.0, 0.57],
+	"NightCool": ["#70bbdf", 5, 0.12, 0.42], "Clock": ["#e5d4a1", 0, 0.0, 0.57],
 }
 var models: Array[Dictionary] = []
 var materials: Dictionary = {}
 var lod_clock := 0.0
 
-func build(specs: Array, bridge_ends: Array) -> void:
+func build(specs: Array, bridge_ends: Array, transport: Dictionary = {}) -> void:
 	for entry in specs:
 		var key: String = entry[0]
 		if key not in MODEL_KEYS and key != "wharf":
@@ -27,58 +32,128 @@ func build(specs: Array, bridge_ends: Array) -> void:
 		if key == "wharf":
 			_wharf(root)
 			continue
-		var near := _mesh(root, key, "near")
-		var far := _mesh(root, key, "far")
+		var asset_key := "waibaidu_v9" if key == "bridge" and not transport.is_empty() else key
+		var near := _mesh(root, asset_key, "near")
+		var far := _mesh(root, asset_key, "far")
 		far.hide()
-		if key in ["swfc", "peace", "customs"]:
-			root.rotation.y = {"swfc":0.12,"peace":-0.27925,"customs":-0.33161}[key]
+		if key in ["swfc", "peace", "customs", "hsbc"]:
+			root.rotation.y = {"swfc":0.12,"peace":-0.27925,"customs":-0.33161,"hsbc":1.29}[key]
 		if key == "bridge":
-			var begin := Vector3(bridge_ends[0][0], 3.65, bridge_ends[0][1])
-			var end := Vector3(bridge_ends[1][0], 3.65, bridge_ends[1][1])
+			var begin := Vector3(bridge_ends[0][0], 3.72, bridge_ends[0][1])
+			var end := Vector3(bridge_ends[1][0], 3.72, bridge_ends[1][1])
 			root.position = begin.lerp(end, .5)
 			root.rotation.y = atan2(end.x-begin.x, end.z-begin.z)
 			for part in [near, far]:
-				part.scale.z = begin.distance_to(end) / 106.0
-			_bridge_approaches(root, begin.distance_to(end) * 0.5)
+				part.scale.z = begin.distance_to(end) / 106.7
+			_bridge_approaches(root, begin.distance_to(end) * 0.5, transport.bridge_ways)
 		else:
 			_place_collision(root, key)
+			_flight_shell(far, root, key)
 		models.append({"root": root, "near": near, "far": far, "key": key})
 
+func set_reality_materials(enabled: bool) -> void:
+	for entry in models:
+		var key: String = entry.key
+		if key not in ["peace","hsbc"]:
+			continue
+		for mode in ["near","far"]:
+			for item: MeshInstance3D in entry[mode].find_children("*","MeshInstance3D",true,false):
+				if item.mesh.surface_get_material(0).resource_name != "Limestone":
+					continue
+				if enabled:
+					if not materials.has("ashlar/"+key):
+						materials["ashlar/"+key] = PBR.make("ashlar",0,Color("#b7afa1"),.78,0.0,3.25)
+					item.material_override = materials["ashlar/"+key]
+					item.material_override.set_shader_parameter("bund_wash",1.0)
+				else:
+					item.material_override = _material("Limestone",key)
+
 func _mesh(root: Node3D, key: String, detail: String) -> Node3D:
-	var scene: PackedScene = load("res://assets/landmarks/models/%s_%s.glb" % [key,detail])
+	var folder := "res://assets/models/landmarks"
+	if OS.is_debug_build() and key not in ["hsbc","waibaidu_v9"] and "--v08-legacy-models" in OS.get_cmdline_user_args():
+		folder = "res://assets/landmarks/models"
+	var scene: PackedScene = load("%s/%s_%s.glb" % [folder,key,detail])
 	var asset := scene.instantiate() as Node3D
 	root.add_child(asset)
 	for item in asset.find_children("*", "MeshInstance3D", true, false):
 		var mat_name: String = item.mesh.surface_get_material(0).resource_name
-		item.material_override = _material(mat_name)
+		item.material_override = _material(mat_name, key)
 		item.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if detail == "near" else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return asset
 
-func _material(mat_name: String) -> Material:
-	if materials.has(mat_name):
-		return materials[mat_name]
+func _material(mat_name: String, key := "") -> Material:
+	var id := key+"/"+mat_name
+	if materials.has(id):
+		return materials[id]
 	var spec: Array = PALETTE.get(mat_name, PALETTE.Limestone)
-	var mat := ShaderMaterial.new()
-	mat.shader = SURFACE
-	mat.set_shader_parameter("finish", Color(spec[0]))
-	mat.set_shader_parameter("material_kind", spec[1])
-	mat.set_shader_parameter("metal", spec[2])
-	mat.set_shader_parameter("rough", spec[3])
-	var texture_name := "concrete" if int(spec[1]) == 0 else "metal"
-	mat.set_shader_parameter("color_tex", load("res://assets/textures/pbr/%s_albedo.jpg" % texture_name))
-	mat.set_shader_parameter("rough_tex", load("res://assets/textures/pbr/%s_rma.png" % texture_name))
-	materials[mat_name] = mat
+	var family := "concrete"
+	var meters := 2.1
+	if mat_name == "Limestone" and key in ["peace","customs","hsbc"]:
+		family = "granite" if key == "customs" else "sandstone"
+		meters = 3.0 if key == "peace" else 2.25
+	elif mat_name == "Plinth":
+		family = "granite"
+	elif mat_name == "Brick":
+		family = "brick"
+	elif mat_name == "Clock":
+		family = "marble"
+		meters = 1.1
+	elif mat_name == "Roof":
+		family = "roof" if key in ["peace","customs","hsbc"] else "concrete"
+	elif int(spec[1]) in [1,2]:
+		family = "metal"
+		meters = 1.5
+	if key == "waibaidu_v9" and mat_name in ["Steel","Silver"]:
+		family = "bridge_steel"
+	var mat := PBR.make(family,int(spec[1]),Color(spec[0]),float(spec[3]),float(spec[2]),meters)
+	if int(spec[1]) == 2:
+		PBR.glazing(mat,"pearl" if mat_name == "PearlGlass" else key,mat_name == "GlassDark")
+	if key in ["peace","customs","hsbc"] and int(spec[1]) in [0,1,6]:
+		mat.set_shader_parameter("bund_wash",.87 if key=="peace" else 1.05)
+		mat.set_shader_parameter("clock_face",mat_name=="Clock")
+	materials[id] = mat
 	return mat
+
+func _flight_shell(source: Node3D, root: Node3D, key: String) -> void:
+	# Lower landmark collisions already serve street and vehicle gameplay.
+	# The imported far mesh provides continuous swept collision above the podium.
+	var lower := float({"pearl":8.0,"shanghai":10.0,"jinmao":28.0,"swfc":36.0,
+		"convention":19.9,"peace":30.9,"customs":25.9,"hsbc":25.9}.get(key,6.0))
+	var faces := PackedVector3Array()
+	for mesh: MeshInstance3D in source.find_children("*", "MeshInstance3D", true, false):
+		var transform := root.global_transform.affine_inverse()*mesh.global_transform
+		var vertices := mesh.mesh.get_faces()
+		for i in range(0,vertices.size(),3):
+			var a := transform*vertices[i]
+			var b := transform*vertices[i+1]
+			var c := transform*vertices[i+2]
+			if maxf(a.y,maxf(b.y,c.y)) >= lower:
+				faces.append_array([a,b,c])
+	if faces.is_empty():
+		return
+	var shape := ConcavePolygonShape3D.new()
+	shape.backface_collision = true
+	shape.set_faces(faces)
+	var collider := CollisionShape3D.new()
+	collider.shape = shape
+	var body := StaticBody3D.new()
+	body.name = "FlightShell"
+	body.collision_layer = 16
+	body.collision_mask = 0
+	body.add_child(collider)
+	root.add_child(body)
 
 func update_lod(at: Vector3, quality: int, scale_factor: float, delta: float) -> void:
 	lod_clock += delta
 	if lod_clock < 0.3:
 		return
 	lod_clock = 0.0
-	var cutoff: float = [100.0, 175.0, 245.0, 355.0, 560.0][quality] * scale_factor
+	var cutoff: float = [100.0, 175.0, 245.0, 355.0, 560.0, 750.0][quality] * scale_factor
 	for entry in models:
 		var anchor: Vector3 = entry.root.position
-		var close := Vector2(at.x,at.z).distance_squared_to(Vector2(anchor.x,anchor.z)) < cutoff*cutoff
+		var near_height := float({"shanghai":632.0,"jinmao":421.0,"swfc":492.0,"pearl":468.0}.get(entry.key,90.0))
+		var above := maxf(0.0, at.y-near_height)
+		var close := Vector2(at.x,at.z).distance_squared_to(Vector2(anchor.x,anchor.z))+above*above < cutoff*cutoff
 		entry.near.visible = close
 		entry.far.visible = not close
 
@@ -104,15 +179,40 @@ func _place_collision(root: Node3D, key: String) -> void:
 			A.collider(root,Vector3(0,15.5,0),Vector3(55,31,46))
 		"customs":
 			A.collider(root,Vector3(0,13,0),Vector3(36,26,28))
+		"hsbc":
+			A.collider(root,Vector3(0,13,0),Vector3(62,26,43))
 
-func _bridge_approaches(root: Node3D, half_span: float) -> void:
-	for side in [-1.0, 1.0]:
-		var a := Vector3(0,0,side*half_span)
-		var b := Vector3(0,-3.55,side*(half_span+19))
-		var shape := Vector3(11,.4,a.distance_to(b))
-		var ramp := A.collider(root,a.lerp(b,.5)-Vector3.UP*.19,shape)
-		ramp.basis = Basis.looking_at(ramp.position.direction_to(b),Vector3.UP)
-		A.box(ramp,Vector3.ZERO,shape,_material("Steel"))
+func _bridge_approaches(root: Node3D, half_span: float, ways: Array) -> void:
+	var asphalt := A.textured("asphalt", Color("#888b88"), .82, 13.0)
+	var paving := A.textured("paving", Color("#9c9d96"), .71, 13.0)
+	var paint := A.material(Color("#e9dfc3"), 0.0, .78)
+	_bridge_surface(root, Vector3(0,0,-half_span), Vector3(0,0,half_span), 11.2, asphalt)
+	for offset in [-7.4,7.4]:
+		_bridge_surface(root, Vector3(offset,.15,-half_span), Vector3(offset,.15,half_span), 3.6, paving)
+		A.collider(root,Vector3(signf(offset)*9.2,.63,0), Vector3(.13,1.08,2.0*half_span))
+	for offset in [-5.53, 5.53]:
+		A.collider(root,Vector3(offset,.39,0),Vector3(.16,.73,2.0*half_span))
+	for z in range(-floori(half_span)+3, floori(half_span)-2, 5):
+		for offset in [-1.86, 1.86]:
+			A.box(root,Vector3(offset,.015,z),Vector3(.12,.025,2.7),paint)
+	for index in 2:
+		var side := -1.0 if index == 0 else 1.0
+		var edge := Vector3(0,0,side*half_span)
+		var way: Dictionary = ways[index+1]
+		var ground: Array = way.local_xz[1] if way.node_ids[0] == ways[0].node_ids[index] else way.local_xz[0]
+		var road := root.to_local(Vector3(ground[0],.035,ground[1]))
+		_bridge_surface(root, edge, road, 11.2, asphalt)
+		for offset in [-7.4,7.4]:
+			var delta := Vector3(offset,.15,0)
+			_bridge_surface(root, edge + delta, road + delta, 3.6, paving)
+
+func _bridge_surface(root: Node3D, a: Vector3, b: Vector3, width: float, material: Material) -> void:
+	var axes := Basis.looking_at(a.direction_to(b), Vector3.UP)
+	var middle := a.lerp(b,.5) - axes.y*.145
+	var shape := Vector3(width, .29, a.distance_to(b)+.10)
+	var ramp := A.collider(root,middle,shape)
+	ramp.basis = axes
+	A.box(ramp,Vector3.ZERO,shape,material)
 
 func _wharf(root: Node3D) -> void:
 	root.rotation.y = deg_to_rad(-29)

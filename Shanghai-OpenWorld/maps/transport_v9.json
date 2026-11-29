@@ -1,0 +1,308 @@
+{
+  "schema": 1,
+  "osm_sha256": "e33d40c56e526bda7febdc4155fc2588cd49751ee62e2ae1331598f4e2680232",
+  "attribution": "© OpenStreetMap contributors, ODbL 1.0",
+  "crs": {
+    "datum": "WGS84",
+    "projection": "existing local equirectangular approximation",
+    "origin_lonlat": [
+      121.498,
+      31.236
+    ],
+    "x_m_per_degree": 95182.04251122638,
+    "negative_z_m_per_degree": 111312,
+    "survey_residual_m": null,
+    "height_datum": "game ground plane; no independent survey"
+  },
+  "routes": {
+    "2": [
+      "nanjing",
+      "lujiazui",
+      "pudong"
+    ],
+    "10": [
+      "tiantong",
+      "nanjing",
+      "yuyuan"
+    ],
+    "14": [
+      "yuyuan",
+      "lujiazui",
+      "pudong14"
+    ]
+  },
+  "stations": {
+    "nanjing": {
+      "id": "metro:nanjing",
+      "zh": "南京东路",
+      "en": "East Nanjing Road",
+      "exit": {
+        "id": "osm:node:638736464",
+        "ref": "2",
+        "local_xz": [
+          -1707.3,
+          -408.9
+        ],
+        "wgs84": [
+          121.4800628,
+          31.2396735
+        ]
+      },
+      "lines": [
+        "2",
+        "10"
+      ],
+      "surface_boundary": false,
+      "line_stops": {
+        "2": {
+          "id": "osm:node:3800385619",
+          "local_xz": [
+            -1785.63,
+            -345.18
+          ]
+        },
+        "10": {
+          "id": "osm:node:5019791727",
+          "local_xz": [
+            -1701.45,
+            -472.76
+          ]
+        }
+      }
+    },
+    "lujiazui": {
+      "id": "metro:lujiazui",
+      "zh": "陆家嘴",
+      "en": "Lujiazui",
+      "exit": {
+        "id": "osm:node:2703743735",
+        "ref": "3",
+        "local_xz": [
+          40.82,
+          -472.21
+        ],
+        "wgs84": [
+          121.4984289,
+          31.2402422
+        ]
+      },
+      "lines": [
+        "2",
+        "14"
+      ],
+      "surface_boundary": false,
+      "line_stops": {
+        "2": {
+          "id": "osm:node:3800385651",
+          "local_xz": [
+            11.29,
+            -460.32
+          ]
+        },
+        "14": {
+          "id": "osm:node:6898405748",
+          "local_xz": [
+            0.03,
+            -98.81
+          ]
+        }
+      }
+    },
+    "pudong": {
+      "id": "metro:pudong",
+      "zh": "浦东南路 · 2号线",
+      "en": "South Pudong Road · Line 2",
+      "exit": {
+        "id": "osm:node:3080482634",
+        "ref": "4",
+        "local_xz": [
+          1146.97,
+          73.14
+        ],
+        "wgs84": [
+          121.5100503,
+          31.2353429
+        ]
+      },
+      "lines": [
+        "2"
+      ],
+      "surface_boundary": false,
+      "line_stops": {
+        "2": {
+          "id": "osm:node:3800385615",
+          "local_xz": [
+            1242.03,
+            73.64
+          ]
+        }
+      }
+    },
+    "pudong14": {
+      "id": "metro:pudong14",
+      "zh": "浦东南路 · 14号线",
+      "en": "South Pudong Road · Line 14",
+      "exit": null,
+      "lines": [
+        "14"
+      ],
+      "surface_boundary": true,
+      "line_stops": {
+        "14": {
+          "id": "osm:node:7116961652",
+          "local_xz": [
+            981.73,
+            -511.81
+          ]
+        }
+      }
+    },
+    "tiantong": {
+      "id": "metro:tiantong",
+      "zh": "天潼路",
+      "en": "Tiantong Road",
+      "exit": null,
+      "lines": [
+        "10"
+      ],
+      "surface_boundary": true,
+      "line_stops": {
+        "10": {
+          "id": "osm:node:5019791738",
+          "local_xz": [
+            -1925.06,
+            -1086.16
+          ]
+        }
+      }
+    },
+    "yuyuan": {
+      "id": "metro:yuyuan",
+      "zh": "豫园",
+      "en": "Yuyuan Garden",
+      "exit": {
+        "id": "osm:node:882614353",
+        "ref": "4",
+        "local_xz": [
+          -1475.2,
+          622.48
+        ],
+        "wgs84": [
+          121.4825013,
+          31.2304078
+        ]
+      },
+      "lines": [
+        "10",
+        "14"
+      ],
+      "surface_boundary": false,
+      "line_stops": {
+        "10": {
+          "id": "osm:node:5019791723",
+          "local_xz": [
+            -1442.57,
+            677.24
+          ]
+        },
+        "14": {
+          "id": "osm:node:9381941588",
+          "local_xz": [
+            -1307.91,
+            510.49
+          ]
+        }
+      }
+    }
+  },
+  "bridge_ways": [
+    {
+      "id": "osm:way:27498117",
+      "node_ids": [
+        "78589076",
+        "266105773"
+      ],
+      "name": "外白渡桥",
+      "wgs84": [
+        [
+          121.4855855,
+          31.2448425
+        ],
+        [
+          121.4858871,
+          31.2457847
+        ]
+      ],
+      "local_xz": [
+        [
+          -1181.64,
+          -984.28
+        ],
+        [
+          -1152.93,
+          -1089.15
+        ]
+      ]
+    },
+    {
+      "id": "osm:way:144960887",
+      "node_ids": [
+        "476673834",
+        "78589076"
+      ],
+      "name": "中山东一路",
+      "wgs84": [
+        [
+          121.4855278,
+          31.2445872
+        ],
+        [
+          121.4855855,
+          31.2448425
+        ]
+      ],
+      "local_xz": [
+        [
+          -1187.13,
+          -955.86
+        ],
+        [
+          -1181.64,
+          -984.28
+        ]
+      ]
+    },
+    {
+      "id": "osm:way:144968539",
+      "node_ids": [
+        "266105773",
+        "103691783"
+      ],
+      "name": "大名路",
+      "wgs84": [
+        [
+          121.4858871,
+          31.2457847
+        ],
+        [
+          121.4859238,
+          31.2459913
+        ]
+      ],
+      "local_xz": [
+        [
+          -1152.93,
+          -1089.15
+        ],
+        [
+          -1149.44,
+          -1112.15
+        ]
+      ]
+    }
+  ],
+  "line_scope": {
+    "12": "passenger reference only; outside playable network at Tiantong Road",
+    "pudong": "Former Dongchang Road on Line 2; separate Line 14 station carries the same name. No in-station transfer in V9."
+  }
+}

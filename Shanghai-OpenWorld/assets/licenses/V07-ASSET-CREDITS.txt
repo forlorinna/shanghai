@@ -1,0 +1,11 @@
+Shanghai Open World V0.7 CC0 scans and rooftop model
+https://creativecommons.org/publicdomain/zero/1.0/
+https://polyhaven.com/license
+granite_wall — Dimitrios Savva
+sandstone_blocks_08 — Rob Tuytel
+concrete_floor_03 — Matterfield (photography), Rob Tuytel (processing)
+grey_roof_tiles_02 — Rob Tuytel
+dark_brick_wall — see ASSET_MANIFEST.csv
+painted_metal_shutter — Charlotte Baglioni, Rico Cilliers, Dario Barresi
+modular_airduct_rectangular_01 — James Ray Cock (reassembled and reduced)
+Individual source links, installed copies, placement and triangle budgets are listed in ASSET_MANIFEST.csv.

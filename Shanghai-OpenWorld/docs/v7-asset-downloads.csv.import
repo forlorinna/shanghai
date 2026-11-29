@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://xg4iukpwavlh"
+
+[deps]
+
+files=["res://docs/v7-asset-downloads.provider.translation", "res://docs/v7-asset-downloads.license.translation", "res://docs/v7-asset-downloads.author.translation", "res://docs/v7-asset-downloads.status.translation", "res://docs/v7-asset-downloads.path.translation", "res://docs/v7-asset-downloads.sha256.translation", "res://docs/v7-asset-downloads.download.translation"]
+
+source_file="res://docs/v7-asset-downloads.csv"
+dest_files=["res://docs/v7-asset-downloads.provider.translation", "res://docs/v7-asset-downloads.license.translation", "res://docs/v7-asset-downloads.author.translation", "res://docs/v7-asset-downloads.status.translation", "res://docs/v7-asset-downloads.path.translation", "res://docs/v7-asset-downloads.sha256.translation", "res://docs/v7-asset-downloads.download.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

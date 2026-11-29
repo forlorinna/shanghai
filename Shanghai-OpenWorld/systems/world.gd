@@ -3,10 +3,17 @@ extends Node3D
 const Skywalk = preload("res://systems/lujiazui_skywalk.gd")
 const Landmarks = preload("res://assets/landmarks/landmarks.gd")
 const A = preload("res://scripts/art.gd")
+const AERIAL_PERIMETER = preload("res://shaders/aerial_perimeter.gdshader")
+const DISTANT_RIVER = preload("res://shaders/distant_huangpu.gdshader")
 const CHUNK_PATH := "res://maps/chunks/%s.scn"
+const REALITY_PATH := "res://maps/reality/%s.scn"
 const TILE := 256.0
 const TUNNEL_Y := -22.0
 var data: Dictionary
+var transport: Dictionary
+var reality_world := true
+var reality_index: Dictionary = {}
+var city_skyline: Node3D
 var loaded: Dictionary = {}
 var pending: Dictionary = {}
 var keys: Dictionary = {}
@@ -25,16 +32,21 @@ var metro_markers: Array[Node3D] = []
 var tunnel_segments: Node3D
 const WAKE_MATERIAL = preload("res://shaders/wake.gdshader")
 var stream_clock := 0.0
+var aerial := false
+var advance_tile := Vector2i(999,999)
 var map_radius := 2
 var active_tile := Vector2i(999, 999)
 var threaded := true
 var vegetation := 1.0
 var prop_range := 200.0
 var mount_time_ms := 0.0
+var trace_hashes: Dictionary = {}
+var missing_reality_paths: Dictionary = {}
 
 func start() -> void:
 	threaded = DisplayServer.get_name() != "headless" and not OS.has_feature("web")
 	data = JSON.parse_string(FileAccess.get_file_as_string("res://maps/city.json"))
+	transport = JSON.parse_string(FileAccess.get_file_as_string("res://maps/transport_v9.json"))
 	for key in data.tiles:
 		keys[key] = true
 	for polygon in data.water:
@@ -45,12 +57,15 @@ func start() -> void:
 				pts.append(Vector2(p[0], p[1]))
 			rings.append(pts)
 		water.append(rings)
-	var skyline: PackedScene = load(CHUNK_PATH % "skyline")
-	add_child(skyline.instantiate())
+	var source := FileAccess.get_file_as_string("res://maps/reality/index.json")
+	if not source.is_empty():
+		reality_index = JSON.parse_string(source)
+	_load_city_skyline()
 	landmarks = Landmarks.new()
 	landmarks.name = "Landmarks"
 	add_child(landmarks)
-	landmarks.build(data.landmarks, data.bridge)
+	landmarks.build(data.landmarks, data.bridge, transport)
+	landmarks.set_reality_materials(reality_world)
 	add_child(skywalk)
 	skywalk.build()
 	tunnel = _points(data.tunnel, TUNNEL_Y)
@@ -58,6 +73,81 @@ func start() -> void:
 	_build_tunnel()
 	_build_ferry()
 	_build_road_signs()
+
+func chunk_path(key: String) -> String:
+	if reality_world and (key == "skyline" or key in reality_index.get("tiles", [])):
+		var path := REALITY_PATH % key
+		if ResourceLoader.exists(path):
+			return path
+		if not missing_reality_paths.has(path):
+			missing_reality_paths[path] = true
+			push_warning("Reality asset %s is unavailable; using the Performance scene" % path)
+	return CHUNK_PATH % key
+
+func _load_city_skyline() -> void:
+	var path := chunk_path("skyline")
+	var skyline := load(path) as PackedScene
+	if skyline == null:
+		push_warning("Could not load skyline %s; keeping the previous skyline" % path)
+		return
+	if is_instance_valid(city_skyline):
+		remove_child(city_skyline)
+		city_skyline.queue_free()
+	city_skyline = skyline.instantiate()
+	add_child(city_skyline)
+	_aerial_context(city_skyline)
+
+func set_reality(enabled: bool) -> void:
+	if reality_world == enabled:
+		return
+	for key in pending.keys():
+		if key in reality_index.get("tiles", []):
+			ResourceLoader.load_threaded_get(pending[key])
+			pending.erase(key)
+	reality_world = enabled
+	landmarks.set_reality_materials(enabled)
+	_load_city_skyline()
+	for key in loaded.keys():
+		if key not in reality_index.get("tiles", []):
+			continue
+		var scene := load(chunk_path(key)) as PackedScene
+		if scene == null:
+			push_warning("Could not switch map tile %s; keeping the previous tile" % key)
+			continue
+		var previous: Node3D = loaded[key]
+		remove_child(previous)
+		previous.queue_free()
+		_attach_chunk(key,scene)
+
+func _aerial_context(distant: Node3D) -> void:
+	var river := distant.get_node_or_null("BackingWater") as MeshInstance3D
+	if river:
+		var surface := ShaderMaterial.new()
+		surface.shader = DISTANT_RIVER
+		river.material_override = surface
+	var falloff := MeshInstance3D.new()
+	falloff.name = "UnmappedHorizon"
+	falloff.position.y = -1.35
+	falloff.layers = 2
+	falloff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(16000,16000)
+	falloff.mesh = plane
+	var surface := ShaderMaterial.new()
+	surface.shader = AERIAL_PERIMETER
+	var bounds: Array = data.bounds
+	surface.set_shader_parameter("bounds", Vector4(bounds[0],bounds[1],bounds[2],bounds[3]))
+	for edge in [[1, "north_channel"],[3, "south_channel"],[0, "west_channel"]]:
+		var axis := int(edge[0]) % 2
+		var span := Vector2(INF,-INF)
+		for pt: Vector2 in water[0][0]:
+			if absf(pt[axis]-float(bounds[edge[0]])) < .07:
+				span.x = minf(span.x,pt[1-axis])
+				span.y = maxf(span.y,pt[1-axis])
+		if span.is_finite():
+			surface.set_shader_parameter(edge[1],span)
+	falloff.material_override = surface
+	distant.add_child(falloff)
 
 func _points(rows: Array, height: float) -> PackedVector3Array:
 	var result := PackedVector3Array()
@@ -78,15 +168,18 @@ func warm(at: Vector3) -> void:
 			var name_key := id(center + Vector2i(dx, dz))
 			if keys.has(name_key) and not loaded.has(name_key):
 				if pending.has(name_key):
-					var waiting: PackedScene = ResourceLoader.load_threaded_get(CHUNK_PATH % name_key)
+					var waiting: PackedScene = ResourceLoader.load_threaded_get(pending[name_key])
 					pending.erase(name_key)
 					if waiting != null:
 						_attach_chunk(name_key, waiting)
 				else:
-					var packed: PackedScene = load(CHUNK_PATH % name_key)
+					var packed: PackedScene = load(chunk_path(name_key))
 					_attach_chunk(name_key, packed)
 
 func _attach_chunk(key: String, scene: PackedScene) -> void:
+	if scene == null:
+		push_warning("Map tile %s could not load (%s); keeping the distant layer" % [key,chunk_path(key)])
+		return
 	var start_time := Time.get_ticks_usec()
 	var piece := scene.instantiate()
 	add_child(piece)
@@ -94,8 +187,83 @@ func _attach_chunk(key: String, scene: PackedScene) -> void:
 	_chunk_quality(piece)
 	mount_time_ms = (Time.get_ticks_usec() - start_time) / 1000.0
 
+func trace_visible_assets(camera: Camera3D) -> Array:
+	# View-frustum audit. Occlusion by other geometry is intentionally not inferred.
+	var rows := []
+	for entry: Dictionary in landmarks.models:
+		var near: bool = entry.near.visible
+		var model: Node3D = entry.near if near else entry.far
+		_trace_model(rows,camera,model,entry.key,"near" if near else "far",model.scene_file_path,"reference_rebuild")
+	for piece: Node3D in loaded.values() + city_skyline.get_children():
+		var tile: String = str(piece.get_meta("tile",""))
+		var stage := "distant" if piece.get_parent() == city_skyline else "tile"
+		var scene_path := chunk_path("skyline" if stage=="distant" else tile)
+		for row: Array in piece.get_meta("building_records",[]):
+			var mesh := piece.get_node_or_null(row[2]) as MeshInstance3D
+			if mesh and camera.is_position_in_frustum(row[1]) and _trace_in_range(camera,mesh):
+				rows.append(_trace_surface(mesh,row[0],row[1],stage,scene_path,"osm_extrusion",tile))
+		for child: Node in piece.get_children():
+			if child.has_meta("asset_id"):
+				_trace_model(rows,camera,child,child.get_meta("asset_id"),child.get_meta("detail"),child.get_meta("source_mesh"),"reference_rebuild")
+		if piece.has_meta("asset_id"):
+			_trace_model(rows,camera,piece,piece.get_meta("asset_id"),piece.get_meta("detail"),piece.get_meta("source_mesh"),"reference_rebuild")
+	return rows
+
+func _trace_in_range(camera: Camera3D, mesh: MeshInstance3D) -> bool:
+	var at := mesh.to_global(mesh.get_aabb().get_center())
+	var distance := at.distance_to(camera.global_position)
+	return mesh.is_visible_in_tree() and distance >= mesh.visibility_range_begin and (mesh.visibility_range_end<=0.0 or distance<mesh.visibility_range_end)
+
+func _trace_model(rows: Array, camera: Camera3D, model: Node3D, key: String, detail: String, path: String, kind: String) -> void:
+	var tile := id(coordinate(model.global_position))
+	for node: MeshInstance3D in model.find_children("*","MeshInstance3D",true,false):
+		var at := node.to_global(node.get_aabb().get_center())
+		if camera.is_position_in_frustum(at) and _trace_in_range(camera,node):
+			rows.append(_trace_surface(node,key,at,detail,path,kind,tile))
+
+func _trace_surface(mesh: MeshInstance3D, key: String, at: Vector3, detail: String, path: String, kind: String, tile: String) -> Dictionary:
+	if not trace_hashes.has(path):
+		trace_hashes[path] = FileAccess.get_sha256(path) if FileAccess.file_exists(path) else ""
+	var textures := []
+	var surfaces := []
+	var unbound := false
+	for index in mesh.mesh.get_surface_count():
+		var material := mesh.get_active_material(index)
+		var surface_textures := []
+		if material is ShaderMaterial:
+			for param: Dictionary in material.shader.get_shader_uniform_list():
+				var tex: Variant = material.get_shader_parameter(param.name)
+				if tex is Texture2D:
+					surface_textures.append(tex.resource_path)
+		elif material is BaseMaterial3D:
+			for tex in [material.albedo_texture,material.normal_texture,material.roughness_texture,material.ao_texture,material.metallic_texture]:
+				if tex is Texture2D:
+					surface_textures.append(tex.resource_path)
+		var source: String = material.shader.resource_path if material is ShaderMaterial else (material.resource_path if material else "")
+		surfaces.append({"surface":index,"material":source,"textures":surface_textures})
+		for texture in surface_textures:
+			if texture not in textures:
+				textures.append(texture)
+		unbound = unbound or material==null
+	return {"building_id":key,"tile":tile,"xyz":[at.x,at.y,at.z],"node":str(mesh.get_path()),"mesh":mesh.mesh.resource_path,
+		"lod":detail,"source":path,"sha256":trace_hashes[path],"material":surfaces[0].material if not surfaces.is_empty() else "",
+		"surfaces":surfaces,"textures":textures,"source_type":kind,"fallback":kind=="osm_extrusion",
+		"unbound_material":unbound,"mesh_extent":str(mesh.get_aabb().size)}
+
+func asset_in_center(camera: Camera3D) -> Dictionary:
+	var center := camera.get_viewport().get_visible_rect().size*.5
+	var best := center.length()*.17
+	var selected := {}
+	for record: Dictionary in trace_visible_assets(camera):
+		var p := Vector3(record.xyz[0],record.xyz[1],record.xyz[2])
+		var distance := center.distance_to(camera.unproject_position(p))
+		if distance < best:
+			best = distance
+			selected = record
+	return selected
+
 func update_quality(quality: int, construction: float) -> void:
-	prop_range = [95.0, 155.0, 210.0, 280.0, 350.0][quality] * clampf(construction, 0.5, 1.2)
+	prop_range = [95.0, 155.0, 210.0, 280.0, 350.0, 460.0][quality] * clampf(construction, 0.5, 1.2)
 	for piece in loaded.values():
 		_chunk_quality(piece)
 
@@ -107,55 +275,80 @@ func _chunk_quality(piece: Node3D) -> void:
 			child.visibility_range_end = prop_range
 
 
-func stream(pos: Vector3, delta: float) -> void:
+func flight_boundary(at: Vector3) -> Vector3:
+	var b: Array = data.bounds
+	return Vector3(clampf(at.x, float(b[0])+2.0, float(b[2])-2.0), at.y,
+		clampf(at.z, float(b[1])+2.0, float(b[3])-2.0))
+
+func flight_tile_ready(at: Vector3) -> bool:
+	var key := id(coordinate(at))
+	_request_tile(key)
+	return not keys.has(key) or loaded.has(key)
+
+func _request_tile(key: String) -> bool:
+	if not keys.has(key) or loaded.has(key) or pending.has(key):
+		return false
+	var path := chunk_path(key)
+	if threaded:
+		if ResourceLoader.load_threaded_request(path, "PackedScene") != OK:
+			return false
+		pending[key] = path
+	else:
+		var scene := load(path) as PackedScene
+		if scene == null:
+			return false
+		_attach_chunk(key, scene)
+	return true
+
+func _tile_distance(a: Vector2i, b: Vector2i) -> int:
+	return maxi(absi(a.x-b.x), absi(a.y-b.y))
+
+func stream(pos: Vector3, delta: float, lead := Vector3.ZERO) -> void:
 	active_tile = coordinate(pos)
-	# A small budget prevents completed background reads from all attaching in the same frame.
+	aerial = pos.y > 180.0
+	var radius := (1 if pos.y > 540.0 else 2) if aerial else map_radius
+	advance_tile = coordinate(flight_boundary(pos + Vector3(lead.x, 0, lead.z).limit_length(460.0)*1.10))
 	var mounted := 0
 	for key in pending.keys():
-		var path := CHUNK_PATH % key
+		var path: String = pending[key]
 		var state := ResourceLoader.load_threaded_get_status(path)
 		if state == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 			continue
 		pending.erase(key)
-		if state == ResourceLoader.THREAD_LOAD_LOADED:
-			var scene: PackedScene = ResourceLoader.load_threaded_get(path)
-			var cell: Array = key.split("_")
-			if not loaded.has(key) and maxi(absi(int(cell[0]) - active_tile.x), absi(int(cell[1]) - active_tile.y)) <= map_radius + 1:
-				_attach_chunk(key, scene)
-				mounted += 1
-				if mounted == 2:
-					break
+		if state != ResourceLoader.THREAD_LOAD_LOADED:
+			continue
+		var scene: PackedScene = ResourceLoader.load_threaded_get(path)
+		var parts: Array = key.split("_")
+		var cell := Vector2i(int(parts[0]),int(parts[1]))
+		if not loaded.has(key) and (_tile_distance(cell,active_tile) <= radius+1 or _tile_distance(cell,advance_tile) <= 1):
+			_attach_chunk(key, scene)
+			mounted += 1
+			if mounted == 2:
+				break
 	stream_clock += delta
-	if stream_clock < 0.16:
+	if stream_clock < .13:
 		return
-	stream_clock = 0.0
-	var budget := maxi(0, 6 - pending.size()) if threaded else 3
-	for layer in range(0, map_radius + 1):
+	stream_clock = 0
+	var budget := maxi(0, 8 - pending.size()) if threaded else 3
+	for horizon: Vector2i in [active_tile, coordinate(flight_boundary(pos+lead*.55)), advance_tile]:
+		if budget > 0 and _request_tile(id(horizon)):
+			budget -= 1
+	for layer in range(1, radius + 1):
 		for x in range(-layer, layer + 1):
 			for z in range(-layer, layer + 1):
-				if budget == 0 or maxi(absi(x), absi(z)) != layer:
-					continue
-				var key := id(active_tile + Vector2i(x, z))
-				if keys.has(key) and not loaded.has(key) and not pending.has(key):
-					if threaded:
-						var error := ResourceLoader.load_threaded_request(CHUNK_PATH % key, "PackedScene")
-						if error == OK:
-							pending[key] = true
-							budget -= 1
-					else:
-						var scene: PackedScene = load(CHUNK_PATH % key)
-						_attach_chunk(key, scene)
-						budget -= 1
+				if budget > 0 and maxi(absi(x),absi(z)) == layer and _request_tile(id(active_tile+Vector2i(x,z))):
+					budget -= 1
 	for key in loaded.keys():
 		var row: Array = key.split("_")
-		var distance := maxi(absi(int(row[0]) - active_tile.x), absi(int(row[1]) - active_tile.y))
-		if distance > map_radius + 1:
+		var cell := Vector2i(int(row[0]), int(row[1]))
+		var distance := _tile_distance(cell,active_tile)
+		if distance > radius+1 and _tile_distance(cell,advance_tile) > 1:
 			loaded[key].queue_free()
 			loaded.erase(key)
-		else:
-			var body: StaticBody3D = loaded[key].get_node_or_null("Geometry")
-			if body != null:
-				body.collision_layer = 1 if distance <= 1 else 0
+			continue
+		var body := loaded[key].get_node_or_null("Geometry") as StaticBody3D
+		if body:
+			body.collision_layer = 1 if distance <= 1 or _tile_distance(cell,advance_tile) <= 1 else 0
 
 func near_lamps(at: Vector3, count: int) -> Array:
 	var candidates: Array = []
@@ -320,7 +513,7 @@ func move_ferry(delta: float) -> void:
 
 func _exit_tree() -> void:
 	for key in pending:
-		ResourceLoader.load_threaded_get(CHUNK_PATH % key)
+		ResourceLoader.load_threaded_get(pending[key])
 	pending.clear()
 
 func set_tunnel_view(inside: bool) -> void:

@@ -1,0 +1,22 @@
+Shanghai Open World V0.8
+东方明珠 V0.8, 本项目, 本项目原创, tools/build_landmarks.py
+上海中心 V0.8, 本项目, 本项目原创, tools/build_landmarks.py
+金茂大厦 V0.8, 本项目, 本项目原创, tools/build_landmarks.py
+环球金融中心 V0.8, 本项目, 本项目原创, tools/build_landmarks.py
+海关大楼 V0.8, 本项目, 本项目原创, tools/build_landmarks.py
+和平饭店 V0.8, 本项目, 本项目原创, tools/build_landmarks.py
+外滩汇丰银行, 本项目, 本项目原创, tools/build_landmarks.py
+外白渡桥 V0.8, 本项目, 本项目原创, tools/build_landmarks.py
+上海国际会议中心 V0.8, 本项目, 本项目原创, tools/build_landmarks.py
+双风机设备, 本项目, 本项目原创, tools/build_rooftops.py / build_facades.py / build_street_assets.py
+玻璃采光顶, 本项目, 本项目原创, tools/build_rooftops.py / build_facades.py / build_street_assets.py
+维护通风帽, 本项目, 本项目原创, tools/build_rooftops.py / build_facades.py / build_street_assets.py
+拱形窗套, 本项目, 本项目原创, tools/build_rooftops.py / build_facades.py / build_street_assets.py
+铝框幕墙组件, 本项目, 本项目原创, tools/build_rooftops.py / build_facades.py / build_street_assets.py
+铸铁井盖, 本项目, 本项目原创, tools/build_rooftops.py / build_facades.py / build_street_assets.py
+marble_tiles, Charlotte Baglioni, CC0-1.0, https://polyhaven.com/a/marble_tiles
+grass_ground, Charlotte Baglioni, CC0-1.0, https://polyhaven.com/a/grass_ground
+aerial_mud_1, Rob Tuytel, CC0-1.0, https://polyhaven.com/a/aerial_mud_1
+cloud_layers, Greg Zaal, CC0-1.0, https://polyhaven.com/a/cloud_layers
+shanghai_bund, Greg Zaal, CC0-1.0, https://polyhaven.com/a/shanghai_bund
+窗户夜光图集, 本项目, 本项目原创, tools/build_night_atlas.py

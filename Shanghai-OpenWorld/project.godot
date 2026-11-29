@@ -2,8 +2,8 @@ config_version=5
 
 [application]
 config/name="Shanghai Open World"
-config/description="魔都：自由都市"
-config/version="0.4.0"
+config/description="魔都天际线"
+config/version="9.2.3"
 run/main_scene="res://game/main.tscn"
 config/icon="res://assets/textures/icon.png"
 boot_splash/image="res://assets/textures/splash.png"
@@ -30,6 +30,14 @@ textures/vram_compression/import_s3tc_bptc=true
 
 [shader_globals]
 night={"type":"float","value":0.0}
+snow_amount={"type":"float","value":0.0}
+snow_color={"type":"sampler2D","value":"res://assets/textures/living/snow_albedo.jpg"}
+snow_arm={"type":"sampler2D","value":"res://assets/textures/living/snow_arm.jpg"}
+snow_normal={"type":"sampler2D","value":"res://assets/textures/living/snow_normal.jpg"}
+bund_lighting={"type":"float","value":0.0}
+pudong_lighting={"type":"float","value":0.0}
+diagnostic_plain={"type":"bool","value":false}
+city_night_atlas={"type":"sampler2D","value":"res://assets/textures/v08/office_lights.png"}
 wetness={"type":"float","value":0.0}
 water_detail={"type":"float","value":1.0}
 surface_detail={"type":"float","value":1.0}

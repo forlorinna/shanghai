@@ -1,0 +1,147 @@
+[
+  {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_platanus/bark_platanus_diff_1k.jpg",
+    "file": "assets/textures/reality/bark_albedo.jpg",
+    "sha256": "4e302eeb6a66d50880484a08bd2c6e43974eb1636397d94d9c8bc54d508c2c1b"
+  },
+  {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_platanus/bark_platanus_nor_gl_1k.jpg",
+    "file": "assets/textures/reality/bark_normal.jpg",
+    "sha256": "af36a887dc9cac3ea70902bc6e26b1d3f2608f39f96880f6e7766d93fefe43f5"
+  },
+  {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_platanus/bark_platanus_arm_1k.jpg",
+    "file": "assets/textures/reality/bark_arm.jpg",
+    "sha256": "d6ad1c4a3b3eff5afceb9b9efce8a87aec8a99609c7acf6135f39f8c633cdf93"
+  },
+  {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_platanus/bark_platanus_diff_2k.jpg",
+    "file": "assets/materials/pbr/reality_source/bark_albedo.jpg",
+    "sha256": "68b2a75c71674dce0a1139aa0602df7b7e6d26cc0b3286f6e1e6bf33965cfd17"
+  },
+  {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_platanus/bark_platanus_nor_gl_2k.jpg",
+    "file": "assets/materials/pbr/reality_source/bark_normal.jpg",
+    "sha256": "6c4739aa0c2393661d3bef8368a27de8d3785c9445f98bc94c9a148154ed54ae"
+  },
+  {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_platanus/bark_platanus_arm_2k.jpg",
+    "file": "assets/materials/pbr/reality_source/bark_arm.jpg",
+    "sha256": "a06c103da007483548a799788f8ca2bd2bc09c667401f1da12c6a2e5c03dcce1"
+  },
+  {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_sandstone_blocks_02/white_sandstone_blocks_02_diff_1k.jpg",
+    "file": "assets/textures/reality/ashlar_albedo.jpg",
+    "sha256": "0a43c8bc80581408f9c700ad98d2de64280e694148e37626d6648fdddf47a777"
+  },
+  {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_sandstone_blocks_02/white_sandstone_blocks_02_nor_gl_1k.jpg",
+    "file": "assets/textures/reality/ashlar_normal.jpg",
+    "sha256": "14eb23e29a347b97394c65a6f1fe2c7c107da55b18fb95b912c7280c5a43b72d"
+  },
+  {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_sandstone_blocks_02/white_sandstone_blocks_02_arm_1k.jpg",
+    "file": "assets/textures/reality/ashlar_arm.jpg",
+    "sha256": "ec4642059b7dd9baf3f89830b9968710f69601874516ffdc2922b822163a90dc"
+  },
+  {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_sandstone_blocks_02/white_sandstone_blocks_02_diff_2k.jpg",
+    "file": "assets/materials/pbr/reality_source/ashlar_albedo.jpg",
+    "sha256": "a6bf9a91fcd5221dfa6ea458740916b03cdc9ce56796779471c8f400c6937dd3"
+  },
+  {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_sandstone_blocks_02/white_sandstone_blocks_02_nor_gl_2k.jpg",
+    "file": "assets/materials/pbr/reality_source/ashlar_normal.jpg",
+    "sha256": "e827a760c93df71f1d5695f4feeb4fe5c07b9dfc4bc4657191cf683e3c3645ed"
+  },
+  {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_sandstone_blocks_02/white_sandstone_blocks_02_arm_2k.jpg",
+    "file": "assets/materials/pbr/reality_source/ashlar_arm.jpg",
+    "sha256": "f068fd8176fbe8979a4b49da324cdeafa5fd5d5107f8bff36335cd5295346d68"
+  },
+  {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_tiles_02/concrete_tiles_02_diff_1k.jpg",
+    "file": "assets/textures/reality/concrete_pavers_albedo.jpg",
+    "sha256": "2b0af74cd45e3e0e31ad309499929b8957eab624994e820ac39ed4c0d1022b39"
+  },
+  {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_tiles_02/concrete_tiles_02_nor_gl_1k.jpg",
+    "file": "assets/textures/reality/concrete_pavers_normal.jpg",
+    "sha256": "4efe50cb11d1443991741d9fa7707332ff2cedb9e77a3726b064068f14b696a4"
+  },
+  {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_tiles_02/concrete_tiles_02_arm_1k.jpg",
+    "file": "assets/textures/reality/concrete_pavers_arm.jpg",
+    "sha256": "e31e7e92c399994f64b4e2af2eedfd0495e204dd1f37c987070eb4702226c893"
+  },
+  {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_tiles_02/concrete_tiles_02_diff_2k.jpg",
+    "file": "assets/materials/pbr/reality_source/concrete_pavers_albedo.jpg",
+    "sha256": "38b4783e646d534408ecf90432d0ef12814007d4271a8fea7fd2710dd116eb57"
+  },
+  {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_tiles_02/concrete_tiles_02_nor_gl_2k.jpg",
+    "file": "assets/materials/pbr/reality_source/concrete_pavers_normal.jpg",
+    "sha256": "a22d1e0db8c4a131919c93dc603e5b9d8e3dfbd9765ae16030f3c3167f7dd13b"
+  },
+  {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_tiles_02/concrete_tiles_02_arm_2k.jpg",
+    "file": "assets/materials/pbr/reality_source/concrete_pavers_arm.jpg",
+    "sha256": "f173dbff8f2c62c4f022e719021adf9f8a24a30060cfc940ef2f052719e42636"
+  },
+  {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/jacaranda_tree/jacaranda_tree_1k.gltf",
+    "file": "scratch/reality/downloads/jacaranda_tree/jacaranda_tree.gltf",
+    "sha256": "ba4aa8ab4c3e3741ce3699604d6ec1607cd6b126ae2d32abbcc0d98e8edb3be4"
+  },
+  {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/jacaranda_tree/jacaranda_tree_branches_nor_gl_1k.jpg",
+    "file": "scratch/reality/downloads/jacaranda_tree/textures/jacaranda_tree_branches_nor_gl_1k.jpg",
+    "sha256": "2d67393ba76a0f49cf965fa0c99d8c16268e71e87b1203d35539bfdb971a514e"
+  },
+  {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/jacaranda_tree/jacaranda_tree_branches_diff_1k.jpg",
+    "file": "scratch/reality/downloads/jacaranda_tree/textures/jacaranda_tree_branches_diff_1k.jpg",
+    "sha256": "5a4fe735f0c346cec83b6b444a0169fc14d2b31bbb7b26e26b1b6c726b6e06f6"
+  },
+  {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/jacaranda_tree/jacaranda_tree_branches_arm_1k.jpg",
+    "file": "scratch/reality/downloads/jacaranda_tree/textures/jacaranda_tree_branches_arm_1k.jpg",
+    "sha256": "9e3f82263247ce4f619692cea4c4f6fe9936ff465a86623481849062642c7d05"
+  },
+  {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/jacaranda_tree/jacaranda_tree_trunk_nor_gl_1k.jpg",
+    "file": "scratch/reality/downloads/jacaranda_tree/textures/jacaranda_tree_trunk_nor_gl_1k.jpg",
+    "sha256": "b2ad4e5daf8ec3fb87ba6c5f38e6a6924c9a6adebec20389f503e42da5d04587"
+  },
+  {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/jacaranda_tree/jacaranda_tree_trunk_diff_1k.jpg",
+    "file": "scratch/reality/downloads/jacaranda_tree/textures/jacaranda_tree_trunk_diff_1k.jpg",
+    "sha256": "e5582fba664a9255252d1ee8088f75ad557f07360aa7f4513f2b2f1577e90be9"
+  },
+  {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/jacaranda_tree/jacaranda_tree_trunk_arm_1k.jpg",
+    "file": "scratch/reality/downloads/jacaranda_tree/textures/jacaranda_tree_trunk_arm_1k.jpg",
+    "sha256": "4a12e238cf3b8ba860626e99bf128e56ab41642fa4c2502a77df41a338689b78"
+  },
+  {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/jacaranda_tree/jacaranda_tree_leaves_nor_gl_1k.jpg",
+    "file": "scratch/reality/downloads/jacaranda_tree/textures/jacaranda_tree_leaves_nor_gl_1k.jpg",
+    "sha256": "61520be2529ffe8e3d93d4361892134833bb4657117e121749089769067914c1"
+  },
+  {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/jacaranda_tree/jacaranda_tree_leaves_diff_1k.jpg",
+    "file": "scratch/reality/downloads/jacaranda_tree/textures/jacaranda_tree_leaves_diff_1k.jpg",
+    "sha256": "6fe80c1f514ef690cccefb90b7e559fbd1aa9c8935fdc02523cc8ab83c22f7c2"
+  },
+  {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/jacaranda_tree/jacaranda_tree_leaves_arm_1k.jpg",
+    "file": "scratch/reality/downloads/jacaranda_tree/textures/jacaranda_tree_leaves_arm_1k.jpg",
+    "sha256": "577eab0a07279fb4afd24522e85e0f188058c88db4b35eb0b330005b0d745b7a"
+  },
+  {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/jacaranda_tree/jacaranda_tree.bin",
+    "file": "scratch/reality/downloads/jacaranda_tree/jacaranda_tree.bin",
+    "sha256": "4310d1e25db8ac63d6d345afc8154a1df7e85b301dfad228be66d85d6c52bbfc"
+  }
+]

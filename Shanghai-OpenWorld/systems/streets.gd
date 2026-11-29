@@ -21,6 +21,37 @@ var light_clock := 0.0
 var signals: Array = []
 var active_signals: Dictionary = {}
 var signals_clock := 0.0
+var crowd_target := 0
+const Env = preload("res://systems/environment_controls.gd")
+
+func district(at: Vector3) -> String:
+	if at.x < -1000.0:
+		return "bund"
+	if at.x < -135.0 and at.z < -345.0:
+		return "pudong"
+	return "office"
+
+func population(at: Vector3) -> int:
+	var climate = game.climate
+	var setup: Dictionary = climate.controls
+	var area := district(at)
+	var base_count: int = [5,8,11,14,15,16][game.quality]
+	var regional: float = setup.crowd_bund if area=="bund" else (setup.crowd_pudong if area=="pudong" else 1.)
+	var mode_weight: float = [1.,.21,0.][setup.crowd_mode]
+	var factors := Env.visitor_factor(climate.hour,area,climate.weather,int(setup.day_type))
+	return clampi(roundi(base_count*factors*regional*mode_weight*float(game.settings.crowds)),0,36)
+
+func crowd_counts(at: Vector3, camera: Camera3D) -> Dictionary:
+	var nearby := 0
+	var in_view := 0
+	for entry in people:
+		var position: Vector3 = entry.node.global_position+Vector3.UP
+		if position.distance_to(at) < 160.0:
+			nearby += 1
+			if camera.is_position_in_frustum(position):
+				in_view += 1
+	return {"target":crowd_target,"active_local":nearby,"in_camera_frustum":in_view,"simulated":people.size()}
+
 var signal_glow := [
 	A.material(Color("#fa594a"), 0.0, 0.55, true),
 	A.material(Color("#ffc572"), 0.0, 0.55, true),
@@ -43,6 +74,8 @@ func build(context, rows: Array, walking: Array) -> void:
 				graph.connect_points(a, b, not bool(row[2]))
 		if not str(row[4]).ends_with("_link") and row[4] not in ["service", "motorway"]:
 			_add_track(tracks, points, minf(2.5, float(row[1]) * 0.24), bool(row[2]))
+	var bridge_points := _coords(game.world.transport.bridge_ways[0].local_xz)
+	graph.connect_points(_graph_point(bridge_points[0]), _graph_point(bridge_points[1]), true)
 	for row in walking:
 		_add_track(sidewalks, _coords(row[3]), 0.0, false)
 
@@ -162,12 +195,16 @@ func tick(delta: float, at: Vector3) -> void:
 		signals_clock = 0.0
 		_update_signals(at)
 	build_clock += delta
-	var cars := roundi([5, 10, 15, 19, 19][game.quality] * float(game.settings.traffic_density)) if game.settings.get("traffic", true) else 0
-	var citizens: int = [5, 9, 13, 18, 18][game.quality]
-	citizens = roundi(citizens * float(game.settings.get("crowds", 1.0)))
+	var cars := roundi([5, 10, 15, 19, 19, 19][game.quality] * float(game.settings.traffic_density)) if game.settings.get("traffic", true) else 0
+	var citizens := population(at)
+	if game.climate.controls.crowd_mode == 2:
+		cars = 0
+	var commute := 1.14 if district(at)=="office" and (game.climate.hour<9.5 or game.climate.hour>17.0 and game.climate.hour<19.0) else .88
+	cars = roundi(cars*commute*(1.0-game.climate.precipitation.y*.22-game.climate.precipitation.z*.32))
 	if game.in_tunnel or game.on_ferry:
 		cars = 0
 		citizens = 0
+	crowd_target = citizens
 	if build_clock > 0.14:
 		build_clock = 0.0
 		_spawn(at, cars, false)
@@ -195,15 +232,25 @@ func tick(delta: float, at: Vector3) -> void:
 func _spawn(at: Vector3, limit: int, walk: bool) -> void:
 	var actors := people if walk else traffic
 	for i in range(actors.size() - 1, -1, -1):
-		if actors[i].node.position.distance_to(at) > 235 or i >= limit:
+		if actors[i].node.position.distance_to(at) > 235:
 			actors[i].node.queue_free()
 			actors.remove_at(i)
+	if actors.size() > limit:
+		# Release one actor per spawn interval, preferring the most distant.
+		var farthest := 0
+		for i in range(1,actors.size()):
+			if actors[i].node.position.distance_squared_to(at) > actors[farthest].node.position.distance_squared_to(at):
+				farthest = i
+		actors[farthest].node.queue_free()
+		actors.remove_at(farthest)
 	if actors.size() >= limit:
 		return
 	var entry := _near_track(at, walk, 19 if walk else 31)
 	if entry.is_empty():
 		return
 	var p: Vector2 = entry.feature.line.sample_baked(entry.distance)
+	if walk and game.world.is_water(Vector3(p.x,0,p.y)):
+		return
 	for actor in actors:
 		if Vector2(actor.node.position.x, actor.node.position.z).distance_to(p) < (3 if walk else 10):
 			return
@@ -239,6 +286,15 @@ func _move(entry: Dictionary, delta: float, player: Vector3, walking: bool) -> v
 	p += Vector2(-look.y, look.x) * float(feature.offset)
 	var direction := Vector3(look.x, 0, look.y)
 	var target := (1.8 if walking else (12.0 if int(node.variant) != 4 else 8.0)) * float(entry.pace)
+	var climate = game.climate
+	target *= (1.0-climate.precipitation.z*.18) if walking else (1.0-climate.wetness*.25-climate.snow_depth*.23)
+	if walking:
+		for other in people:
+			if other.node == node:
+				continue
+			var gap: Vector3 = other.node.position-node.position
+			if gap.length_squared() < 2.4 and gap.dot(direction) > .12:
+				target = minf(target,maxf(.24,(gap.length()-.36)*1.3))
 	var to_player := player - node.position
 	if to_player.length() < (1.5 if walking else 13.0) and direction.dot(to_player.normalized()) > 0.65:
 		target = 0.0
@@ -256,8 +312,10 @@ func _move(entry: Dictionary, delta: float, player: Vector3, walking: bool) -> v
 	if walking and entry.pause > 0:
 		entry.pause -= delta
 		target = 0.0
-	elif walking and randf() < delta * 0.012:
-		entry.pause = randf_range(1.0, 3.0)
+	elif walking:
+		var visitors: bool = district(node.position)!="office" and climate.hour >= 17.5 and climate.hour <= 22.5
+		if randf() < delta*(.045 if visitors else .012)*(1.0-climate.precipitation.y*.60):
+			entry.pause = randf_range(1.5,5.2 if visitors else 3.0)
 	entry.speed = move_toward(entry.speed, target, delta * (3.1 if walking else 6.5))
 	node.position = Vector3(p.x, 0.018, p.y)
 	node.rotation.y = lerp_angle(node.rotation.y, atan2(-look.x, -look.y), 1.0 - exp(-delta * 8.0))
@@ -358,3 +416,10 @@ func _update_signals(at: Vector3) -> void:
 			var phase := _signal_phase(row[2])
 			for j in 3:
 				active_signals[i][1][j].material_override = signal_glow[j] if j == phase else signal_dark
+
+func cull_for_altitude() -> void:
+	for actors in [traffic, people, detectives]:
+		for actor in actors:
+			if is_instance_valid(actor.node):
+				actor.node.queue_free()
+		actors.clear()

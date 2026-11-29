@@ -1,0 +1,50 @@
+[
+  {
+    "asset_id": "stone_brick_wall_001",
+    "author": "Dimitrios Savva; Rico Cilliers",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/stone_brick_wall_001",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/stone_brick_wall_001/stone_brick_wall_001_diff_2k.jpg",
+    "api": "https://api.polyhaven.com/files/stone_brick_wall_001",
+    "path": "assets/textures/reality/coursed_stone_albedo.jpg",
+    "bytes": 1066112,
+    "resolution": [
+      2048,
+      2048
+    ],
+    "upstream_md5": "d0ae8ede03545ce2e7d25e10ec02e789",
+    "sha256": "2374d49b7de8046226f67ff97eecc4f558ebe3372ec5b854f0211816af87c050"
+  },
+  {
+    "asset_id": "stone_brick_wall_001",
+    "author": "Dimitrios Savva; Rico Cilliers",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/stone_brick_wall_001",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/stone_brick_wall_001/stone_brick_wall_001_nor_gl_2k.jpg",
+    "api": "https://api.polyhaven.com/files/stone_brick_wall_001",
+    "path": "assets/textures/reality/coursed_stone_normal.jpg",
+    "bytes": 1409900,
+    "resolution": [
+      2048,
+      2048
+    ],
+    "upstream_md5": "3c1e8ac4bd764957de06794c4f1f0ba9",
+    "sha256": "daa4abd418cc0bf1144c32e588fecbbd5f573e380a125a910f6c67b9725f20ab"
+  },
+  {
+    "asset_id": "stone_brick_wall_001",
+    "author": "Dimitrios Savva; Rico Cilliers",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/stone_brick_wall_001",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/stone_brick_wall_001/stone_brick_wall_001_arm_2k.jpg",
+    "api": "https://api.polyhaven.com/files/stone_brick_wall_001",
+    "path": "assets/textures/reality/coursed_stone_arm.jpg",
+    "bytes": 720792,
+    "resolution": [
+      2048,
+      2048
+    ],
+    "upstream_md5": "9451646c0a716826a0c65d78b1ebf789",
+    "sha256": "11b3825ef854bbdd9ac3a3be686167c3a491ad903918132ef82933b61bfb9e81"
+  }
+]

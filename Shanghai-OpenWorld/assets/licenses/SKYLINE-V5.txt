@@ -1,0 +1,6 @@
+Shanghai Skyline V5
+OSM footprints: © OpenStreetMap contributors, ODbL 1.0. https://www.openstreetmap.org/copyright
+Stone Brick Wall 001: photography by Dimitrios Savva, processing by Rico Cilliers, CC0 1.0.
+https://polyhaven.com/a/stone_brick_wall_001
+The Jin Mao, Shanghai Tower, Bund 18 and Bund 23 geometry in V5 was authored for this project
+from maps and visual references. Third-party reference photographs are not included.

@@ -1,0 +1,12 @@
+Painted steel reference texture
+"Rusty Painted Metal" by Amal Kumar / Poly Haven, CC0 1.0.
+https://polyhaven.com/a/rusty_painted_metal
+https://polyhaven.com/license
+
+Geographic database
+© OpenStreetMap contributors. Open Database License 1.0.
+https://www.openstreetmap.org/copyright
+Source snapshot and reproducible derivation are available in the Godot project.
+
+The Shanghai Municipal Archives documents are reference only. No reference images
+are redistributed in the APK. The separate GDGS test lab is outside the APK.

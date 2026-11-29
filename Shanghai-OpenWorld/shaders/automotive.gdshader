@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://shaders/snow_ground.gdshaderinc"
 global uniform float wetness;
 global uniform float surface_detail;
 uniform vec3 paint : source_color = vec3(.18,.34,.37);
@@ -41,4 +42,13 @@ void fragment() {
 		ROUGHNESS = .23 + beads*.18;
 		SPECULAR = .72;
 	}
+	if (snow_amount > .003 && finish == 0 && local.y > .28) {
+		float up = (INV_VIEW_MATRIX*vec4(NORMAL,0.0)).y;
+		float layer = ground_snow(local.xz*1.3,up,.11)*.86;
+		ALBEDO = mix(ALBEDO,texture(snow_color,local.xz/1.2).rgb*.87,layer);
+		ROUGHNESS = mix(ROUGHNESS,.78,layer);
+		CLEARCOAT *= 1.0-layer;
+		METALLIC *= 1.0-layer;
+	}
+
 }

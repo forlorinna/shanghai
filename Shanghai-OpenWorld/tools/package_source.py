@@ -4,9 +4,11 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
 root = Path(__file__).resolve().parents[1]
-output = root / 'builds/v0.4/Shanghai-OpenWorld-v0.4.0-source.zip'
+output = root / 'builds/reality-v5/Shanghai-Skyline-V5.0-source.zip'
 required = ['project.godot', 'export_presets.cfg', 'README.md', 'DEVELOPMENT_PLAN.md',
-            'PROGRESS.md', 'TEST_REPORT.md', 'LICENSES.md', '.gitignore']
+            'PROGRESS.md', 'TEST_REPORT.md', 'LICENSES.md', 'ASSET_MANIFEST.csv', 'ASSET_MANIFEST.csv.import', '.gitignore',
+            'DATASET_DISCOVERY_REPORT.md', 'LEGACY_ASSET_AUDIT.csv', 'LEGACY_ASSET_AUDIT.csv.import',
+            'REFERENCE_SOURCES.md', 'ENVIRONMENT_CONTROL_REPORT.md', 'BUND_BUILDING_REGISTER.csv', 'LUJIAZUI_BUILDING_REGISTER.csv', 'BUND_BUILDING_REGISTER.csv.import', 'LUJIAZUI_BUILDING_REGISTER.csv.import', 'GEOMETRY_BUG_REPORT.md', 'V4_VISUAL_AUDIT.md', 'VISUAL_AUDIT.md', 'PHOTO_REALISM_BENCHMARK.md', 'PERFORMANCE_REPORT.md']
 directories = ['game', 'assets', 'maps', 'scenes', 'scripts', 'systems', 'ui',
                'shaders', 'tests', 'docs']
 tools = root / 'tools'
@@ -21,7 +23,7 @@ with ZipFile(output, 'w', compression=ZIP_DEFLATED, compresslevel=8) as archive:
         assert file.is_file(), file
         if '__pycache__' in file.parts or file.suffix in ('.pyc', '.p12', '.jks', '.keystore'):
             continue
-        archive.write(file, Path('Shanghai-OpenWorld-v0.4.0') / file.relative_to(root))
+        archive.write(file, Path('Shanghai-Skyline-V5.0') / file.relative_to(root))
 with ZipFile(output) as archive:
     assert archive.testzip() is None
     members = archive.namelist()

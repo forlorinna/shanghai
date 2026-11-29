@@ -1,0 +1,98 @@
+[
+  {
+    "asset_id": "pavement_05",
+    "author": "Jan Burghardt",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/pavement_05",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/pavement_05/pavement_05_diff_2k.jpg",
+    "api": "https://api.polyhaven.com/files/pavement_05",
+    "path": "assets/textures/reality/bund_setts_albedo.jpg",
+    "bytes": 4326824,
+    "resolution": [
+      2048,
+      2048
+    ],
+    "upstream_md5": "b64cf2175999d397d06f9ad763b6b6aa",
+    "sha256": "c3d0961df1c97afcc555cb478187ba0ebea106c786c061ae40d8c95faebf297a"
+  },
+  {
+    "asset_id": "pavement_05",
+    "author": "Jan Burghardt",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/pavement_05",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/pavement_05/pavement_05_nor_gl_2k.jpg",
+    "api": "https://api.polyhaven.com/files/pavement_05",
+    "path": "assets/textures/reality/bund_setts_normal.jpg",
+    "bytes": 3162242,
+    "resolution": [
+      2048,
+      2048
+    ],
+    "upstream_md5": "74573bd94748f0089accd90ee734bc5c",
+    "sha256": "cf91062ac7d7db1e495e91ae6f2f67e83afeb8d30de20ce1c4f16fabe8964b29"
+  },
+  {
+    "asset_id": "pavement_05",
+    "author": "Jan Burghardt",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/pavement_05",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/pavement_05/pavement_05_arm_2k.jpg",
+    "api": "https://api.polyhaven.com/files/pavement_05",
+    "path": "assets/textures/reality/bund_setts_arm.jpg",
+    "bytes": 3872907,
+    "resolution": [
+      2048,
+      2048
+    ],
+    "upstream_md5": "2338fca199c442dd37988551ac95c36c",
+    "sha256": "6113b340460e85929c8a6b76055837c8bc5ee034e9b0e5cbeb44286b1ce1aab8"
+  },
+  {
+    "asset_id": "granite_wall",
+    "author": "Dimitrios Savva",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/granite_wall",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/granite_wall/granite_wall_diff_2k.jpg",
+    "api": "https://api.polyhaven.com/files/granite_wall",
+    "path": "assets/textures/reality/bund_granite_albedo.jpg",
+    "bytes": 3772384,
+    "resolution": [
+      2048,
+      2048
+    ],
+    "upstream_md5": "4039c648b02d1e7eae2aa65f6a05204d",
+    "sha256": "a7755e7e855630e7ef27c06aba1e97a0d0a92299cd60908a49bcb1074434bc35"
+  },
+  {
+    "asset_id": "granite_wall",
+    "author": "Dimitrios Savva",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/granite_wall",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/granite_wall/granite_wall_nor_gl_2k.jpg",
+    "api": "https://api.polyhaven.com/files/granite_wall",
+    "path": "assets/textures/reality/bund_granite_normal.jpg",
+    "bytes": 4443302,
+    "resolution": [
+      2048,
+      2048
+    ],
+    "upstream_md5": "9c7c42ffd0ab2948cf3cd5e42a270097",
+    "sha256": "2da9fb64bef583ea26b780880be52bde1d731b2b763ea435ecbe67eff85511c2"
+  },
+  {
+    "asset_id": "granite_wall",
+    "author": "Dimitrios Savva",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/granite_wall",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/granite_wall/granite_wall_arm_2k.jpg",
+    "api": "https://api.polyhaven.com/files/granite_wall",
+    "path": "assets/textures/reality/bund_granite_arm.jpg",
+    "bytes": 2115153,
+    "resolution": [
+      2048,
+      2048
+    ],
+    "upstream_md5": "1a4e6fdf79ecdeba280c7b9615f18e92",
+    "sha256": "46dd6f6bb4e5ca67d97f38bfbbcffef127f0d7f12f6b04d351a64c0fe899fcff"
+  }
+]

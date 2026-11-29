@@ -1,3 +1,15 @@
+## V9.2.3 地铁
+
+地铁网格、换乘通道几何及报站文字为工程原创。Poly Haven 的 Marble Tiles 与 Granite Tile 03（Charlotte Baglioni，CC0-1.0）已用于地下铺装。车站参考照仅用于对照，参考页标注作者及 CC BY-SA 4.0，APK 未嵌入照片。离线报站用 GPL-3.0-or-later eSpeak NG 构建工具生成，包内仅分发输出音频。 [Poly Haven](https://polyhaven.com/license) · [eSpeak NG](https://github.com/espeak-ng/espeak-ng) · [摄影参考](docs/METRO_HARD_RESET.md)
+
+## Reality V2.0 新增资产
+
+Poly Haven 的 Jacaranda Tree（Rob Tuytel、Rico Cilliers）、Bark Platanus（Dimitrios Savva）、White Sandstone Blocks 02（Rob Tuytel）、Concrete Tiles 02（Charlotte Baglioni）为 CC0-1.0。树木做了减面与树皮替换，三组扫描保留独立 Albedo、OpenGL Normal、ARM。建筑模型为本项目依据公开资料及 OSM 构建的近似建筑，轮廓数据保留 ODbL 署名。文件、修改、用途及哈希见 [ASSET_MANIFEST.csv](ASSET_MANIFEST.csv)。[Poly Haven CC0](https://polyhaven.com/license)
+
+## V0.8 新资产
+
+Cloud Layers、Shanghai Bund（Greg Zaal），marble_tiles 和 grass_ground（Charlotte Baglioni），aerial_mud_1（Rob Tuytel）采用 CC0-1.0。聚合库元数据与下载文件经上游提供的摘要检查。Blender 几何、窗光图集和新代码为本项目原创。第三方建筑照片和历史资料用于参考，项目资源没有嵌入参考照片。新增项目路径与实际用途见 [ASSET_MANIFEST.csv](ASSET_MANIFEST.csv)。[Poly Haven CC0](https://polyhaven.com/license)
+
 # 数据与素材来源
 
 | 使用内容 | 来源和许可 |
@@ -40,3 +52,27 @@ V0.4 角色、车辆及一部分街景采用独立授权资产。各资源作者
 | 主角和示范区行人 | MakeHuman CC0 骨骼、人体、服装及贴图。Ara 3D Gen 导出器附带关键帧动画。[MakeHuman 素材授权](https://github.com/TuriaArt/3d-gen-TU/blob/main/scripts/ASSETS_LICENSE.txt) · [导出器许可](assets/licenses/ARA-3D-GEN-MIT.txt) |
 | 道路、铺砖、树、路灯、长椅、花槽 | Poly Haven CC0 1.0 资源，具体名称见随包署名。[Poly Haven 许可](https://polyhaven.com/license) |
 | 陆家嘴环桥 | OpenStreetMap 闭合中心线及五个出入口线位。钢结构截面、栏杆、铺装及台阶是按公开参考制作的项目近似模型。[OSM 环桥](https://www.openstreetmap.org/way/48876367) · [森大厦公开参考](https://www.mori.co.jp/_mori_assets/files/assets/3f2dbd9a710d4daaaa8451a27e512959/c1dd9429a89e4972a1471e26f019dfec/131029.pdf) |
+
+
+## V0.7 扫描材质和屋顶设备
+
+V0.7 的扫描材质和矩形风管来源于 Poly Haven，遵循 CC0 1.0。正式应用、作者、源站链接、已导入文件和 LOD 见 [ASSET_MANIFEST.csv](ASSET_MANIFEST.csv)。落地执行结果包含真实摄影扫描的三通道 PBR 贴图及经组合、简化的风管模型。
+
+幕墙、立面和屋顶新增几何、角色飞行骨骼动作与风压音频由本项目生成。地图本体继续使用原 OSM 快照与 ODbL 许可，未映射范围的雾化地面只用于视觉过渡。[Poly Haven 许可](https://polyhaven.com/license)
+
+## Reality V3.0 新增资源
+
+- Rob Tuytel 的 Poly Haven Snow 02，CC0。在道路和屋面使用独立的漫反射、ARM 和 OpenGL 法线 1K 文件。文件下载校验见 docs/v3-snow-downloads.json。[Snow 02](https://polyhaven.com/a/snow_02) · [Poly Haven 许可](https://polyhaven.com/license)
+- 和平饭店北楼、震旦国际大楼和楼体屏幕动画为本工程制作，参考照片用于几何与色彩研究。参考照片清单见 REFERENCE_SOURCES.md，模型、近远景与观测状态见两岸建筑登记表。
+
+## Reality V4.0 增量
+
+Jan Burghardt 的 Pavement 05、Dimitrios Savva 的 Granite Wall、Kirill Sannikov 的 Painted Wooden Bench 采用 CC0 1.0。GLB 长椅由上游 glTF 和原始贴图封装，未需要执行第三方脚本。历史建筑照片仅供观察。街道 OSM 数据按 ODbL 1.0 继续提供。[Poly Haven 许可](https://polyhaven.com/license) · [下载和哈希记录](DATASET_DISCOVERY_REPORT.md#v40-复核与实际采购)
+
+## 魔都天际线 V5.0
+
+Stone Brick Wall 001 的摄影为 Dimitrios Savva，处理为 Rico Cilliers，按 CC0 1.0 使用。模型为本项目依据公开建筑资料创作，实际照片没有随 APK 分发。[材质来源](https://polyhaven.com/a/stone_brick_wall_001) · [许可](https://polyhaven.com/license)
+
+## Reality Engine V7
+
+本批 Poly Haven 的 8 套 PBR、5 张 HDRI 与 3 个 GLB 数据依赖来自 CC0 1.0 开放源。原始声明、作者、下载 URL、MD5 和 SHA-256 保存于 docs/v7-asset-downloads.json。四栋建筑参考重建用原 OSM 快照定位，适用原地图 ODbL 署名。参考照片仅用于建筑研究。[Poly Haven 许可](https://polyhaven.com/license)

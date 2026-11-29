@@ -1,5 +1,7 @@
 extends Node3D
 
+const FlightPose = preload("res://assets/characters/flight_pose.gd")
+var flight_modifier: SkeletonModifier3D
 const MODEL = preload("res://assets/characters/models/lujiazui_protagonist.glb")
 const CROWD_MODEL := "res://assets/characters/models/pedestrian.glb"
 const COLORS := [Color.WHITE, Color("#b9b7a0"), Color("#a5b7d3"), Color("#bbadaf")]
@@ -61,3 +63,27 @@ func animate(delta: float, speed: float, state: String) -> void:
 	if next != clip:
 		animations.play(next, .14)
 		clip = next
+
+func fly_pose(pose: Vector3, settling: bool, braking: bool, launch: bool) -> void:
+	if clip != &"Idle":
+		animations.play(&"Idle", .28)
+		clip = &"Idle"
+	if flight_modifier == null:
+		flight_modifier = FlightPose.new()
+		skeleton.add_child(flight_modifier)
+	var requested := Vector2(pose.x,pose.y)
+	rotation.x = requested.x
+	rotation.z = requested.y
+	position.y = pose.z * .50
+	flight_modifier.weight = .56 + pose.z*.44
+	flight_modifier.landing = settling
+	flight_modifier.braking = braking
+	flight_modifier.launch = launch
+	flight_modifier.time = Time.get_ticks_msec() * .001
+
+func reset_flight_pose() -> void:
+	rotation.x = 0
+	rotation.z = 0
+	position.y = 0
+	if flight_modifier:
+		flight_modifier.weight = 0

@@ -3,7 +3,7 @@ from pathlib import Path
 import re
 
 root = Path(__file__).resolve().parents[1] / "assets"
-for directory in ("characters/models", "vehicles/models", "scenery/lujiazui", "textures/lujiazui"):
+for directory in ("characters/models", "vehicles/models", "scenery/lujiazui", "textures/lujiazui", "textures/v07", "scenery/roof"):
     for path in (root/directory).glob("*.import"):
         settings = path.read_text()
         if 'importer="texture"' not in settings:

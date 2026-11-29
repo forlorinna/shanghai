@@ -1,0 +1,7 @@
+Poly Haven CC0-1.0 https://polyhaven.com/license
+Jacaranda Tree, Rob Tuytel and Rico Cilliers. https://polyhaven.com/a/jacaranda_tree
+Bark Platanus, Dimitrios Savva. https://polyhaven.com/a/bark_platanus
+White Sandstone Blocks 02, Rob Tuytel. https://polyhaven.com/a/white_sandstone_blocks_02
+Concrete Tiles 02, Charlotte Baglioni. https://polyhaven.com/a/concrete_tiles_02
+Tree geometry was simplified into two LODs. Branch materials are retained and the trunk uses the Bark Platanus scan. Tree instances are generic streetscape approximations.
+Map and footprints © OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright

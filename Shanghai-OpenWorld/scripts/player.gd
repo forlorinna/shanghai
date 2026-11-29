@@ -1,5 +1,7 @@
 extends CharacterBody3D
 
+const Flight = preload("res://systems/flight.gd")
+var flight := Flight.new()
 const Citizen = preload("res://assets/characters/protagonist.gd")
 var hero: Node3D
 var capsule: CapsuleShape3D
@@ -17,7 +19,7 @@ func create(context) -> void:
 	floor_snap_length = 0.39
 	floor_max_angle = deg_to_rad(47)
 	collision_layer = 2
-	collision_mask = 1 | 4
+	collision_mask = Flight.FLIGHT_MASK
 	capsule = CapsuleShape3D.new()
 	capsule.height = 1.78
 	capsule.radius = 0.32
@@ -56,6 +58,7 @@ func damage(amount: float) -> void:
 		down = 2.0
 
 func reset_at(pos: Vector3) -> void:
+	flight.stop(self)
 	global_position = pos
 	velocity = Vector3.ZERO
 	health = 100
@@ -73,6 +76,11 @@ func _physics_process(delta: float) -> void:
 		hero.animate(delta, 0.0, "down")
 		if down <= 0.0:
 			game.respawn()
+		return
+	if flight.active:
+		capsule.height = 1.78
+		collider.position.y = .905
+		flight.tick(self, delta)
 		return
 	var move: Vector2 = game.motion()
 	var direction := Basis(Vector3.UP, game.yaw) * Vector3(move.x, 0, move.y)

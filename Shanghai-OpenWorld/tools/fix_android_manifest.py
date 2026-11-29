@@ -115,6 +115,9 @@ def main():
     parser.add_argument('output')
     args = parser.parse_args()
     with ZipFile(args.input) as source, ZipFile(args.output,'w') as target:
+        unexpected = [name for name in source.namelist() if not name.isascii()]
+        if unexpected:
+            raise ValueError(f'Non-ASCII APK entry paths: {unexpected}')
         for item in source.infolist():
             data = source.read(item)
             if item.filename == 'AndroidManifest.xml':

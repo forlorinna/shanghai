@@ -218,6 +218,7 @@ func _physics_process(delta: float) -> void:
 		speed = 0.0
 	steering = lerpf(steering, controls.x, 1.0 - exp(-delta * 8.0))
 	var grip: float = (0.85 - game.climate.wetness * 0.20) if brake else (1.0 - game.climate.wetness * 0.18)
+	grip *= 1.0 - game.climate.snow_depth*.16
 	var steering_gain := (2.05 / (1.0 + absf(speed) * 0.079)) * minf(1.0, absf(speed) * 0.30)
 	if active:
 		rotation.y -= steering * steering_gain * signf(speed) * delta * float(game.settings.get("steering", 1.0))

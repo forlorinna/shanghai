@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""Run trusted project modeling through the pinned Blender MCP stdio API."""
+import argparse
+import asyncio
+from datetime import timedelta
+import hashlib
+import json
+from pathlib import Path
+
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+async def run(server, home, port, destination, asset):
+    transport = StdioServerParameters(
+        command=str(server), env={"HOME":str(home), "BLENDER_HOST":"127.0.0.1", "BLENDER_PORT":str(port)})
+    async with stdio_client(transport) as streams:
+        async with ClientSession(*streams, read_timeout_seconds=timedelta(seconds=120)) as session:
+            greeting = await session.initialize()
+            available = {tool.name for tool in (await session.list_tools()).tools}
+            print("MCP initialize", greeting.serverInfo.name, greeting.serverInfo.version, flush=True)
+            for required in ("get_scene_info", "execute_blender_code"):
+                assert required in available, required
+            original = await session.call_tool("get_scene_info", {})
+            assert not original.isError, original
+            print("MCP get_scene_info", str(original.content)[:420], flush=True)
+            if asset == "metro":
+                worker = f"from build_metro_hard_reset import build\nbuild(Path({str(destination)!r}))"
+                files = (destination/"lujiazui2.glb", destination/"car2.glb",
+                         destination/"metro_public_spaces.blend")
+            else:
+                worker = f"from build_v92_swfc import build\nbuild(Path({str(destination)!r}), reset_scene=False)"
+                files = (destination/"landmarks/swfc_near.glb", destination/"landmarks/swfc_far.glb",
+                         destination/"source_blend/swfc.blend")
+            code = f"""from pathlib import Path
+import sys
+sys.path.insert(0, {str(ROOT / "tools")!r})
+{worker}
+print('ASSET_MODEL_WRITTEN')"""
+            answer = await session.call_tool("execute_blender_code", {"code":code})
+            assert not answer.isError and "ASSET_MODEL_WRITTEN" in str(answer.content), answer
+            print("MCP execute_blender_code", str(answer.content)[-1200:])
+            print(json.dumps([{"file":str(file), "bytes":file.stat().st_size,
+                               "sha256":hashlib.sha256(file.read_bytes()).hexdigest()} for file in files]))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("server",type=Path)
+    parser.add_argument("home",type=Path)
+    parser.add_argument("destination",type=Path)
+    parser.add_argument("--port",type=int,default=19876)
+    parser.add_argument("--asset", choices=("swfc","metro"), default="swfc")
+    args = parser.parse_args()
+    asyncio.run(run(args.server,args.home,args.port,args.destination,args.asset))

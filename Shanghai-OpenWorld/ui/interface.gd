@@ -27,11 +27,15 @@ var clock: Label
 var balance: Label
 var stars: Label
 var speed: Label
+var flight_readout: Label
 var mission: Label
 var health: ProgressBar
 var energy: ProgressBar
 var guidance: Label
 var debug_panel: Label
+var photo_coordinates: Label
+var environment_parent := "game"
+var environment_status: Label
 var damage_tint: ColorRect
 var flash := 0.0
 var debug := false
@@ -44,6 +48,7 @@ var refresh := 0.0
 func _ready() -> void:
 	layer = 7
 	font = preload("res://assets/textures/city-font.otf")
+	game.climate.state_changed.connect(func(_snapshot): _update_environment_status())
 
 func t(zh: String, en: String) -> String:
 	return game.bi(zh, en)
@@ -138,6 +143,11 @@ func _insets() -> void:
 		safe.add_theme_constant_override(row[0], int(row[1]))
 
 func open(target: String) -> void:
+	if target == "environment" and screen != "environment":
+		environment_parent = screen
+	elif screen == "environment" and target != "environment":
+		game.save_settings()
+		game.save_game(false)
 	if target == "photo" and screen != "photo":
 		game.photography.enter(game)
 	elif screen == "photo" and target != "photo":
@@ -185,6 +195,7 @@ func open(target: String) -> void:
 		"sandbox": _sandbox()
 		"about": _about()
 		"photo": _photo()
+		"environment": _environment_menu()
 	show_notice()
 
 func _title() -> void:
@@ -194,7 +205,7 @@ func _title() -> void:
 	var col := _box(true, 7)
 	left.add_child(col)
 	col.add_child(_label("SHANGHAI   /   31°14′ N", 15, HONEY))
-	col.add_child(_label(t("魔都：自由都市", "Shanghai"), 41))
+	col.add_child(_label(t("魔都天际线", "Shanghai"), 41))
 	col.add_child(_label(t("S H A N G H A I   O P E N   W O R L D", "O P E N   W O R L D"), 15, AQUA))
 	var divider := HSeparator.new()
 	col.add_child(divider)
@@ -212,7 +223,7 @@ func _title() -> void:
 	col.add_child(_button(t("关于游戏", "About"), func(): open("about")))
 	if not OS.has_feature("web"):
 		col.add_child(_button(t("退出游戏", "Quit"), func(): get_tree().quit(), false, 34))
-	var foot := _label("V0.4.0     •     " + t("黄浦江两岸", "Both banks of the Huangpu"), 13, MUTED)
+	var foot := _label("V3.0.0     •     " + t("黄浦江两岸", "Both banks of the Huangpu"), 13, MUTED)
 	col.add_child(foot)
 	var caption := _panel(content, Color("#0c202dcc"), Color("#6b8d9870"))
 	_set_rect(caption, Vector4(1, 1, 1, 1), Vector4(-346, -78, -14, -14))
@@ -247,15 +258,123 @@ func _scroll(parent: Node) -> VBoxContainer:
 	return col
 
 func _pause() -> void:
-	var column := _card(t("游戏暂停", "Game paused"), func(): open("game"), 510, 87)
+	var column := _scroll(_card(t("游戏暂停", "Game paused"), func(): open("game"), 510, 65))
 	column.add_child(_button(t("返回游戏", "Resume"), func(): open("game"), true))
 	column.add_child(_button(t("地图与导航", "Map and GPS"), func(): open("map")))
 	column.add_child(_button(t("城市手机", "City phone"), func(): open("phone")))
 	column.add_child(_button(t("摄影模式", "Photo mode"), func(): open("photo")))
+	column.add_child(_button(t("环境控制", "Environment"), func(): open("environment")))
 	column.add_child(_button(t("手动存档", "Save game"), func(): game.save_game()))
 	column.add_child(_button(t("游戏设置", "Settings"), func(): open("settings")))
 	column.add_child(_button(t("沙盒与调试", "Sandbox & diagnostics"), func(): open("sandbox")))
 	column.add_child(_button(t("返回主菜单", "Main menu"), func(): open("title")))
+
+func _env_choices(list: VBoxContainer, values: Array, current: int, change: Callable) -> void:
+	_options(list,values,current,change)
+
+func _env_value(key: String, value: Variant, immediate := true) -> void:
+	game.climate.apply_controls(game,{key:value},immediate)
+	_update_environment_status()
+
+func _env_step(parent: BoxContainer, value: int, low: int, high: int) -> SpinBox:
+	var box := SpinBox.new()
+	box.min_value = low
+	box.max_value = high
+	box.step = 1
+	box.value = value
+	box.custom_minimum_size.x = 76
+	parent.add_child(box)
+	return box
+
+func _update_environment_status() -> void:
+	if is_instance_valid(environment_status):
+		var date: Dictionary = game.climate.date_at()
+		environment_status.text = "%04d-%02d-%02d  %s  ·  %s  ·  %s %.0f%%" % [
+			date.year,date.month,date.day,_time(),_weather(),t("积雪","Snow cover"),game.climate.snow_depth*100.0]
+
+func _environment_menu() -> void:
+	var column := _card(t("城市环境", "City environment"), func(): open(environment_parent), 820, 22)
+	environment_status = _label("",18,AQUA)
+	column.add_child(environment_status)
+	_update_environment_status()
+	var list := _scroll(column)
+	var climate = game.climate
+	var setup: Dictionary = climate.controls
+	_env_choices(list,[t("晴日","Workday"),t("经典夜游","Night tour"),t("沙盒雪夜","Sandbox snow"),t("蓝调时刻","Blue hour")],-1,func(index):
+		climate.preset(game,index)
+		open("environment")
+	)
+	_env_choices(list,[t("18:04 多云","18:04 overcast"),t("雨夜驾驶","Night rain"),t("凌晨街景","After midnight")],-1,func(index):
+		climate.preset(game,index+4)
+		open("environment")
+	)
+	list.add_child(_label(t("上海时间 UTC+8","Shanghai time UTC+8"),17,AQUA))
+	var time_row := _box(false)
+	list.add_child(time_row)
+	var h := _env_step(time_row,floori(climate.hour),0,23)
+	var m := _env_step(time_row,roundi(fposmod(climate.hour*60.0,60.0)),0,59)
+	time_row.add_child(_button(t("应用时分","Set time"),func():
+		_env_value("hour",h.value+m.value/60.0)
+	))
+	var dates: Dictionary = climate.date_at()
+	var date_row := _box(false)
+	list.add_child(date_row)
+	var y := _env_step(date_row,dates.year,2024,2099)
+	var mo := _env_step(date_row,dates.month,1,12)
+	var d := _env_step(date_row,dates.day,1,31)
+	date_row.add_child(_button(t("应用日期","Set date"), func(): _env_value("day",climate.date_offset(int(y.value),int(mo.value),int(d.value)))))
+	_photo_slider(list,t("分钟","Minute"),0,1439,floori(climate.hour*60.0),func(value): _env_value("hour",value/60.0),1)
+	_env_choices(list,["06:00","12:00","17:30","19:30","23:00"],-1,func(index): _env_value("hour",[6.,12.,17.5,19.5,23.][index]))
+	_env_choices(list,["1×","10×","30×","60×"],[1.,10.,30.,60.].find(float(setup.rate)),func(index): _env_value("rate",[1.,10.,30.,60.][index]))
+	_photo_slider(list,t("自定义倍率","Custom rate"),.1,600.,setup.rate,func(value): _env_value("rate",value),.1)
+	_toggle(list,t("锁定时间","Lock clock"),setup.clock_locked,func():
+		_env_value("clock_locked",not setup.clock_locked)
+		open("environment")
+	)
+	list.add_child(_label(t("天气","Weather"),17,AQUA))
+	var weather_names: Array = climate.WEATHER_EN if game.settings.language == "en" else climate.WEATHER_ZH
+	for row in 4:
+		var first := row*4
+		var end := mini(weather_names.size(),first+4)
+		_env_choices(list,weather_names.slice(first,end),climate.weather-first,func(index):
+			var selected_weather: int = first+index
+			var change := {"weather":selected_weather}
+			if selected_weather>=9 and float(climate.controls.temperature)>2.0:
+				change.temperature = -2.0
+			climate.apply_controls(game,change,false)
+		)
+	_env_choices(list,[t("立即同步","Apply now"),t("自动天气","Auto weather"),t("手动天气","Manual weather")],-1,func(index):
+		if index==0:
+			climate.apply_controls(game,{})
+		else:
+			_env_value("weather_auto",index==1)
+		open("environment")
+	)
+	_toggle(list,t("锁定天气","Lock weather"),setup.weather_locked,func():
+		_env_value("weather_locked",not setup.weather_locked)
+		open("environment")
+	)
+	for spec in [
+		["cloud",t("云量","Cloud cover"),-1.,1.],["precip",t("降水强度","Precipitation"),-1.,1.],
+		["fog",t("雾浓度","Fog"),-1.,1.],["temperature",t("温度 °C","Temperature °C"),-35.,48.],
+		["wind_angle",t("风向 °","Wind direction"),0.,359.],["wind_speed",t("风速","Wind speed"),0.,30.],
+		["snow",t("积雪","Snow cover"),0.,1.],["wetness",t("湿润度","Surface wetness"),0.,1.],
+	]:
+		var key: String = spec[0]
+		var actual: float = setup.get(key,climate.snow_depth if key=="snow" else climate.wetness)
+		_photo_slider(list,spec[1],spec[2],spec[3],actual,func(value): _env_value(key,value))
+	list.add_child(_label(t("景观灯光","Scenic lighting"),17,AQUA))
+	_env_choices(list,[t("外滩暖金","Golden Bund"),t("陆家嘴多彩","Pudong colors"),t("两岸亮灯","Both banks")],-1,func(index):
+		climate.apply_controls(game,{"light_mode":1,"bund":0.0 if index==1 else 1.0,"pudong":0.0 if index==0 else 1.0})
+		open("environment")
+	)
+	_env_choices(list,[t("真实自动","Automatic"),t("强制亮灯","Force on"),t("关灯","Off"),t("节日","Festive"),t("深夜","Late night"),t("沙盒","Sandbox")],setup.light_mode,func(index): _env_value("light_mode",index))
+	for bank in [["bund",t("外滩亮度","Bund brightness")],["pudong",t("浦东亮度","Pudong brightness")],["crowd_bund",t("外滩游客","Bund visitors")],["crowd_pudong",t("浦东游客","Pudong visitors")]]:
+		var key: String = bank[0]
+		_photo_slider(list,bank[1],0.,2.,setup[key],func(value): _env_value(key,value))
+	_env_choices(list,[t("工作日","Workday"),t("周末","Weekend"),t("节假日","Holiday")],setup.day_type,func(index): _env_value("day_type",index))
+	_env_choices(list,[t("正常人流","Normal crowds"),t("稀疏","Quiet"),t("空城","Empty")],setup.crowd_mode,func(index): _env_value("crowd_mode",index))
+	_photo_slider(list,t("交通密度","Traffic density"),0.,1.6,game.settings.traffic_density,func(value): game.settings.traffic_density=value)
 
 func _photo() -> void:
 	var panel := _panel(content)
@@ -264,12 +383,48 @@ func _photo() -> void:
 	panel.add_child(column)
 	column.add_child(_label(t("摄影模式", "Photo mode"), 23))
 	var list := _scroll(column)
+	photo_coordinates = _label("",14,AQUA)
+	list.add_child(photo_coordinates)
+	_options(list,[t("标准 16:9","Standard 16:9"),t("电影 2.39:1","Cinema 2.39:1")],
+		int(game.photography.cinema),func(index): game.photography.set_cinema(game,index==1))
+	var audit := _label("",13,AQUA)
+	audit.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	list.add_child(_button(t("审计镜头中心建筑","Inspect centered building"),func():
+		var item: Dictionary = game.world.asset_in_center(game.camera)
+		if item.is_empty():
+			audit.text = t("中心未找到已载入建筑","No loaded building at frame center")
+		else:
+			audit.text = "%s / %s / %s\n%s\n%s\n%s  ·  %s\n%s FPS / %.0f MiB" % [
+				item.building_id,item.tile,item.lod,item.source,item.material,item.mesh_extent,
+				t("轮廓近似","Footprint approximation") if item.fallback else t("参考重建","Reference build"),
+				Engine.get_frames_per_second(),Performance.get_monitor(Performance.MEMORY_STATIC)/1048576.0]
+			FileAccess.open("user://building-inspection.json",FileAccess.WRITE).store_string(JSON.stringify(item,"  "))
+	))
+	list.add_child(audit)
 	list.add_child(_button(t("保存高清照片", "Capture high resolution"), func(): game.photography.save(game), true))
 	list.add_child(_button(t("退出摄影模式", "Exit photo mode"), func(): open("pause")))
+	_options(list,[t("垂直俯视","Top-down"),t("自由移动","Free camera")],-1,func(index):
+		if index == 0:
+			game.photography.vertical_view(game)
+		else:
+			game.photography.orbiting = false
+	)
+	_options(list,[t("东方明珠","Pearl"),t("上海中心","Shanghai Tower"),t("外滩","Bund")],-1,func(index):
+		var keys := ["pearl","shanghai","customs"]
+		var at: Vector3 = game.place(keys[index],false)
+		at.y = [224.0,190.0,24.0][index]
+		game.photography.orbit_site(game,at)
+	)
+	_options(list,["100 m","300 m","500 m","1 km","2 km"],-1,func(index):
+		game.photography.set_altitude(game,[100,300,500,1000,2000][index])
+	)
+	_options(list,[t("拉近","Zoom in"),t("拉远","Zoom out")],-1,func(index):
+		game.photography.zoom(game,-.18 if index == 0 else .18)
+	)
 	_photo_slider(list,t("镜头视角", "Field of view"),23,100,game.camera.fov,func(value): game.camera.fov=value)
 	_photo_slider(list,t("曝光", "Exposure"),0.42,1.85,game.rendering.exposure.exposure_multiplier,func(value): game.rendering.exposure.exposure_multiplier=value)
-	_photo_slider(list,t("时间", "Time"),0,23.99,game.climate.hour,func(value): game.climate.hour=value)
-	_photo_slider(list,t("天气", "Weather"),0,6,game.climate.weather,func(value): game.climate.weather=roundi(value),1)
+	_photo_slider(list,t("时间", "Time"),0,23.99,game.climate.hour,func(value): game.climate.apply_controls(game,{"hour":value}))
+	_photo_slider(list,t("天气", "Weather"),0,13,game.climate.weather,func(value): game.climate.apply_controls(game,{"weather":roundi(value)}),1)
 	if game.rendering.method != &"gl_compatibility":
 		_photo_slider(list,t("焦点距离", "Focus distance"),0,180,0,func(value):
 			game.rendering.exposure.dof_blur_far_enabled = value >= 2
@@ -339,7 +494,7 @@ func _game_hud() -> void:
 	hud.add_child(top)
 	top.alignment = BoxContainer.ALIGNMENT_END
 	_set_rect(top, Vector4(1, 0, 1, 0), Vector4(-384, 17, -12, 57))
-	for row in [[t("地图", "Map"), "map"], [t("手机", "Phone"), "phone"], [t("暂停", "Pause"), "pause"]]:
+	for row in [[t("环境", "Weather"), "environment"], [t("地图", "Map"), "map"], [t("手机", "Phone"), "phone"], [t("暂停", "Pause"), "pause"]]:
 		top.add_child(_button(row[0], func(): open(row[1]), false, 36))
 	var action_box := _box(true, 5)
 	hud.add_child(action_box)
@@ -356,11 +511,19 @@ func _game_hud() -> void:
 	speed.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hud.add_child(speed)
 	_set_rect(speed, Vector4(1, 0.52, 1, 0.52), Vector4(-241, -31, -28, 45))
+	flight_readout = _label("", 15, AQUA)
+	flight_readout.add_theme_color_override("font_outline_color", Color("#10232c"))
+	flight_readout.add_theme_constant_override("outline_size", 6)
+	flight_readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	hud.add_child(flight_readout)
+	flight_readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_set_rect(flight_readout, Vector4.ZERO, Vector4(200, 182, 480, 232))
+	flight_readout.hide()
 	debug_panel = _label("", 14, AQUA)
 	debug_panel.add_theme_color_override("font_outline_color", Color("#081621"))
 	debug_panel.add_theme_constant_override("outline_size", 6)
 	hud.add_child(debug_panel)
-	_set_rect(debug_panel, Vector4(0, 0, 0, 0), Vector4(17, 205, 490, 300))
+	_set_rect(debug_panel, Vector4(0, 0, 0, 0), Vector4(17, 275, 490, 390))
 	damage_tint = ColorRect.new()
 	damage_tint.color = Color(0.67, 0.07, 0.08, 0)
 	damage_tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -388,10 +551,16 @@ func _map() -> void:
 	var side := _box(true, 7)
 	side.custom_minimum_size.x = 208
 	block.add_child(side)
-	side.add_child(_label(t("上海地标", "Landmarks"), 17, AQUA))
 	var links := _scroll(side)
+	links.add_child(_label(t("地铁入口", "Metro entrances"), 17, AQUA))
+	for key: String in game.metro.STREET_STATIONS:
+		links.add_child(_button(game.metro.entrance_label(key), func():
+			map_control.select_station(key)
+		, false, 31))
+	links.add_child(_label(t("上海地标", "Landmarks"), 17, AQUA))
 	for entry in game.world.data.landmarks:
 		links.add_child(_button(t(entry[1], entry[2]), func():
+			map_control.selected_station = ""
 			map_control.selected = game.place(entry[0], true)
 			map_control.midpoint = map_control._meters_to_uv(map_control.selected)
 			map_control.zoom = 2.3
@@ -408,12 +577,20 @@ func _map() -> void:
 		, true, 35))
 		commands.add_child(_button(t("快速传送", "Fast travel"), func():
 			if map_control.selected.is_finite():
+				if game.metro.active():
+					game.notice(t("请先出站", "Exit the station first"))
+					return
+				var at_station: bool = not map_control.selected_station.is_empty()
+				if at_station and game.driving != null:
+					game.leave_vehicle(true)
 				var node: Dictionary = game.streets.spawn_space(map_control.selected)
 				game.in_tunnel = false
 				game.on_ferry = false
 				game.inside = false
 				game.player.set_driven(game.driving != null)
-				game.teleport(node.pos)
+				game.teleport(map_control.selected if at_station else node.pos)
+				if at_station:
+					game.notice(t("已到地铁口 · 点「互动」进站", "Metro entrance · Interact to enter"))
 				if game.driving != null:
 					game.driving.rotation.y = node.yaw
 				parent_screen = "game"
@@ -422,6 +599,7 @@ func _map() -> void:
 		commands.add_child(_button(t("清除导航", "Clear route"), func():
 			game.clear_destination()
 			map_control.selected = Vector3.INF
+			map_control.selected_station = ""
 		, false, 35))
 	col.add_child(_label("© OpenStreetMap contributors  ·  ODbL 1.0", 12, MUTED))
 
@@ -479,8 +657,10 @@ func _settings() -> void:
 	match settings_tab:
 		0:
 			fields.add_child(_label(t("画质等级", "Visual preset"), 16, AQUA))
-			_options(fields, [t("流畅", "Performance"), t("均衡", "Balanced"), t("高清", "High"), t("极高", "Ultra"), t("电影", "Cinema")], int(game.settings.quality), func(index: int):
-				game.settings.quality = index
+			var saved_quality := clampi(int(game.settings.quality),0,5)
+			_options(fields, [t("性能", "Performance"), t("均衡", "Balanced"), t("高", "High"), t("极致", "Extreme")],
+				[0,1,2,2,3,3][saved_quality],func(index: int):
+				game.settings.quality = [0,1,3,5][index]
 				_apply()
 			)
 			fields.add_child(_label(t("帧率上限", "Frame cap"), 16, AQUA))
@@ -502,7 +682,9 @@ func _settings() -> void:
 			_slider(fields, t("江面质量", "Water detail"), "water_detail", 0, 1.2)
 			_slider(fields, t("建筑细节", "Building LOD"), "building_detail", .5, 1.2)
 			_slider(fields, t("植被密度", "Vegetation density"), "vegetation", 0, 1)
+			_setting_switch(fields, t("实景增强地图", "Reality World"), "reality_world")
 			_setting_switch(fields, t("距离雾", "Distance fog"), "fog_enabled")
+			_setting_switch(fields, t("锁定晴天正午", "Lock clear noon"), "lock_noon")
 			var antialias := ["OFF","MSAA 2×","MSAA + FXAA"]
 			_options(fields, antialias, int(game.settings.aa), func(index: int):
 				game.settings.aa = index
@@ -515,6 +697,7 @@ func _settings() -> void:
 			)
 			_setting_switch(fields, t("左手触控模式", "Left-handed touch layout"), "lefty")
 			_setting_switch(fields, t("倾斜驾驶", "Tilt steering"), "gyro")
+			_setting_switch(fields, t("飞行防撞辅助", "Flight collision assist"), "flight_assist")
 			_setting_switch(fields, t("Android 震动", "Android vibration"), "vibration")
 			_slider(fields, t("震动强度", "Vibration strength"), "intensity", 0, 1)
 			_slider(fields, t("镜头灵敏度", "Camera sensitivity"), "camera", 0.35, 2.2)
@@ -539,8 +722,9 @@ func _apply() -> void:
 	open("settings")
 
 func _phone() -> void:
-	var col := _card(t("城市手机", "City phone"), func(): open("game"), 550, 63)
+	var col := _scroll(_card(t("城市手机", "City phone"), func(): open("game"), 550, 63))
 	col.add_child(_label("%s    ·    %s" % [_time(), _weather()], 19, AQUA))
+	col.add_child(_button(t("环境控制", "Environment"), func(): open("environment")))
 	col.add_child(_button(t("上海地图与 GPS", "Shanghai map & GPS"), func():
 		parent_screen = "game"
 		open("map")
@@ -634,6 +818,10 @@ func _garage() -> void:
 func _sandbox() -> void:
 	var col := _card(t("沙盒与调试", "Sandbox & diagnostics"), func(): open("pause"))
 	var list := _scroll(col)
+	_setting_switch(list, t("距离雾","Distance fog"), "fog_enabled")
+	_setting_switch(list, t("泛光","Bloom"), "bloom_enabled")
+	_setting_switch(list, t("夜景发光","Night emission"), "night_glow")
+	_setting_switch(list, t("城市自定义材质","Custom city shading"), "custom_surface")
 	_toggle(list, t("开发者遥测", "Performance overlay"), debug, func():
 		debug = not debug
 		open("sandbox")
@@ -647,10 +835,15 @@ func _sandbox() -> void:
 			game.free_camera = false
 			game.photo_mode = false
 			game.speed_scale = 1.0
+			game.flight_ghost = false
 		open("sandbox")
 	)
 	if not game.sandbox:
 		return
+	_toggle(list, t("飞行无碰撞", "Disable flight collisions"), game.flight_ghost, func():
+		game.flight_ghost = not game.flight_ghost
+		open("sandbox")
+	)
 	for row in [["infinite_health", t("无限生命", "Infinite health")], ["infinite_stamina", t("无限体力", "Infinite stamina")], ["infinite_money", t("无限资金", "Infinite funds")], ["photo_mode", t("无 HUD 摄影模式", "Hide HUD")], ["free_camera", t("自由航拍相机", "Free aerial camera")]]:
 		_toggle(list, row[1], bool(game.get(row[0])), func():
 			game.set(row[0], not bool(game.get(row[0])))
@@ -665,11 +858,11 @@ func _sandbox() -> void:
 		open("sandbox")
 	))
 	list.add_child(_button(t("时间   ", "Time   ") + _time(), func():
-		game.climate.hour = fposmod(game.climate.hour + 3.0, 24.0)
+		game.climate.apply_controls(game,{"hour":game.climate.hour+3.0})
 		open("sandbox")
 	))
 	list.add_child(_button(t("天气   ", "Weather   ") + _weather(), func():
-		game.climate.weather = (game.climate.weather + 1) % 7
+		game.climate.apply_controls(game,{"weather":(game.climate.weather+1)%game.climate.WEATHER_ZH.size()})
 		open("sandbox")
 	))
 	list.add_child(_button(t("生成车辆", "Spawn vehicle"), func(): open("garage")))
@@ -687,7 +880,7 @@ func _sandbox() -> void:
 func _about() -> void:
 	var col := _card(t("关于游戏", "About"), func(): open(parent_screen))
 	for text in [
-		"Shanghai Open World   ·   V0.4.0",
+		"Shanghai Skyline   ·   V%s" % ProjectSettings.get_setting("application/config/version"),
 		t("离线单机 · 上海陆家嘴、外滩与黄浦江", "Offline single-player · Lujiazui, the Bund and the Huangpu"),
 		"© OpenStreetMap contributors · ODbL 1.0",
 		"https://www.openstreetmap.org/copyright",
@@ -697,8 +890,8 @@ func _about() -> void:
 		col.add_child(_label(text, 17, MUTED))
 
 func _time() -> String:
-	var hour := int(game.climate.hour)
-	return "%02d:%02d" % [hour, int((game.climate.hour - hour) * 60.0)]
+	var minute := posmod(floori(game.climate.hour*60.0+0.000001),1440)
+	return "%02d:%02d" % [floori(minute/60.0), minute%60]
 
 func _weather() -> String:
 	var index: int = game.climate.weather
@@ -722,6 +915,10 @@ func hurt() -> void:
 func _process(delta: float) -> void:
 	if is_instance_valid(notice_panel) and Time.get_ticks_msec() > game.notice_until:
 		notice_panel.hide()
+	if screen == "photo" and is_instance_valid(photo_coordinates):
+		var position: Vector3 = game.camera.global_position
+		var geo: Vector2 = game.photography.map_coordinates(position)
+		photo_coordinates.text = "%.5f° N  %.5f° E  ·  %.0f m" % [geo.y,geo.x,position.y]
 	if screen != "game" or not is_instance_valid(hud):
 		return
 	flash = maxf(0, flash - delta * 1.14)
@@ -737,8 +934,17 @@ func _process(delta: float) -> void:
 	energy.value = game.player.stamina
 	stars.text = "★".repeat(game.wanted) + "☆".repeat(5 - game.wanted)
 	stars.modulate.a = 1.0 if game.wanted > 0 else 0.45
+	var flying: bool = game.player.flight.active
 	speed.visible = game.driving != null
-	if speed.visible:
+	flight_readout.visible = flying
+	if flying:
+		speed.text = "%03d km/h" % roundi(game.player.velocity.length()*3.6)
+		var direction := posmod(roundi(rad_to_deg(-float(game.yaw))),360)
+		var mode := t("降落", "Landing") if game.player.flight.landing else (t("滑翔", "Glide") if game.player.flight.gliding else t("档位", "Gear") + " %d" % (game.player.flight.gear+1))
+		flight_readout.text = "%03d km/h  ·  %03d°  ·  %s\n%s %d m  /  %s %d m" % [
+			roundi(game.player.velocity.length()*3.6), direction, mode, t("海拔", "Altitude"),
+			roundi(game.player.position.y), t("离地", "AGL"), roundi(game.player.flight.ground_clearance(game.player))]
+	elif speed.visible:
 		speed.text = "%03d km/h" % int(absf(game.driving.speed) * 3.6)
 	mission.text = game.missions.job_name()
 	var hint: String = game.interaction_hint()
@@ -748,8 +954,13 @@ func _process(delta: float) -> void:
 		var time: Vector2 = game.rendering.frame_times()
 		debug_panel.text = "%s  ·  %s FPS  ·  %.1f MiB
 CPU %.1f ms  GPU %.1f ms  TILE %.2f ms
-DRAW %d   TRI %d   MAP %d / %d" % [
+DRAW %d   TRI %d   MAP %d / %d
+SUN %+.1f°  KEY %.2f  AMB %.2f  EXP %.2f × %.2f
+LOD %.2f  TEX %.2f  %s" % [
 			game.rendering.method,Engine.get_frames_per_second(),Performance.get_monitor(Performance.MEMORY_STATIC)/1048576.0,
 			time.x,time.y,game.world.mount_time_ms,Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 			Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),game.world.loaded.size(),game.world.pending.size(),
+			game.climate.solar_elevation,game.climate.sun.light_energy,game.climate.environment.ambient_light_energy,
+			game.climate.environment.tonemap_exposure,game.rendering.exposure.exposure_multiplier,
+			game.get_viewport().mesh_lod_threshold,game.settings.texture_detail,game.climate.WEATHER_EN[game.climate.weather],
 		]

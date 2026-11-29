@@ -1,0 +1,18 @@
+Shanghai Skyline V7 — additions
+CC0 1.0 source assets from Poly Haven. https://polyhaven.com/license
+granite_tile_03 — Charlotte Baglioni — https://polyhaven.com/a/granite_tile_03
+granite_tile_02 — Charlotte Baglioni — https://polyhaven.com/a/granite_tile_02
+concrete_slab_wall_02 — Amal Kumar — https://polyhaven.com/a/concrete_slab_wall_02
+asphalt_05 — Amal Kumar — https://polyhaven.com/a/asphalt_05
+pavement_06 — Jan Martens — https://polyhaven.com/a/pavement_06
+grey_roof_tiles_02 — Rob Tuytel — https://polyhaven.com/a/grey_roof_tiles_02
+metal_plate — Rob Tuytel — https://polyhaven.com/a/metal_plate
+painted_plaster_wall — Amal Kumar — https://polyhaven.com/a/painted_plaster_wall
+qwantani_dawn_puresky — Greg Zaal, Jarod Guest — https://polyhaven.com/a/qwantani_dawn_puresky
+qwantani_noon_puresky — Greg Zaal, Jarod Guest — https://polyhaven.com/a/qwantani_noon_puresky
+overcast_soil_puresky — Jarod Guest, Sergej Majboroda — https://polyhaven.com/a/overcast_soil_puresky
+belfast_sunset_puresky — Greg Zaal, Dimitrios Savva, Jarod Guest — https://polyhaven.com/a/belfast_sunset_puresky
+qwantani_moon_noon_puresky — Greg Zaal, Jarod Guest — https://polyhaven.com/a/qwantani_moon_noon_puresky
+street_lamp_01 — Josh Dean — https://polyhaven.com/a/street_lamp_01
+planter_box_02 — James Ray Cock — https://polyhaven.com/a/planter_box_02
+shrub_02 — Rico Cilliers — https://polyhaven.com/a/shrub_02

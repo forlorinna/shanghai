@@ -1,0 +1,5 @@
+Snow 02 by Rob Tuytel (Poly Haven), CC0 1.0.
+https://polyhaven.com/a/snow_02
+https://polyhaven.com/license
+Three independent source maps have been verified against upstream checksums. Used on paving, roofs and vehicles.
+Peace Hotel north and Aurora Plaza geometry are original reference-based models. Aurora footprint and mapped locations are © OpenStreetMap contributors under ODbL 1.0. Photographs are reference material only.

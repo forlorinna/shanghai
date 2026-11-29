@@ -8,7 +8,7 @@ export JAVA_HOME="$java_home"
 export PATH="$java_home/bin:$PATH"
 buildtools="${ANDROID_BUILD_TOOLS:-$sdk/build-tools/36.0.0}"
 signing="${SHANGHAI_SIGNING_DIR:-$root/tools/signing}"
-output="${1:-$root/builds/v0.4/android/Shanghai-OpenWorld-v0.4.0-arm64.apk}"
+output="${1:-$root/builds/hyperos4/android/Shanghai-Skyline-V9.2.3-ARM64.apk}"
 out_dir="$(dirname "$output")"
 mkdir -p "$out_dir"
 output="$(cd "$out_dir" && pwd)/$(basename "$output")"
@@ -31,14 +31,17 @@ if [[ "$actual_certificate" != "$expected_certificate" ]]; then
 fi
 install -m 0644 docs/android-release-certificate.pem "$out_dir/public-certificate.pem"
 tools/configure_editor.py "$sdk" "$java_home"
-work="$(mktemp -d "$out_dir/.build-XXXXXX")"
+work="$(mktemp -d "${SHANGHAI_BUILD_TMPDIR:-$out_dir}/.build-XXXXXX")"
 trap 'rm -rf "$work"' EXIT
 tools/godot.sh --headless --editor --import
 tools/godot.sh --headless --export-release Android "$work/export.apk"
 python3 tools/fix_android_manifest.py "$work/export.apk" "$work/manifest.apk"
+rm "$work/export.apk"
 "$buildtools/zipalign" -f -P 16 4 "$work/manifest.apk" "$work/aligned.apk"
+rm "$work/manifest.apk"
 "$buildtools/apksigner" sign --ks "$signing/shanghai-release.p12" --ks-key-alias shanghai-release \
     --ks-pass "file:$signing/password" --v4-signing-enabled false --out "$work/signed.apk" "$work/aligned.apk"
+rm "$work/aligned.apk"
 "$buildtools/aapt" dump badging "$work/signed.apk" > "$work/badging.txt"
 mv "$work/signed.apk" "$output"
 "$buildtools/apksigner" verify --verbose --print-certs "$output"
