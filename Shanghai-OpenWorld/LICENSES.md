@@ -85,3 +85,7 @@ Stone Brick Wall 001 的摄影为 Dimitrios Savva，处理为 Rico Cilliers，�
 ### V10 IONIQ 5
 
 2022 Hyundai IONIQ 5 模型来自 OpenX Assets 固定提交 `1a63f13b5cfee3e01207a84b13b40fc172d92a95`，上游元数据署名 Dogan Ulus 和 andikapratamaw。模型同时适用 MPL-2.0 和 CC BY 4.0。随工程保留未改动的 Blender 源文件。项目新增的 GLB 转换和运行脚本调整坐标、车轴和交互绑定。[署名、源文件与修改记录](assets/source_dossiers/C001-ioniq5/README.md) · [MPL-2.0 正文](https://www.mozilla.org/MPL/2.0/) · [CC BY 4.0 正文](https://creativecommons.org/licenses/by/4.0/)
+
+### V10 Model 3 候选母版
+
+OpenX Tesla Model 3 2017 母版，作者 Dogan Ulus，原作者 wintrez，适用 MPL-2.0 与 CC BY 4.0。仅保留用于后续制作的原始母版和检查记录。[上游授权文件](https://github.com/vevalabs/openx-assets/blob/1a63f13b5cfee3e01207a84b13b40fc172d92a95/src/vehicles/tesla_model3_2017/tesla_model3_2017.xoma) · [MPL-2.0](https://www.mozilla.org/MPL/2.0/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)

@@ -1,0 +1,395 @@
+{
+  "blender": "5.0.1",
+  "source_axes_extent_m": [
+    4.6919,
+    2.0963,
+    1.4545
+  ],
+  "meshes": [
+    {
+      "name": "Body",
+      "triangles": 14105,
+      "materials": [
+        "Black_Plastic",
+        "Body",
+        "Chrome",
+        "Chrome_Satin"
+      ]
+    },
+    {
+      "name": "Body_Glass",
+      "triangles": 761,
+      "materials": [
+        "Body_Glass"
+      ]
+    },
+    {
+      "name": "Brake_Caliper_0_0",
+      "triangles": 298,
+      "materials": [
+        "Brake_Caliper"
+      ]
+    },
+    {
+      "name": "Brake_Caliper_0_1",
+      "triangles": 298,
+      "materials": [
+        "Brake_Caliper"
+      ]
+    },
+    {
+      "name": "Brake_Caliper_1_0",
+      "triangles": 294,
+      "materials": [
+        "Brake_Caliper"
+      ]
+    },
+    {
+      "name": "Brake_Caliper_1_1",
+      "triangles": 298,
+      "materials": [
+        "Brake_Caliper"
+      ]
+    },
+    {
+      "name": "Door_Front_0",
+      "triangles": 692,
+      "materials": [
+        "Body",
+        "Chrome_Satin"
+      ]
+    },
+    {
+      "name": "Door_Left_0",
+      "triangles": 2393,
+      "materials": [
+        "Black_Matte",
+        "Black_Plastic",
+        "Body",
+        "Body_Glass",
+        "Chrome",
+        "Leather_Black"
+      ]
+    },
+    {
+      "name": "Door_Left_1",
+      "triangles": 2678,
+      "materials": [
+        "Black_Matte",
+        "Black_Plastic",
+        "Body",
+        "Body_Glass",
+        "Chrome",
+        "Headliner",
+        "Leather_Black"
+      ]
+    },
+    {
+      "name": "Door_Right_0",
+      "triangles": 2448,
+      "materials": [
+        "Black_Matte",
+        "Black_Plastic",
+        "Body",
+        "Body_Glass",
+        "Chrome",
+        "Grey_Plastic",
+        "Headliner",
+        "Leather_Black"
+      ]
+    },
+    {
+      "name": "Door_Right_1",
+      "triangles": 2695,
+      "materials": [
+        "Black_Matte",
+        "Black_Plastic",
+        "Body",
+        "Body_Glass",
+        "Chrome",
+        "Headliner",
+        "Leather_Black"
+      ]
+    },
+    {
+      "name": "Interior_Static",
+      "triangles": 7772,
+      "materials": [
+        "Black_Matte",
+        "Grey_Plastic",
+        "Headliner",
+        "Leather_Black",
+        "Mirror_Glass",
+        "Wood"
+      ]
+    },
+    {
+      "name": "Lamp_Housings",
+      "triangles": 3612,
+      "materials": [
+        "Reflector",
+        "Lens_Clear",
+        "Lens_Red",
+        "Lens_Smoked",
+        "Chrome",
+        "Black_Plastic"
+      ]
+    },
+    {
+      "name": "License_Plate_0",
+      "triangles": 198,
+      "materials": [
+        "Black_Plastic",
+        "License_Plate_White",
+        "License_Plate_Blue",
+        "License_Plate_Black"
+      ]
+    },
+    {
+      "name": "License_Plate_1",
+      "triangles": 198,
+      "materials": [
+        "Black_Plastic",
+        "License_Plate_White",
+        "License_Plate_Blue",
+        "License_Plate_Black"
+      ]
+    },
+    {
+      "name": "Light_Fog_Left_0",
+      "triangles": 62,
+      "materials": [
+        "Lamp_White"
+      ]
+    },
+    {
+      "name": "Light_Fog_Right_0",
+      "triangles": 62,
+      "materials": [
+        "Lamp_White"
+      ]
+    },
+    {
+      "name": "Light_Tail_Left_0",
+      "triangles": 104,
+      "materials": [
+        "Lamp_Red"
+      ]
+    },
+    {
+      "name": "Light_Tail_Right_0",
+      "triangles": 104,
+      "materials": [
+        "Lamp_Red"
+      ]
+    },
+    {
+      "name": "Mirror_Side_Left_0",
+      "triangles": 1109,
+      "materials": [
+        "Black_Plastic",
+        "Body",
+        "Chrome",
+        "Mirror_Glass"
+      ]
+    },
+    {
+      "name": "Mirror_Side_Right_0",
+      "triangles": 1092,
+      "materials": [
+        "Black_Plastic",
+        "Body",
+        "Chrome",
+        "Mirror_Glass"
+      ]
+    },
+    {
+      "name": "Steering_Wheel",
+      "triangles": 4097,
+      "materials": [
+        "Chrome_Satin",
+        "Leather_Black"
+      ]
+    },
+    {
+      "name": "Wheel_0_0",
+      "triangles": 4770,
+      "materials": [
+        "Black_Plastic",
+        "Brake_Disc",
+        "Chrome_Satin",
+        "Rim",
+        "Tire"
+      ]
+    },
+    {
+      "name": "Wheel_0_1",
+      "triangles": 4772,
+      "materials": [
+        "Black_Plastic",
+        "Brake_Disc",
+        "Chrome_Satin",
+        "Rim",
+        "Tire"
+      ]
+    },
+    {
+      "name": "Wheel_1_0",
+      "triangles": 4768,
+      "materials": [
+        "Black_Plastic",
+        "Brake_Disc",
+        "Chrome_Satin",
+        "Rim",
+        "Tire"
+      ]
+    },
+    {
+      "name": "Wheel_1_1",
+      "triangles": 4770,
+      "materials": [
+        "Black_Plastic",
+        "Brake_Disc",
+        "Chrome_Satin",
+        "Rim",
+        "Tire"
+      ]
+    },
+    {
+      "name": "Light_Indicator_Left_0",
+      "triangles": 522,
+      "materials": [
+        "Lamp_Amber_Smoked"
+      ]
+    },
+    {
+      "name": "Light_Indicator_Left_1",
+      "triangles": 152,
+      "materials": [
+        "Lamp_Amber_Smoked"
+      ]
+    },
+    {
+      "name": "Light_Indicator_Left_2",
+      "triangles": 35,
+      "materials": [
+        "Lamp_Amber"
+      ]
+    },
+    {
+      "name": "Light_Indicator_Right_0",
+      "triangles": 522,
+      "materials": [
+        "Lamp_Amber_Smoked"
+      ]
+    },
+    {
+      "name": "Light_Indicator_Right_1",
+      "triangles": 152,
+      "materials": [
+        "Lamp_Amber_Smoked"
+      ]
+    },
+    {
+      "name": "Light_Indicator_Right_2",
+      "triangles": 35,
+      "materials": [
+        "Lamp_Amber"
+      ]
+    },
+    {
+      "name": "Light_Reverse_Right_0",
+      "triangles": 116,
+      "materials": [
+        "Lamp_White"
+      ]
+    },
+    {
+      "name": "Light_Fog_Left_1",
+      "triangles": 114,
+      "materials": [
+        "Lamp_Red"
+      ]
+    },
+    {
+      "name": "Light_Day_Left_0",
+      "triangles": 48,
+      "materials": [
+        "Lamp_White"
+      ]
+    },
+    {
+      "name": "Light_Day_Right_0",
+      "triangles": 48,
+      "materials": [
+        "Lamp_White"
+      ]
+    },
+    {
+      "name": "Light_Low_Beam_Left_0",
+      "triangles": 24,
+      "materials": [
+        "Lamp_White"
+      ]
+    },
+    {
+      "name": "Light_High_Beam_Left_0",
+      "triangles": 24,
+      "materials": [
+        "Lamp_White"
+      ]
+    },
+    {
+      "name": "Light_Low_Beam_Right_0",
+      "triangles": 24,
+      "materials": [
+        "Lamp_White"
+      ]
+    },
+    {
+      "name": "Light_High_Beam_Right_0",
+      "triangles": 24,
+      "materials": [
+        "Lamp_White"
+      ]
+    },
+    {
+      "name": "Light_Brake_Center_0",
+      "triangles": 48,
+      "materials": [
+        "Lamp_Red"
+      ]
+    },
+    {
+      "name": "Light_Brake_Left_0",
+      "triangles": 103,
+      "materials": [
+        "Lamp_Red"
+      ]
+    },
+    {
+      "name": "Light_Brake_Right_0",
+      "triangles": 103,
+      "materials": [
+        "Lamp_Red"
+      ]
+    },
+    {
+      "name": "Light_License_Plate_0",
+      "triangles": 2,
+      "materials": [
+        "Lamp_White"
+      ]
+    },
+    {
+      "name": "Light_License_Plate_1",
+      "triangles": 2,
+      "materials": [
+        "Lamp_White"
+      ]
+    }
+  ],
+  "blender_mcp_handler": null,
+  "glb": "model3-candidate.glb",
+  "glb_sha256": "edc71dcf7f7600153df8c53ef22587d7b1edb29f10b14e97e65ef871acaa4db0"
+}
