@@ -1,0 +1,23 @@
+name: Attach signed Shanghai V9.2 integrated APK
+on:
+  push:
+    branches: [delivery/v92-integration-apk]
+    paths: [.github/workflows/shanghai-v92-integration-attachment.yml]
+permissions:
+  contents: write
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify and attach APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk=Shanghai-V92-Integration-internal.apk
+          curl --fail --location --retry 2 --max-time 240 --output "$apk" "https://media.githubusercontent.com/media/$GITHUB_REPOSITORY/$GITHUB_SHA/$apk"
+          printf '%s  %s\n' '731913de10242080ed9109cdc2e09dae9665ee63b0e2551c74197e798600255e' "$apk" | sha256sum --check
+          unzip -tq "$apk"
+          gh release upload skyline-v9.2.3 "$apk#V9.2 Integration test (ARM64)" --repo "$GITHUB_REPOSITORY"
