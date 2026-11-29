@@ -31,3 +31,18 @@ tools/godot.sh --headless --fixed-fps 60 --script res://tests/metro_hard_reset.g
 tools/godot.sh --headless --fixed-fps 60 --script res://tests/metro_hard_reset.gd -- 14
 tools/godot.sh --headless --fixed-fps 60 --script res://tests/transport_v9.gd
 ```
+
+## V9.2.3 验证记录
+
+| 检查 | 结果 |
+| --- | --- |
+| 陆家嘴到南京东路 | 23 项通过，6,981 个物理步。游戏中刷卡、上下列车、车内行走及出站。 |
+| 陆家嘴换乘 14 号线到豫园 | 31 项通过，11,891 个物理步。包含步行通过换乘通道、乘坐开往正确方向的列车及出站。 |
+| 列车跨江连续性 | 两条路线逐步采样，列车最大单步位移为 0.400 m，符合测试速度上限和物理步长。 |
+| 地图及外白渡桥回归 | 19 项通过。包括入口定位、双向驾车和两侧步道。 |
+| 既有玩法 | 独立空白存档环境中 39 项通过。初跑与录制任务共用配置时有 7 项失败，独立复跑已通过。 |
+| Android 包 | V2/V3 签名、原证书、包名、目标 API 36、ARM64、16 KiB 对齐、压缩完整性及地铁模型和报站资源已核对。AAPT 仍显示此前记录的 themed_icon 资源表警告。ADB 未发现设备。 |
+| GitHub | 使用原生 Release 附件发布。完整下载后哈希与签名包一致。APK SHA-256 为 `3b125e2d60f907d5a7d6ccaf92172e58525b3cb723ef627b440f50cbcb142c14`。 |
+| 视觉 | [实拍来源与 Godot 截图对照](metro-evidence/README.md)。照片级视觉验收仍不通过。 |
+
+[单 APK](https://github.com/forlorinna/shanghai/releases/download/skyline-v9.2.3/Shanghai-Skyline-V9.2.3-ARM64.apk) · [SHA-256](https://github.com/forlorinna/shanghai/releases/download/skyline-v9.2.3/SHA256SUMS)
