@@ -21,3 +21,10 @@
 | [陆家嘴 14 号线站台照片](https://commons.wikimedia.org/wiki/File:The_Line_14_Platform_of_Lujiazui_Station_in_Shanghai_2024.jpg) | ![游戏内 14 号线站台](lujiazui-line14-platform.jpg) | 已有车站专属色系、金属梁和线性灯，真实墙面图案与门区安全提示仍需单独重制。 |
 | [豫园 14 号线站厅照片](https://commons.wikimedia.org/wiki/File:Station_hall_of_Yuyuan_Garden,_Shanghai_Metro_Line_14.jpg) | ![游戏内豫园站厅](yuyuan-line14-hall.jpg) | 保留起伏吊顶主题，实物流线、吊顶分布和照明还原未通过。 |
 | [14A01 内装与外观档案](https://commons.wikimedia.org/wiki/Category:Shanghai_Metro_14A01) | ![游戏内实体列车车厢](line2-carriage.jpg) | 游戏截图为 2 号线。两条游戏线路的车厢共享基础结构，实车所用车厢批次、联挂内装与标识均未测绘还原。 |
+
+## 连续运行录像
+
+两段由 Godot Movie Maker 从实际游戏连续输出，编码为 480×270、10 FPS。测试脚本通过正常移动输入走路、互动和上下车。地面和站厅沿当前游戏逻辑切换，其余乘车过程保留完整时序。录制帧率用于桌面证据，不作手机性能指标。
+
+- [2 号线 · 陆家嘴至南京东路](https://github.com/forlorinna/shanghai/releases/download/skyline-v9.2.3/Shanghai-Metro-Line-2.mp4)
+- [2 号线付费区步行换乘 14 号线 · 陆家嘴至豫园](https://github.com/forlorinna/shanghai/releases/download/skyline-v9.2.3/Shanghai-Metro-Line-14.mp4)

@@ -50,3 +50,11 @@ tools/godot.sh --headless --fixed-fps 60 --script res://tests/transport_v9.gd
 | 视觉 | [实拍来源与 Godot 截图对照](metro-evidence/README.md)。照片级视觉验收仍不通过。 |
 
 [单 APK](https://github.com/forlorinna/shanghai/releases/download/skyline-v9.2.3/Shanghai-Skyline-V9.2.3-ARM64.apk) · [SHA-256](https://github.com/forlorinna/shanghai/releases/download/skyline-v9.2.3/SHA256SUMS)
+
+## 陆家嘴公开站层图复核
+
+[2 号线站层图](https://ditietong.cn/assets/station-content/shanghai/lujiazui/floor-plan-detail-3a51f05b01bb.webp)明确了 B1 站厅、B2 岛式站台、3 号口位于世纪大道及银城中路，以及靠 6 号口侧的 14 号线换乘通道。站厅与站台之间在图上分布多个垂直通道。
+
+[14 号线站层图](https://ditietong.cn/assets/station-content/shanghai/lujiazui/floor-plan-2-detail-e114b23a5ea1.webp)显示独立站厅、岛式站台、7/8/9A/9B/10 号口、跨层扶梯和电梯。当前预览保留付费区换乘关系，两个大厅的测绘尺寸、双向站台、出口分支及全部垂直交通设施仍未按站层图落实。站层图为外部参考，未嵌入游戏资源。
+
+补充车厢运动测试中，测试员在列车行进时沿过道往返两次，每次移动期间列车前进超过 6 m。桌面运行录像、实拍参考与截图可从[本页附件索引](metro-evidence/README.md)访问。豫园吊顶的创作和技术背景可核对公开的设计解析资料。 [《上海脉搏》设计解析](https://www.ceta.com.cn/182/202201/1058.html)
