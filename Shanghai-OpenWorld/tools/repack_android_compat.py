@@ -16,7 +16,7 @@ CODE = 20
 VULKAN_FEATURES = {"android.hardware.vulkan.level", "android.hardware.vulkan.version"}
 
 
-def compatibility_manifest(xml):
+def compatibility_manifest(xml, code):
     assert u16(xml, 0) == 3 and u32(xml, 4) == len(xml)
     start = u16(xml, 2)
     chunks = []
@@ -53,7 +53,7 @@ def compatibility_manifest(xml):
                 assert chunk[code_at + 15] == chunk[location_at + 15] == 0x10
                 assert u32(chunk, code_at + 16) == 14
                 assert names[u32(chunk, attrs["versionName"] + 16)] == OLD_VERSION
-                struct.pack_into("<I", chunk, code_at + 16, CODE)
+                struct.pack_into("<I", chunk, code_at + 16, code)
                 struct.pack_into("<I", chunk, location_at + 16, 1)
             elif tag == "uses-feature" and "name" in attrs:
                 feature = names[u32(chunk, attrs["name"] + 16)]
@@ -87,7 +87,10 @@ def main():
     parser.add_argument("tested_v7", type=Path)
     parser.add_argument("integrated", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--version-code", default=CODE, type=int)
     args = parser.parse_args()
+    if not 14 < args.version_code < 2**31:
+        parser.error("the build code must exceed the V7 shell code")
     with (ZipFile(args.tested_v7) as v7, ZipFile(args.integrated) as integrated,
           ZipFile(args.output, "x", allowZip64=False) as target):
         for critical in ("resources.arsc", "classes.dex", "lib/arm64-v8a/libgodot_android.so",
@@ -98,7 +101,7 @@ def main():
             if name.startswith("assets/") or signature_entry(name):
                 continue
             if name == "AndroidManifest.xml":
-                target.writestr(name, compatibility_manifest(v7.read(item)), compress_type=item.compress_type)
+                target.writestr(name, compatibility_manifest(v7.read(item), args.version_code), compress_type=item.compress_type)
             else:
                 copy_entry(v7, item, target)
         if THEMED_ICON not in v7.namelist():

@@ -32,7 +32,7 @@ compat = "--compat" in sys.argv[2:]
 if compat:
     from repack_android_compat import CODE, VERSION
 
-    code, version = str(CODE), VERSION
+    code, version = (code if "--preview" in sys.argv[2:] else str(CODE)), VERSION
     legacy = query('apksigner', 'verify', '--min-sdk-version', '23', '--max-sdk-version', '23',
                    '--verbose', str(apk))
     assert "Verified using v1 scheme (JAR signing): true" in legacy
@@ -75,6 +75,9 @@ with ZipFile(apk) as pack:
         for model in ("asia_bund1", "shanghai_club_bund2"):
             for lod in ("near", "far"):
                 assert any(f"/{model}_{lod}.glb-" in name and name.endswith(".scn") for name in names), (model, lod)
+    if "--preview" in sys.argv[2:]:
+        for model in ("ioniq5_v10", "ioniq5_v10_traffic"):
+            assert any(f"/{model}.glb-" in name and name.endswith(".scn") for name in names), model
     for tile in reality["tiles"] + ["skyline"]:
         assert f"assets/maps/reality/{tile}.scn" in names, tile
     for model in ("waibaidu_v9_near", "waibaidu_v9_far", "aurora_near", "palace_near", "news17_near", "bank24_near", "citigroup_near", "taiping_near", "bank23_near", "bund18_near", "jinmao_near", "shanghai_near", "swfc_near", "bund_bench", "peace_near", "ifc_north_near", "ifc_south_near", "ifc_mall_near", "super_brand_mall_near", "reality_tree", "reality_tree_far"):

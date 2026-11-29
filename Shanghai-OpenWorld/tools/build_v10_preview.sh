@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+if [[ $# != 3 ]]; then
+    printf '%s\n' 'Usage: build_v10_preview.sh GODOT_PROJECT VERIFIED_V7_SHELL OUTPUT_APK' >&2
+    exit 2
+fi
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+project="$(cd "$1" && pwd)"
+shell="$(realpath "$2")"
+output="$(realpath -m "$3")"
+sdk="${ANDROID_SDK_ROOT:-$root/tools/android-sdk}"
+export JAVA_HOME="${JAVA_HOME:-$root/tools/local/jdk17}"
+export PATH="$JAVA_HOME/bin:$PATH"
+export ANDROID_BUILD_TOOLS="${ANDROID_BUILD_TOOLS:-$sdk/build-tools/36.0.0}"
+signing="${SHANGHAI_SIGNING_DIR:-$root/tools/signing}"
+original="$(keytool -exportcert -keystore "$signing/shanghai-release.p12" \
+    -storepass:file "$signing/password" -alias shanghai-release | sha256sum | cut -d' ' -f1)"
+version_code="$(sed -n 's/^version\/code=//p' "$root/export_presets.cfg" | head -1)"
+[[ "$original" == "$(<"$root/docs/android-release-certificate.sha256")" ]]
+[[ -f "$project/project.godot" && ! -f "$project/override.cfg" ]]
+mkdir -p "$(dirname "$output")"
+work="$(mktemp -d "$(dirname "$output")/.preview-build-XXXXXX")"
+trap 'rm -f "$work/export.apk" "$work/compat.apk" "$work/aligned.apk"; rmdir "$work"' EXIT
+"$project/tools/godot.sh" --headless --editor --import
+"$project/tools/godot.sh" --headless --export-release Android "$work/export.apk"
+python3 "$root/tools/repack_android_compat.py" "$shell" "$work/export.apk" "$work/compat.apk" --version-code "$version_code"
+rm "$work/export.apk"
+"$ANDROID_BUILD_TOOLS/zipalign" -f -P 16 4 "$work/compat.apk" "$work/aligned.apk"
+rm "$work/compat.apk"
+"$ANDROID_BUILD_TOOLS/apksigner" sign --ks "$signing/shanghai-release.p12" --ks-key-alias shanghai-release \
+    --ks-pass "file:$signing/password" --v1-signing-enabled true --v4-signing-enabled false \
+    --out "$output" "$work/aligned.apk"
+rm "$work/aligned.apk"
+python3 "$root/tools/verify_apk.py" "$output" --compat --integrated --preview
+if [[ -n "${APKANALYZER:-}" ]]; then
+    "$APKANALYZER" manifest print "$output" > "$(dirname "$output")/manifest.xml"
+fi
+(cd "$(dirname "$output")" && sha256sum "$(basename "$output")" > SHA256SUMS)
