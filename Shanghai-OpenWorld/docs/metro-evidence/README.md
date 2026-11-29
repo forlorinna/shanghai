@@ -1,5 +1,17 @@
 # 地铁实拍与 Godot 对照
 
+## 陆家嘴并排对照
+
+左为现场照片，右为 V9.2.3 Godot 运行画面。
+
+![陆家嘴 2 号线站台，左实拍，右游戏](comparison-line2.jpg)
+
+![陆家嘴 14 号线站厅，左实拍，右游戏](comparison-line14.jpg)
+
+两张现场照片由 Kmchang28 拍摄。并排图对照片进行了等比缩放及拼接，按 CC BY-SA 4.0 提供。原始来源与许可见相关文件页。 [2 号线照片](https://commons.wikimedia.org/wiki/File:The_Line_2_Platform_of_Lujiazui_Station_in_Shanghai_2025.jpg) · [14 号线照片](https://commons.wikimedia.org/wiki/File:The_Line_14_Concourse_of_Lujiazui_Station_in_Shanghai_2025.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+
+## 其他机位
+
 左列摄影参考来自 Wikimedia Commons，照片作者和完整许可记录在对应文件页。右列均为 V9.2.3 在运行中的 Godot Compatibility 捕获，主体机位以便于比较为准。地面材料、道具比例、设施密度、线路导向、装饰与室内照明还有明显差距。
 
 | 现场参考 | Godot 游戏画面 | 核对结果 |
