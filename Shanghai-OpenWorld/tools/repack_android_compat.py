@@ -88,6 +88,7 @@ def main():
     parser.add_argument("integrated", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--version-code", default=CODE, type=int)
+    parser.add_argument("--template", type=Path, help="Official Godot Android template for the themed icon")
     args = parser.parse_args()
     if not 14 < args.version_code < 2**31:
         parser.error("the build code must exceed the V7 shell code")
@@ -105,7 +106,13 @@ def main():
             else:
                 copy_entry(v7, item, target)
         if THEMED_ICON not in v7.namelist():
-            copy_entry(integrated, integrated.getinfo(THEMED_ICON), target)
+            if THEMED_ICON in integrated.namelist():
+                copy_entry(integrated, integrated.getinfo(THEMED_ICON), target)
+            elif args.template:
+                with ZipFile(args.template) as template:
+                    copy_entry(template, template.getinfo(THEMED_ICON), target)
+            else:
+                raise ValueError("The export omitted the themed icon; pass the matching Godot template")
         for item in integrated.infolist():
             if item.filename.startswith("assets/"):
                 assert item.filename.isascii()
