@@ -29,6 +29,8 @@ blender --background --python tools/build_metro_hard_reset.py
 tools/godot.sh --headless --editor --import
 tools/godot.sh --headless --fixed-fps 60 --script res://tests/metro_hard_reset.gd -- 2
 tools/godot.sh --headless --fixed-fps 60 --script res://tests/metro_hard_reset.gd -- 14
+tools/godot.sh --headless --fixed-fps 60 --script res://tests/metro_hard_reset.gd -- 10
+tools/godot.sh --headless --fixed-fps 60 --script res://tests/metro_hard_reset.gd -- 2 motion
 tools/godot.sh --headless --fixed-fps 60 --script res://tests/transport_v9.gd
 ```
 
@@ -39,6 +41,8 @@ tools/godot.sh --headless --fixed-fps 60 --script res://tests/transport_v9.gd
 | 陆家嘴到南京东路 | 23 项通过，6,981 个物理步。游戏中刷卡、上下列车、车内行走及出站。 |
 | 陆家嘴换乘 14 号线到豫园 | 31 项通过，11,891 个物理步。包含步行通过换乘通道、乘坐开往正确方向的列车及出站。 |
 | 列车跨江连续性 | 两条路线逐步采样，列车最大单步位移为 0.400 m，符合测试速度上限和物理步长。 |
+| 10 号线补充回归 | 南京东路从 2 号线站厅步行换乘并乘车至豫园，31 项通过。 |
+| 飞行回归 | 18 项通过，覆盖一般飞行、跨江、碰撞、屋顶着陆和沙盒档。 |
 | 地图及外白渡桥回归 | 19 项通过。包括入口定位、双向驾车和两侧步道。 |
 | 既有玩法 | 独立空白存档环境中 39 项通过。初跑与录制任务共用配置时有 7 项失败，独立复跑已通过。 |
 | Android 包 | V2/V3 签名、原证书、包名、目标 API 36、ARM64、16 KiB 对齐、压缩完整性及地铁模型和报站资源已核对。AAPT 仍显示此前记录的 themed_icon 资源表警告。ADB 未发现设备。 |

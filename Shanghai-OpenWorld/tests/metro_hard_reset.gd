@@ -1,5 +1,5 @@
 extends SceneTree
-## Drives the normal touch movement and interaction paths in Godot. Pass 2 or 14 after --.
+## Drives the normal touch movement and interaction paths in Godot. Pass 2, 14 or 10 after --.
 const Game = preload("res://game/main.tscn")
 var game
 var metro
@@ -11,8 +11,12 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
-	var line := "14" if "14" in args else "2"
-	var destination := "yuyuan" if line == "14" else "nanjing"
+	var line := "2"
+	for candidate in ["14", "10"]:
+		if candidate in args:
+			line = candidate
+	var initial_stop := "nanjing" if line == "10" else "lujiazui"
+	var destination := "nanjing" if line == "2" else "yuyuan"
 	game = Game.instantiate()
 	root.add_child(game)
 	metro = game.metro
@@ -21,7 +25,7 @@ func _run() -> void:
 	game.settings.traffic = false
 	game.apply_settings()
 	game.begin("free")
-	game.teleport(metro.surface_point("lujiazui"))
+	game.teleport(metro.surface_point(initial_stop))
 	game.camera_mode = 1
 	game.yaw = -.4
 	game.pitch = .14
@@ -32,8 +36,8 @@ func _run() -> void:
 		quit(1)
 		return
 	await _wait(6)
-	_capture("lujiazui-line2-hall")
-	var l2: Node3D = metro.stations.lujiazui2.root
+	_capture(initial_stop+"-line2-hall")
+	var l2: Node3D = metro.stations[initial_stop+"2"].root
 	var hall: Node3D = l2
 	if not await _walk(l2.to_global(Vector3(.67,4.03,20.65)),"security to L2 gate"):
 		quit(1)
@@ -45,27 +49,27 @@ func _run() -> void:
 	game.interact()
 	_check(metro.paid and game.money == 247,"fare unlocks physical gate and charges once")
 	await _wait(5)
-	if line == "14":
-		if not await _transfer(l2):
+	if line != "2":
+		var target_hall: Node3D = metro.stations[initial_stop+line].root
+		if not await _transfer(l2,target_hall,initial_stop):
 			quit(1)
 			return
-		hall = metro.stations.lujiazui14.root
-		_capture("lujiazui-line14-hall")
+		hall = target_hall
+		_capture(initial_stop+"-line"+line+"-hall")
 	var waypoints := [Vector3(.67,4.03,17.75),Vector3(0,4.03,14.48),
 		Vector3(0,0,5.65),Vector3(0,0,.18)]
 	for point: Vector3 in waypoints:
 		if not await _walk(hall.to_global(point),"to platform"):
 			quit(1)
 			return
-	_capture("lujiazui-line"+line+"-platform")
+	_capture(initial_stop+"-line"+line+"-platform")
 	var service: Dictionary = metro.services[line]
-	var initial_stop := "lujiazui"
 	var wait_time := 0
 	# The onboard path starts only after train and screen doors are open.
 	while not (metro._stopped_at(service,initial_stop) and service.stops[service.subsequent]==destination) and wait_time<14700:
 		await _wait(10)
 		wait_time += 10
-	if not _check(metro._stopped_at(service,initial_stop),"train physically reached Lujiazui and both doors opened"):
+	if not _check(metro._stopped_at(service,initial_stop),"train physically reached %s and both doors opened" % initial_stop):
 		quit(1)
 		return
 	var train: Node3D = service.train
@@ -84,6 +88,7 @@ func _run() -> void:
 	game.pitch = -.06
 	var start: Vector3 = train.position
 	var midpoint := false
+	var check_aisle_in_motion := "motion" in args
 	var elapsed := 0
 	var last_position := start
 	var largest_frame_step := 0.0
@@ -95,6 +100,11 @@ func _run() -> void:
 			return
 		largest_frame_step = maxf(largest_frame_step,train.position.distance_to(last_position))
 		last_position = train.position
+		if check_aisle_in_motion and service.velocity > 11.0:
+			check_aisle_in_motion = false
+			await _walk_moving_aisle(train,2.0)
+			await _walk_moving_aisle(train,0.0)
+			last_position = train.position
 		if not midpoint and train.position.distance_to(start)>450.0:
 			midpoint = true
 			game.yaw = PI
@@ -123,8 +133,7 @@ func _run() -> void:
 	print("METRO_RESULT line ",line, " frames ",frames," failures ",failures)
 	quit(1 if failures else 0)
 
-func _transfer(initial: Node3D) -> bool:
-	var target: Node3D = metro.stations.lujiazui14.root
+func _transfer(initial: Node3D, target: Node3D, key: String) -> bool:
 	var a := initial.to_global(Vector3(15.45,4.007,25.15))
 	var d := target.to_global(Vector3(15.45,4.007,25.15))
 	var x := maxf(a.x,d.x)+23.0
@@ -136,8 +145,8 @@ func _transfer(initial: Node3D) -> bool:
 		if not await _walk(points[index],"walking transfer %s" % index, .29):
 			return false
 		if index==3:
-			_capture("lujiazui-transfer-gallery")
-	return _check(metro.paid and game.money==247,"arrived at independent L14 hall on foot inside paid area")
+			_capture(key+"-transfer-gallery")
+	return _check(metro.paid and game.money==247,"arrived at the other hall on foot inside the paid area")
 
 func _walk(target: Vector3, title: String, threshold := .28) -> bool:
 	var max_frames := ceili(game.player.global_position.distance_to(target) / 2.5 * 60.0)+180
@@ -156,6 +165,25 @@ func _walk(target: Vector3, title: String, threshold := .28) -> bool:
 		await _wait(1)
 	game.touch_vector = Vector2.ZERO
 	return _check(false,"%s blocked at %s, target %s" % [title,game.player.global_position,target])
+
+func _walk_moving_aisle(train: Node3D, target_x: float) -> void:
+	var start := train.position
+	for frame in 100:
+		var local := train.to_local(game.player.global_position)
+		var dx := target_x-local.x
+		if absf(dx)<.21:
+			game.touch_vector = Vector2.ZERO
+			await _wait(3)
+			var traveled := train.position.distance_to(start)
+			_check(traveled>2.0 and metro.boarding() and absf(local.y)<.18,
+				"walked inside moving carriage to %.2f while train advanced %.2f m" % [local.x,traveled])
+			return
+		var forward := train.global_basis.x * signf(dx)
+		game.yaw = atan2(-forward.x,-forward.z)
+		game.touch_vector = Vector2(0,-clampf(absf(dx)*1.5,.25,1.0))
+		await _wait(1)
+	game.touch_vector = Vector2.ZERO
+	_check(false,"moving carriage walking did not reach the target")
 
 func _wait(ticks: int) -> void:
 	for i in ticks:
