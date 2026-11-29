@@ -1,0 +1,71 @@
+{
+  "osm_sha256": "e33d40c56e526bda7febdc4155fc2588cd49751ee62e2ae1331598f4e2680232",
+  "crs": {
+    "datum": "WGS84",
+    "projection": "existing local equirectangular approximation",
+    "origin_lonlat": [
+      121.498,
+      31.236
+    ],
+    "x_m_per_degree": 95182.04251122638,
+    "negative_z_m_per_degree": 111312,
+    "survey_residual_m": null,
+    "height_datum": "game ground plane; no independent survey"
+  },
+  "control": {
+    "jinmao": {
+      "way": "188377486",
+      "basis": "mapped tower body, separate from the podium outline",
+      "wgs84": [
+        121.5013954015341,
+        31.23725188956525
+      ],
+      "prior_local": [
+        278.88,
+        -123.56
+      ],
+      "next_local": [
+        323.18,
+        -139.35
+      ],
+      "shift_game_m": 47.03,
+      "real_survey_residual_m": null
+    },
+    "swfc": {
+      "way": "10691100",
+      "basis": "mapped shaft footprint",
+      "wgs84": [
+        121.50304054122174,
+        31.23657683139758
+      ],
+      "prior_local": [
+        471.15,
+        -81.26
+      ],
+      "next_local": [
+        479.77,
+        -64.21
+      ],
+      "shift_game_m": 19.11,
+      "real_survey_residual_m": null
+    },
+    "shanghai": {
+      "way": "1573412415",
+      "basis": "mapped lower shaft section, as opposed to the full site polygon",
+      "wgs84": [
+        121.50128443084292,
+        31.235551075340148
+      ],
+      "prior_local": [
+        291.26,
+        52.32
+      ],
+      "next_local": [
+        312.62,
+        49.97
+      ],
+      "shift_game_m": 21.49,
+      "real_survey_residual_m": null
+    }
+  }
+}

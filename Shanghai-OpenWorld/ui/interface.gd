@@ -7,9 +7,9 @@ const Weather = preload("res://systems/climate.gd")
 const Car = preload("res://assets/vehicles/vehicle.gd")
 const CREAM := Color("#f2e9d9")
 const MUTED := Color("#a6bdc3")
-const HONEY := Color("#ffc58b")
-const AQUA := Color("#a4eadf")
-const DARK := Color("#11242f")
+const HONEY := Color("#efba87")
+const AQUA := Color("#a0dfd7")
+const DARK := Color("#101923")
 const MODEL_ZH := ["轿车", "SUV", "跑车", "出租车", "公交车", "摩托车", "警车"]
 const MODEL_EN := ["Sedan", "SUV", "Sports car", "Taxi", "Bus", "Motorcycle", "Police"]
 const PRICE := [0, 320, 740, 210, 650, 235, 999]
@@ -41,6 +41,9 @@ var flash := 0.0
 var debug := false
 var parent_screen := "title"
 var settings_tab := 0
+var region_status := ""
+var region_label: Label
+var offline_parent := "title"
 var map_control: Control
 var force_touch := false
 var refresh := 0.0
@@ -49,11 +52,12 @@ func _ready() -> void:
 	layer = 7
 	font = preload("res://assets/textures/city-font.otf")
 	game.climate.state_changed.connect(func(_snapshot): _update_environment_status())
+	game.offline_regions.import_finished.connect(_offline_finished)
 
 func t(zh: String, en: String) -> String:
 	return game.bi(zh, en)
 
-func _style(color: Color, border := Color.TRANSPARENT, rounding := 9) -> StyleBoxFlat:
+func _style(color: Color, border := Color.TRANSPARENT, rounding := 5) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = color
 	s.border_color = border
@@ -85,9 +89,9 @@ func _button(text: String, call: Callable, highlight := false, height := 40) -> 
 	result.add_theme_color_override("font_hover_color", Color("#14282e") if highlight else AQUA)
 	result.add_theme_color_override("font_pressed_color", Color("#14282e") if highlight else HONEY)
 	result.add_theme_color_override("font_disabled_color", Color("#6f8490"))
-	result.add_theme_stylebox_override("normal", _style(HONEY if highlight else Color("#17323f"), Color("#b9dab94d") if highlight else Color("#55758365")))
-	result.add_theme_stylebox_override("hover", _style(Color("#ffd7a5") if highlight else Color("#244b54"), Color("#a3d6ca80")))
-	result.add_theme_stylebox_override("pressed", _style(Color("#79bfb4") if highlight else Color("#2e5662"), AQUA))
+	result.add_theme_stylebox_override("normal", _style(HONEY if highlight else Color("#1c2934"), Color("#b9dab94d") if highlight else Color("#55758365")))
+	result.add_theme_stylebox_override("hover", _style(Color("#ffd7a5") if highlight else Color("#2b3c47"), Color("#a3d6ca80")))
+	result.add_theme_stylebox_override("pressed", _style(Color("#79bfb4") if highlight else Color("#344a55"), AQUA))
 	result.add_theme_stylebox_override("disabled", _style(Color("#15262d"), Color("#30434a")))
 	result.add_theme_stylebox_override("focus", _style(Color.TRANSPARENT, HONEY))
 	result.pressed.connect(func():
@@ -196,46 +200,66 @@ func open(target: String) -> void:
 		"about": _about()
 		"photo": _photo()
 		"environment": _environment_menu()
+		"offline": _offline_menu()
 	show_notice()
 
 func _title() -> void:
-	_background(Color("#071b2a51"))
-	var left := _panel(content, Color("#0b1e2aef"), Color("#577b867a"))
-	_set_rect(left, Vector4(0, 0.05, 0, 0.95), Vector4(20, 0, 424, 0))
-	var col := _box(true, 7)
-	left.add_child(col)
-	col.add_child(_label("SHANGHAI   /   31°14′ N", 15, HONEY))
-	col.add_child(_label(t("魔都天际线", "Shanghai"), 41))
-	col.add_child(_label(t("S H A N G H A I   O P E N   W O R L D", "O P E N   W O R L D"), 15, AQUA))
-	var divider := HSeparator.new()
-	col.add_child(divider)
-	col.add_child(_button(t("开始游戏", "Start game"), func(): game.begin("new"), true, 47))
-	var continuing := _button(t("继续游戏", "Continue"), func(): game.begin("continue"))
+	_background(Color("#09121e58"))
+	var pane := _panel(content,Color("#111a26f2"),Color("#7e7e8555"))
+	var compact := get_viewport().get_visible_rect().size.y < 440
+	var layout := func():
+		var width := minf(content.size.x,clampf(content.size.x*.38,310.0,425.0))
+		_set_rect(pane,Vector4(0,0,0,1),Vector4(0,5,width,-5))
+	layout.call()
+	content.resized.connect(layout)
+	var col := _box(true,6 if compact else 12)
+	pane.add_child(col)
+	var title := _label(t("魔都天际线","Shanghai Skyline"),27 if compact else 38)
+	col.add_child(title)
+	var version := str(ProjectSettings.get_setting("application/config/version"))
+	col.add_child(_label("V"+version+"  ·  "+t("离线开放世界","Offline open world"),13,MUTED))
+	col.add_child(HSeparator.new())
+	var actions := _scroll(col)
+	var main_height := 36 if compact else 49
+	var continuing := _button(t("继续游戏","Continue"),func(): game.begin("continue"),not game.save_cache.is_empty(),main_height)
 	continuing.disabled = game.save_cache.is_empty()
-	col.add_child(continuing)
-	col.add_child(_button(t("自由探索", "Free exploration"), func(): game.begin("free")))
-	col.add_child(_button(t("上海地图", "Shanghai map"), func(): open("map")))
-	for row in [[t("画质设置", "Graphics"), 0], [t("操作设置", "Controls"), 1], [t("音频设置", "Audio"), 2]]:
-		col.add_child(_button(row[0], func():
+	if not continuing.disabled:
+		actions.add_child(continuing)
+	actions.add_child(_button(t("开始游戏","Start game"),func(): game.begin("new"),game.save_cache.is_empty(),main_height))
+	actions.add_child(_button(t("自由探索","Free exploration"),func(): game.begin("free"),false,main_height))
+	actions.add_child(_button(t("上海地图","Shanghai map"),func(): open("map"),false,main_height))
+	actions.add_child(HSeparator.new())
+	var options := _box(false,6)
+	actions.add_child(options)
+	for row in [[t("画质","Graphics"),0],[t("操作","Controls"),1],[t("音频","Audio"),2]]:
+		var option := _button(row[0],func():
 			settings_tab = row[1]
 			open("settings")
-		))
-	col.add_child(_button(t("关于游戏", "About"), func(): open("about")))
+		)
+		option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		options.add_child(option)
+	actions.add_child(_button(t("离线高清区域","Offline regions"),func():
+		offline_parent = "title"
+		open("offline")
+	))
+	var utility := _box(false,6)
+	(actions if compact else col).add_child(utility)
+	var about := _button(t("关于游戏","About"),func(): open("about"))
+	about.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	utility.add_child(about)
 	if not OS.has_feature("web"):
-		col.add_child(_button(t("退出游戏", "Quit"), func(): get_tree().quit(), false, 34))
-	var foot := _label("V3.0.0     •     " + t("黄浦江两岸", "Both banks of the Huangpu"), 13, MUTED)
-	col.add_child(foot)
-	var caption := _panel(content, Color("#0c202dcc"), Color("#6b8d9870"))
-	_set_rect(caption, Vector4(1, 1, 1, 1), Vector4(-346, -78, -14, -14))
-	var info := _box(true, 2)
-	caption.add_child(info)
-	info.add_child(_label(t("浦东 · 陆家嘴", "PUDONG  ·  LUJIAZUI"), 19))
-	info.add_child(_label("© OpenStreetMap contributors", 13, MUTED))
+		utility.add_child(_button(t("退出","Quit"),func(): get_tree().quit()))
+	col.add_child(_label("© OpenStreetMap contributors",12,MUTED))
 
 func _card(title: String, back: Callable, width := 660, top := 37.0) -> VBoxContainer:
 	_background(Color("#071620ba"))
 	var pane := _panel(content)
-	_set_rect(pane, Vector4(0.5, 0, 0.5, 1), Vector4(-width * 0.5, top, width * 0.5, -top))
+	var layout := func():
+		var half := minf(width,content.size.x)*.5
+		var inset := minf(top,content.size.y*.08)
+		_set_rect(pane,Vector4(.5,0,.5,1),Vector4(-half,inset,half,-inset))
+	layout.call()
+	content.resized.connect(layout)
 	var col := _box(true, 11)
 	pane.add_child(col)
 	var header := _box(false, 10)
@@ -478,7 +502,7 @@ func _game_hud() -> void:
 	mini.miniature = true
 	hud.add_child(mini)
 	_set_rect(mini, Vector4.ZERO, Vector4(13, 18, 177, 182))
-	var meta := _panel(hud)
+	var meta := _panel(hud,Color("#111a26df"),Color("#7e7e8555"))
 	_set_rect(meta, Vector4.ZERO, Vector4(196, 18, 404, 132))
 	var details := _box(true, 4)
 	meta.add_child(details)
@@ -490,20 +514,23 @@ func _game_hud() -> void:
 	energy = _bar(details, Color("#9cd6bf"))
 	stars = _label("", 16, HONEY)
 	details.add_child(stars)
-	var top := _box(false, 8)
+	var top := HFlowContainer.new()
+	top.add_theme_constant_override("h_separation",6)
+	top.add_theme_constant_override("v_separation",5)
 	hud.add_child(top)
-	top.alignment = BoxContainer.ALIGNMENT_END
-	_set_rect(top, Vector4(1, 0, 1, 0), Vector4(-384, 17, -12, 57))
+	top.alignment = FlowContainer.ALIGNMENT_END
 	for row in [[t("环境", "Weather"), "environment"], [t("地图", "Map"), "map"], [t("手机", "Phone"), "phone"], [t("暂停", "Pause"), "pause"]]:
 		top.add_child(_button(row[0], func(): open(row[1]), false, 36))
 	var action_box := _box(true, 5)
 	hud.add_child(action_box)
-	_set_rect(action_box, Vector4(1, 0, 1, 0), Vector4(-371, 70, -14, 167))
+	_layout_game_hud(mini,meta,top,action_box)
+	hud.resized.connect(_layout_game_hud.bind(mini,meta,top,action_box))
 	mission = _label("", 17, HONEY)
 	mission.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	action_box.add_child(mission)
 	guidance = _label("", 14, CREAM)
 	guidance.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	guidance.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	action_box.add_child(guidance)
 	speed = _label("", 33, CREAM)
 	speed.add_theme_color_override("font_outline_color", Color("#112430"))
@@ -534,6 +561,25 @@ func _game_hud() -> void:
 	touch.forced = force_touch
 	content.add_child(touch)
 	touch.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+func _layout_game_hud(mini: Control, meta: Control, top: Control, action_box: Control) -> void:
+	var narrow := hud.size.x < 820
+	var right := Vector4(1,0,1,0)
+	if hud.size.y < 350:
+		_set_rect(mini,Vector4.ZERO,Vector4(4,5,74,75))
+		_set_rect(meta,Vector4.ZERO,Vector4(81,5,195,100))
+		_set_rect(top,right,Vector4(-minf(255.0,hud.size.x*.51),4,-4,77))
+		_set_rect(action_box,right,Vector4(-minf(221.0,hud.size.x*.49),79,-4,126))
+	elif narrow:
+		_set_rect(mini,Vector4.ZERO,Vector4(6,7,112,113))
+		_set_rect(meta,Vector4.ZERO,Vector4(6,119,168,217))
+		_set_rect(top,right,Vector4(-minf(285.0,hud.size.x*.65),6,-6,87))
+		_set_rect(action_box,right,Vector4(-minf(240.0,hud.size.x*.54),89,-6,173))
+	else:
+		_set_rect(mini,Vector4.ZERO,Vector4(12,14,176,178))
+		_set_rect(meta,Vector4.ZERO,Vector4(188,14,392,127))
+		_set_rect(top,right,Vector4(-370,14,-8,56))
+		_set_rect(action_box,right,Vector4(-356,68,-8,159))
 
 func _map_back() -> void:
 	open("game" if game.started and parent_screen != "pause" else parent_screen)
@@ -683,6 +729,10 @@ func _settings() -> void:
 			_slider(fields, t("建筑细节", "Building LOD"), "building_detail", .5, 1.2)
 			_slider(fields, t("植被密度", "Vegetation density"), "vegetation", 0, 1)
 			_setting_switch(fields, t("实景增强地图", "Reality World"), "reality_world")
+			fields.add_child(_button(t("离线高清区域", "Offline regions"),func():
+				offline_parent = "settings"
+				open("offline")
+			))
 			_setting_switch(fields, t("距离雾", "Distance fog"), "fog_enabled")
 			_setting_switch(fields, t("锁定晴天正午", "Lock clear noon"), "lock_noon")
 			var antialias := ["OFF","MSAA 2×","MSAA + FXAA"]
@@ -715,6 +765,50 @@ func _settings() -> void:
 			_slider(fields, t("效果音量", "Effects volume"), "effects_volume", 0, 1)
 			_slider(fields, t("环境音量", "City volume"), "ambience_volume", 0, 1)
 			_slider(fields, t("音乐音量", "Music volume"), "music_volume", 0, 1)
+
+func _offline_menu() -> void:
+	var col := _scroll(_card(t("离线高清区域", "Offline regions"),func(): open(offline_parent),580,58))
+	col.add_child(_label(t("导入已签名的区域资源。重新启动后启用。","Import a signed region. Restart to enable it."),15,MUTED))
+	region_label = _label(region_status,15,CREAM)
+	region_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(region_label)
+	if not OS.has_feature("web"):
+		var pick := _button(t("选择区域文件", "Choose region file"),_pick_region,true)
+		pick.disabled = game.offline_regions.busy()
+		col.add_child(pick)
+	var regions := {}
+	for scene: String in game.offline_regions.mounted.values():
+		regions[scene.get_slice("/",3)] = true
+	for region: String in regions:
+		col.add_child(_button(t("回退区域 "+region,"Roll back "+region),func():
+			if game.offline_regions.rollback(region):
+				region_status = t("已记录回退。重新启动后生效。","Rollback saved. Restart to apply it.")
+				region_label.text = region_status
+		))
+
+func _pick_region() -> void:
+	var dialog := FileDialog.new()
+	dialog.access = FileDialog.ACCESS_FILESYSTEM
+	dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+	dialog.use_native_dialog = true
+	dialog.filters = PackedStringArray(["*.shpak; Shanghai offline region"])
+	dialog.file_selected.connect(func(path: String):
+		if game.offline_regions.install_from(path):
+			region_status = t("正在验证并导入…","Verifying and importing…")
+			region_label.text = region_status
+		dialog.queue_free()
+	)
+	dialog.canceled.connect(dialog.queue_free)
+	add_child(dialog)
+	dialog.popup_centered(Vector2i(760,500))
+
+func _offline_finished(result: Dictionary) -> void:
+	if result.has("error"):
+		region_status = t("导入失败。请检查签名、文件完整性和可用空间。","Import failed. Check the signature, file and available space.")
+	else:
+		region_status = t("已导入 %s。重新启动后启用。" % result.region,"Imported %s. Restart to enable." % result.region)
+	if screen == "offline":
+		open("offline")
 
 func _apply() -> void:
 	game.apply_settings()

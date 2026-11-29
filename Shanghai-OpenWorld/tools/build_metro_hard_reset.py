@@ -59,31 +59,34 @@ def commit(key, m):
                 p = verts[mesh.loops[i].vertex_index]
                 uv.data[i].uv = (p[axes[0]] * .5, p[axes[1]] * .5)
 
-def station(accent, scheme):
+def station(accent, scheme, half):
     m = Meshes(True)
     feature = {"l2":"stone","nanjing":"blue_stone","l14":"champagne","yuyuan":"cream",
                "tiantong":"blue_stone","pudong":"pale"}.get(scheme, "stone")
     # Public island section, station hall and black track wall.
-    m.box("grout", (0,-.12,2.5), 65,.23,7.3)
+    m.box("grout", (0,-.12,2.5), 2*half+1,.23,7.3)
     m.box("grout", (0,3.90,22), 31,.19,16)
-    m.box("track", (0,-.69,-2.71), 65,.26,3.2)
-    m.box("soffit",(0,1.7,-4.36),65,5,.22)
-    for x in range(-32, 33):
+    m.box("track", (0,-.69,-2.71), 2*half+1,.26,3.2)
+    m.box("soffit",(0,1.7,-4.36),2*half+1,5,.22)
+    for x in range(-half,half+1):
         for iz in range(7):
-            m.box("granite" if scheme == "l14" else ("stone_alt" if (x*7+iz*3)%17==0 else "stone"),(x,.003,-.88+iz*1.03),.993,.018,1.015)
+            z = -.88+iz*1.03
+            stone = "granite" if scheme == "l14" else ("stone_alt" if (x*7+iz*3)%17==0 else "stone")
+            m.face(stone,(x-.496,.012,z-.507),(x-.496,.012,z+.507),
+                   (x+.496,.012,z+.507),(x+.496,.012,z-.507))
         m.box("yellow",(x,.019,-.56),.992,.019,.29)
-        for iz in range(2):
-            for ix in range(4):
+        for iz in range(2 if abs(x)<27 else 1):
+            for ix in range(4 if abs(x)<27 else 2):
                 m.lathe("yellow", x-.37+ix*.246, -.63+iz*.13, [(.029,.043),(.037,.036)], 6)
         m.box("track",(x,-.61,-2.65),.32,.12,2.42)
     for z in [-3.37,-1.94]:
-        m.box("steel",(0,-.49,z),65,.14,.073)
+        m.box("steel",(0,-.49,z),2*half+1,.14,.073)
     for x in range(-15,16):
         for z in range(14,30):
             m.box("granite" if scheme == "l14" else ("stone_alt" if (x*13+z*3)%11==0 else "pale"),(x,4.001,z+.48),.992,.018,.992)
     m.box("yellow",(0,4.022,22),.32,.018,15.2)
     # Platform edge mullions and fixed glazing between moving door openings.
-    for x in range(-30,31,5):
+    for x in range(-half+2,half-1,5):
         for offset in [-1.06,1.06]:
             m.box("alloy",(x+offset,1.22,-1.18),.085,2.45,.12)
         m.box("glass",(x+2.5,1.23,-1.18),2.87,2.15,.048)
@@ -92,15 +95,15 @@ def station(accent, scheme):
         if x%10 == 0:
             m.box("black",(x+2.5,1.72,-1.13),.43,.48,.055)
             m.box("azure",(x+2.5,1.72,-1.10),.35,.39,.018)
-    m.box("white",(0,2.53,-1.18),65,.44,.32)
-    m.box(accent,(0,2.36,-.995),65,.063,.037)
+    m.box("white",(0,2.53,-1.18),2*half+1,.44,.32)
+    m.box(accent,(0,2.36,-.995),2*half+1,.063,.037)
     # Platform cladding, joint lines, suspended spandrels and sidewalls.
-    for x,w in [(-17.35,30.3),(17.35,30.3)]:
+    for x,w in [(-(half+2.2)*.5,half-1.7),((half+2.2)*.5,half-1.7)]:
         m.box(feature,(x,1.96,6.20),w,3.9,.22)
         m.box(accent,(x,2.7,6.07),w,.18,.03)
-    for x in [-32.5,32.5]:
+    for x in [-half-.5,half+.5]:
         m.box(feature,(x,2.1,2.5),.32,4.2,7.45)
-    for x in range(-29,30,3):
+    for x in range(-half+3,half-2,3):
         if abs(x) < 4:
             continue
         m.box("soffit",(x,4.05,2.1),2.93,.21,8.2)
@@ -113,31 +116,37 @@ def station(accent, scheme):
         for y in [1.15,2.1,3.08]:
             m.box("grout",(x,y,3.347),.65,.008,.01)
     if scheme == "l14":
-        for x in range(-31,32,2):
+        for x in range(-half+1,half,2):
             m.box("black",(x,3.61,6.07),.035,.65,.043)
             for i in range(8):
                 px=x-1+i*.25
                 m.beam("wood",(px,3.82,-.49),(px,4.41,5.99),.066,4)
     else:
-        for i in range(118):
-            x = -31.5+i*.54
+        for i in range(int((2*half-.8)/.54)):
+            x = -half+.5+i*.54
             if abs(x)>3.3:
                 m.box("alloy",(x,3.85,2.2),.075,.12,7.68)
     # 24 visible treads. A separate low-angle physics ramp keeps traversal smooth.
     for i in range(24):
         z = 6.1 + (i+.5) / 3
         y = (i + 1) / 6
-        m.box("stone",(0,y-.083,z),4,.166,.336)
-        m.box("alloy",(0,y+.007,z-.152),4,.018,.035)
-    for x in [-2.06,2.06]:
+        m.box("stone",(0,y-.083,z),1.38,.166,.336)
+        m.box("alloy",(0,y+.007,z-.152),1.38,.018,.035)
+    for x in [-2.06,-.72,.72,2.06]:
         m.beam("steel",(x,.91,6.05),(x,4.91,14.12),.052,10)
-        for i in range(9):
-            z=6+i
+        for i in range(8):
+            z=6.1+i
             m.beam("alloy",(x,i*.5,z),(x,.91+i*.5,z),.036)
+            m.face("glass",(x,i*.5+.12,z),(x,i*.5+.62,z),(x,(i+1)*.5+.62,z+1),(x,(i+1)*.5+.12,z+1))
     for x in [-15.54,15.54]:
         for z,d in [(18.35,8.7),(28.8,2.4)]:
             m.box(feature,(x,5.9,z),.24,3.8,d)
-    m.box(feature,(0,5.95,30.10),31,3.9,.25)
+    if scheme == "l2":
+        for x in (-8.68,8.68):
+            m.box(feature,(x,5.95,30.10),13.64,3.9,.25)
+        m.box(feature,(0,7.70,30.10),3.72,.40,.25)
+    else:
+        m.box(feature,(0,5.95,30.10),31,3.9,.25)
     for x,w in [(-8.8,13.4),(8.8,13.4)]:
         m.box(feature,(x,5.9,13.9),w,3.8,.20)
     # Distinct linear, stepped, or wave ceiling systems.
@@ -303,7 +312,7 @@ def build(output, source_output=None):
         ("nanjing2","green","nanjing"),("nanjing10","plum","nanjing"),("yuyuan14","olive","yuyuan"),
         ("yuyuan10","plum","yuyuan"),("pudong2","green","pudong"),("pudong1414","olive","pudong"),
         ("tiantong10","plum","tiantong")]:
-        parts[key] = (station, (accent, theme))
+        parts[key] = (station, (accent,theme,32 if key.endswith("10") else 82))
     for line, accent in [("2","green"),("14","olive"),("10","plum")]:
         parts.update({f"car{line}": (rolling_stock,(accent,)),f"nose{line}":(nose,(accent,)),
                       f"door{line}":(door,(accent,)),f"screen{line}":(door,(accent, True))})

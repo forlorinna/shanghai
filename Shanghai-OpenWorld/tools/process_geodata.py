@@ -7,6 +7,8 @@ from xml.etree import ElementTree
 
 ROOT=Path(__file__).resolve().parents[1]
 PLACES={
+    "178410323":("asia_bund1","亚细亚大楼"),
+    "178410325":("shanghai_club_bund2","上海总会大楼"),
     "1196704497":("news17","外滩17号（原字林西报大楼）"),
     "177993356":("bank24","外滩24号（原横滨正金银行）"),
     "520990202":("citigroup","花旗集团大厦"),
@@ -25,7 +27,7 @@ SITES={
     "financial_towers":[173,-296,541,166],
     "bund":[-1295,-663,-1020,-190],
 }
-def main():
+def main(output_root=ROOT):
     source=ROOT/"maps/source"
     osm=ElementTree.parse(source/"shanghai.osm")
     way_tags={
@@ -35,7 +37,7 @@ def main():
     variations=set()
     buildings={}
     total=0
-    with (ROOT/"LEGACY_ASSET_AUDIT.csv").open("w",encoding="utf-8-sig",newline="") as f:
+    with (output_root/"LEGACY_ASSET_AUDIT.csv").open("w",encoding="utf-8-sig",newline="") as f:
         audit=csv.writer(f)
         audit.writerow(["osm_way","name","tile","x_m","z_m","height_m","height_basis","legacy_geometry","reality_replacement","collision"])
         for path in sorted((source/"chunks").glob("*.json")):
@@ -56,16 +58,19 @@ def main():
                     key,name=PLACES[ident]
                     replacement=key
                     variations.add(tile)
-                    buildings[ident]={"key":key,"name":name,"tile":tile,"center":[x,z],"height":{"palace":30.5,"bank23":63.0,"bund18":25.0,"news17":40.5,"bank24":24.8,"citigroup":180.0}.get(key,height),"rings":rings}
+                    buildings[ident]={"key":key,"name":name,"tile":tile,"center":[x,z],"height":{"asia_bund1":27.4,"shanghai_club_bund2":26.1,"palace":30.5,"bank23":63.0,"bund18":25.0,"news17":40.5,"bank24":24.8,"citigroup":180.0}.get(key,height),"rings":rings}
                 audit.writerow([ident,t.get("name") or t.get("name:en") or "",tile,x,z,height,accuracy,
                                 "C" if accuracy!="inferred" else "D",replacement,"existing footprint shell"])
                 total+=1
     assert buildings.keys()==PLACES.keys()
-    out=ROOT/"maps/reality"
+    out=output_root/"maps/reality"
     out.mkdir(parents=True,exist_ok=True)
     (out/"index.json").write_text(json.dumps({"tiles":sorted(variations),"sites":SITES,"buildings":buildings,"extruded_records":total},
                                            ensure_ascii=False,indent=2)+"\n")
     print(f"{total} mapped building records, {len(variations)} variant tiles, {len(buildings)} curated replacements")
 
 if __name__=="__main__":
-    main()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output-root", type=Path, default=ROOT)
+    main(parser.parse_args().output_root)

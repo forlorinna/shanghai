@@ -371,9 +371,9 @@ func _update_probe(game, at: Vector3, delta: float) -> void:
 	var airborne := at.y > 82.0
 	var level := mini(11,maxi(0,roundi(at.y/52.0))) if airborne else 0
 	var vertical_center := float(level)*52.0 if airborne else 13.0
-	var anchors := [Vector3(-245,13,-500),Vector3(-1180,13,-430),Vector3(290,13,-20)]
+	var anchors := [Vector3(-245,13,-500),Vector3(-1180,13,-430),Vector3(312.62,13,49.97)]
 	if airborne:
-		anchors = [Vector3(291,vertical_center,52),Vector3(471,vertical_center,-81),Vector3(279,vertical_center,-123)]
+		anchors = [Vector3(312.62,vertical_center,49.97),Vector3(479.77,vertical_center,-64.21),Vector3(323.18,vertical_center,-139.35)]
 		probe_cooldown = .54
 	var closest := -1
 	var best := 115.0 * 115.0

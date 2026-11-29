@@ -1,5 +1,6 @@
 extends Node3D
 
+const OfflineRegions = preload("res://systems/offline_regions.gd")
 const Metro = preload("res://systems/metro.gd")
 const World = preload("res://systems/world.gd")
 const Climate = preload("res://systems/climate.gd")
@@ -29,6 +30,7 @@ const VIBE := {
 	"thunder":[125, 0.70], "complete":[108, 0.52], "wanted":[81, 0.75],
 }
 var settings: Dictionary = DEFAULTS.duplicate(true)
+var offline_regions := OfflineRegions.new()
 var world
 var metro := Metro.new()
 var climate
@@ -101,7 +103,9 @@ func _ready() -> void:
 	audio = Sound.new()
 	add_child(audio)
 	audio.start()
+	add_child(offline_regions)
 	world = World.new()
+	world.offline_regions = offline_regions
 	world.reality_world = settings.reality_world
 	add_child(world)
 	world.start()
@@ -497,6 +501,7 @@ func _physics_process(delta: float) -> void:
 	world.set_tunnel_view(in_tunnel)
 	if not is_playing():
 		return
+	metro.check_walk_in()
 	if metro.active():
 		metro.tick(delta)
 		_camera(delta)

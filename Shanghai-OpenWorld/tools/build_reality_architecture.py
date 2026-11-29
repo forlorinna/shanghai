@@ -234,7 +234,10 @@ def build():
         if selected and key not in selected:
             continue
         def model(mesh):
-            if key in ("news17","bank24"):
+            if key in ("asia_bund1","shanghai_club_bund2"):
+                from build_v92_bund_pair import asia, club
+                (asia if key == "asia_bund1" else club)(mesh,ring,spec["height"])
+            elif key in ("news17","bank24"):
                 {"news17":news17,"bank24":bank24}[key](mesh,ring,spec["height"])
             elif key in ("citigroup","taiping"):
                 office(mesh,ring,spec["height"],key)

@@ -76,3 +76,7 @@ Stone Brick Wall 001 的摄影为 Dimitrios Savva，处理为 Rico Cilliers，�
 ## Reality Engine V7
 
 本批 Poly Haven 的 8 套 PBR、5 张 HDRI 与 3 个 GLB 数据依赖来自 CC0 1.0 开放源。原始声明、作者、下载 URL、MD5 和 SHA-256 保存于 docs/v7-asset-downloads.json。四栋建筑参考重建用原 OSM 快照定位，适用原地图 ODbL 署名。参考照片仅用于建筑研究。[Poly Haven 许可](https://polyhaven.com/license)
+
+## V9.2 集成资产
+
+金茂、环球金融中心、上海中心、外滩 1 号及 2 号为本项目原创参考网格，提供 Blender 母版与近远 GLB。设计资料和实拍仅用于参考，未打入游戏。地图控制点基于既有 OSM ODbL 快照，建筑材质复用已记录的兼容许可扫描纹理。详见 [来源及导出哈希](ASSET_MANIFEST.csv) 和 [实际集成记录](docs/V92_INTEGRATED.md)。

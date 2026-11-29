@@ -13,12 +13,12 @@ def aim(obj, center):
     obj.rotation_euler = (Vector(center) - obj.location).to_track_quat('-Z', 'Y').to_euler()
 
 
-def render(source, output, directions):
+def render(source, output, directions, height=492, samples=12):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=str(source))
     scene = bpy.context.scene
     scene.render.engine = 'CYCLES'
-    scene.cycles.samples = 12
+    scene.cycles.samples = samples
     scene.cycles.use_denoising = False
     scene.world = bpy.data.worlds.new("Neutral inspection lighting")
     scene.world.use_nodes = True
@@ -43,9 +43,9 @@ def render(source, output, directions):
     for label in directions:
         scene.render.resolution_x,scene.render.resolution_y = (440,680)
         if label == "crown":
-            camera.location = (65,-140,537)
+            camera.location = (65,-140,height+45)
             camera_data.ortho_scale = 114
-            aim(camera,(0,0,465))
+            aim(camera,(0,0,height-27))
             scene.render.resolution_x,scene.render.resolution_y = (540,440)
         elif label == "entry":
             camera.location = (45,-120,1.7)
@@ -72,5 +72,7 @@ if __name__ == '__main__':
     parser.add_argument("glb", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("directions", nargs="+")
+    parser.add_argument("--height", type=float, default=492.0)
+    parser.add_argument("--samples", type=int, default=12)
     args = parser.parse_args(sys.argv[sys.argv.index("--")+1:])
-    render(args.glb,args.output,args.directions)
+    render(args.glb,args.output,args.directions,args.height,args.samples)

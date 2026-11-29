@@ -14,6 +14,7 @@ global uniform vec3 city_sky_tint;
 uniform vec4 finish : source_color = vec4(.65,.65,.65,1.0);
 uniform int material_kind = 0;
 uniform bool use_vertex_color = false;
+uniform bool modeled_glazing = false;
 uniform float metal = 0.0;
 uniform float rough = .8;
 uniform float scale_m = 2.0;
@@ -89,7 +90,26 @@ void fragment() {
 		float streetlight = night * exp(-max(world.y,0.0)*.026);
 		EMISSION = tone * vec3(.41,.19,.068) * streetlight * .20;
 	}
-	if (material_kind == 2) {
+	if (material_kind == 2 && modeled_glazing) {
+		// Authored mullions live in the mesh. Projecting another grid with
+		// interpolated normals on a curved skin produces stripes and moire.
+		vec3 eye = normalize(CAMERA_POSITION_WORLD-world);
+		float facing = clamp(abs(dot(face,eye)),0.,1.);
+		float fresnel = pow(1.-facing,5.);
+		float exposure = noise(world.xz*.071+world.y*.075);
+		float cleaned = smoothstep(.22,.83,exposure);
+		ALBEDO = mix(tone*.68,tone*.92+city_sky_tint*.10,fresnel) * mix(.88,1.08,cleaned);
+		NORMAL = normalize(mat3(VIEW_MATRIX)*face);
+		ROUGHNESS = clamp(rough + .066*cleaned - .06*wetness,.13,.50);
+		METALLIC = .0;
+		SPECULAR = .48+.12*fresnel;
+		CLEARCOAT = .39+.31*fresnel;
+		CLEARCOAT_ROUGHNESS = ROUGHNESS*.68;
+		AO = .96;
+		float floor_band = smoothstep(.10,.25,fract(world.y/story_height));
+		EMISSION = mix(vec3(.15,.09,.038),vec3(.06,.11,.16),exposure)
+			* smoothstep(.66,.83,exposure) * floor_band * night * (1.-fresnel*.7);
+	} else if (material_kind == 2) {
 		vec2 grid = plane / vec2(panel_width,story_height);
 		vec2 cell = floor(grid);
 		vec2 f = fract(grid);

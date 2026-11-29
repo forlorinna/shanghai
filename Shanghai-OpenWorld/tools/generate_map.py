@@ -28,9 +28,9 @@ URL = 'https://api.openstreetmap.org/api/0.6/map?bbox=' + ','.join(map(str, BOUN
 # IDs distinguish landmark geometry from surrounding podiums and other historic façades.
 LANDMARKS = [
     ('pearl', '东方明珠', 'Oriental Pearl Tower', '40778038', (121.49522, 31.24194)),
-    ('shanghai', '上海中心大厦', 'Shanghai Tower', '165792123', (121.50106, 31.23553)),
-    ('jinmao', '金茂大厦', 'Jin Mao Tower', '376075961', (121.50093, 31.23711)),
-    ('swfc', '上海环球金融中心', 'World Financial Center', '10691100', (121.50295, 31.23673)),
+    ('shanghai', '上海中心大厦', 'Shanghai Tower', '165792123', (121.501284431, 31.235551075)),
+    ('jinmao', '金茂大厦', 'Jin Mao Tower', '376075961', (121.501395402, 31.237251890)),
+    ('swfc', '上海环球金融中心', 'World Financial Center', '10691100', (121.503040541, 31.236576831)),
     ('convention', '上海国际会议中心', 'International Convention Center', '40778072', (121.49284, 31.24131)),
     ('peace', '和平饭店', 'Peace Hotel', '177998986', (121.48455, 31.24114)),
     ('customs', '江海关大楼', 'Customs House', '476149343', (121.48532, 31.23872)),

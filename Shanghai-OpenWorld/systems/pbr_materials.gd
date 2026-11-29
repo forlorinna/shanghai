@@ -47,6 +47,7 @@ static func make(family: String, kind: int, tone: Color, roughness: float, metal
 
 static func glazing(mat: ShaderMaterial, key: String, dark: bool) -> void:
 	var profile: Array = PROFILE.get(key,PROFILE.office)
+	mat.set_shader_parameter("modeled_glazing",key in ["shanghai","swfc","jinmao","asia_bund1","shanghai_club_bund2"])
 	var tone: Color = profile[0]
 	mat.set_shader_parameter("finish",tone.darkened(.26) if dark else tone)
 	mat.set_shader_parameter("rough",profile[1]+(.095 if dark else 0.0))

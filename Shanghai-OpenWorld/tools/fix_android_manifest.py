@@ -6,12 +6,15 @@ the framework ID for android:version. Compile-equivalent primitive values let
 Android's PackageParser and both SDK badging tools read the optional features.
 """
 import argparse
+from copy import copy
+import shutil
 import struct
 from zipfile import ZipFile
 
 NO_STRING = 0xFFFFFFFF
 ANDROID_NS = 'http://schemas.android.com/apk/res/android'
 ATTRS = {'required': 16843406, 'version': 16844057}
+THEMED_ICON = 'res/mipmap-anydpi-v26/themed_icon.xml'
 
 
 def u16(buf, offset):
@@ -113,16 +116,25 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('input')
     parser.add_argument('output')
+    parser.add_argument('--template', required=True, help='The Android export template used by Godot')
     args = parser.parse_args()
-    with ZipFile(args.input) as source, ZipFile(args.output,'w') as target:
-        unexpected = [name for name in source.namelist() if not name.isascii()]
+    with ZipFile(args.input) as source, ZipFile(args.template) as template, ZipFile(args.output,'w') as target:
+        names = source.namelist()
+        unexpected = [name for name in names if not name.isascii()]
         if unexpected:
             raise ValueError(f'Non-ASCII APK entry paths: {unexpected}')
         for item in source.infolist():
-            data = source.read(item)
             if item.filename == 'AndroidManifest.xml':
-                data = type_features(data)
-            target.writestr(item,data)
+                target.writestr(copy(item), type_features(source.read(item)))
+            else:
+                with source.open(item) as incoming, target.open(copy(item), 'w') as outgoing:
+                    shutil.copyfileobj(incoming, outgoing, 1024 * 1024)
+        # Godot's prebuilt-template exporter can remove the XML while leaving
+        # the resource-table reference and its drawable assets intact.
+        if THEMED_ICON not in names:
+            table = source.read('resources.arsc')
+            if THEMED_ICON.encode() in table or THEMED_ICON.encode('utf-16-le') in table:
+                target.writestr(copy(template.getinfo(THEMED_ICON)), template.read(THEMED_ICON))
 
 
 if __name__ == '__main__':

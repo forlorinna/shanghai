@@ -32,9 +32,7 @@ func _ready() -> void:
 	map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	map.show_behind_parent = true
 	font = load("res://assets/textures/city-font.otf")
-	if miniature:
-		custom_minimum_size = Vector2(164, 164)
-	else:
+	if not miniature:
 		custom_minimum_size = Vector2(240, 230)
 
 func _process(_delta: float) -> void:

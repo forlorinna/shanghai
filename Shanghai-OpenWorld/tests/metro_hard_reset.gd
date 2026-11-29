@@ -30,13 +30,42 @@ func _run() -> void:
 	game.yaw = -.4
 	game.pitch = .14
 	await _wait(12)
-	_capture("surface-entry")
+	await _capture("surface-entry")
 	game.interact()
-	if not _check(metro.active(), "surface interaction enters the public station"):
-		quit(1)
-		return
+	if initial_stop == "lujiazui":
+		if not _check(not metro.active(),"Exit 3 interaction does not teleport"):
+			quit(1)
+			return
+		var access: Node3D = metro.lujiazui_access
+		var landing: Vector3 = metro.lujiazui_landing
+		var turn: Vector3 = metro.lujiazui_turn
+		var entry: Vector3 = turn + Vector3.FORWARD * 13.1
+		var start: Vector3 = access.to_global(Vector3(0,-1.73,4.5))
+		if not await _walk(start,"walk through street opening and descend") or not metro.active():
+			quit(1)
+			return
+		await _capture("surface-stair")
+		if not await _walk(landing,"walk down the connected approach",.22) \
+				or not await _walk(turn,"take the physical connecting landing",.22) \
+				or not await _walk(entry,"walk through physical concourse doorway"):
+			quit(1)
+			return
+		if "return-approach" in args:
+			var outside := access.to_global(Vector3(0,0,-1.5))
+			if not await _walk(turn,"walk back through the concourse doorway",.22) \
+					or not await _walk(landing,"walk back through the connecting landing",.22) \
+					or not await _walk(outside,"walk up onto the street") \
+					or not _check(not metro.active(),"Exit 3 restores outdoor state on foot"):
+				quit(1)
+				return
+			quit(0)
+			return
+	else:
+		if not _check(metro.active(), "legacy surface interaction enters the public station"):
+			quit(1)
+			return
 	await _wait(6)
-	_capture(initial_stop+"-line2-hall")
+	await _capture(initial_stop+"-line2-hall")
 	var l2: Node3D = metro.stations[initial_stop+"2"].root
 	var hall: Node3D = l2
 	if not await _walk(l2.to_global(Vector3(.67,4.03,20.65)),"security to L2 gate"):
@@ -62,7 +91,11 @@ func _run() -> void:
 		if not await _walk(hall.to_global(point),"to platform"):
 			quit(1)
 			return
-	_capture(initial_stop+"-line"+line+"-platform")
+	await _capture(initial_stop+"-line"+line+"-platform")
+	if "approach" in args:
+		print("METRO_RESULT approach-only frames ",frames," failures ",failures)
+		quit(1 if failures else 0)
+		return
 	var service: Dictionary = metro.services[line]
 	var wait_time := 0
 	# The onboard path starts only after train and screen doors are open.
@@ -73,6 +106,11 @@ func _run() -> void:
 		quit(1)
 		return
 	var train: Node3D = service.train
+	var cars := 0
+	for model in train.get_children():
+		if str(model.scene_file_path).ends_with("car"+line+".glb"):
+			cars += 1
+	_check(cars == (3 if line=="10" else 8),"rolling stock has %d rendered carriages" % cars)
 	if not await _walk(train.to_global(Vector3(0,0,.05)),"walk through train doorway"):
 		quit(1)
 		return
@@ -81,6 +119,10 @@ func _run() -> void:
 	game.pitch = -.06
 	await _wait(4)
 	_capture("line"+line+"-car")
+	if line != "10":
+		await _wait(240)
+		_check(service.riders.any(func(rider): return rider.phase=="riding" and rider.node.get_parent()==train),
+			"NPC walked through the doorway and is now a passenger of the train")
 	if service.remaining > 4.0:
 		await _walk(train.to_global(Vector3(1.7,0,.03)),"move freely down the carriage aisle")
 		await _walk(train.to_global(Vector3(0,0,.03)),"return to the boarding doorway")
@@ -119,6 +161,10 @@ func _run() -> void:
 	var local: Vector3 = train.to_local(game.player.global_position)
 	_check(absf(local.z)<.50 and local.y>-.2,"passenger remains on the floor of the moving carriage")
 	_capture("line"+line+"-arrived")
+	if line != "10":
+		await _wait(270)
+		_check(service.riders.any(func(rider): return rider.phase=="waiting" and rider.station==destination),
+			"NPC completed alighting and reached the destination platform")
 	for point: Vector3 in [Vector3(0,0,.48),Vector3(0,0,5.62),Vector3(0,4,14.5),
 		Vector3(.67,4,17.7),Vector3(.67,4,21.3),Vector3(0,4,28.45)]:
 		if not await _walk(destination_root.to_global(point),"walk out at "+destination):
@@ -162,7 +208,11 @@ func _walk(target: Vector3, title: String, threshold := .28) -> bool:
 			last = flat
 			game.yaw = atan2(-last.x,-last.y)
 		game.touch_vector = Vector2(0,-clampf(flat.length()*2.4,.25,1.0))
+		var before: Vector3 = game.player.global_position
 		await _wait(1)
+		if game.player.global_position.distance_to(before)>1.0:
+			game.touch_vector = Vector2.ZERO
+			return _check(false,title+" contains a world-space jump")
 	game.touch_vector = Vector2.ZERO
 	return _check(false,"%s blocked at %s, target %s" % [title,game.player.global_position,target])
 
@@ -192,7 +242,11 @@ func _wait(ticks: int) -> void:
 
 func _capture(name: String) -> void:
 	if DisplayServer.get_name() != "headless":
-		await RenderingServer.frame_post_draw
+		if "manual-render" in OS.get_cmdline_user_args():
+			RenderingServer.force_draw()
+			await process_frame
+		else:
+			await RenderingServer.frame_post_draw
 		var directory := OS.get_environment("SHANGHAI_EVIDENCE_DIR")
 		if directory.is_empty():
 			directory = "/dev/shm/metro-evidence"

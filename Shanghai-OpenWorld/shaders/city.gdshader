@@ -7,6 +7,7 @@ global uniform sampler2D city_night_atlas : source_color, filter_linear_mipmap, 
 global uniform float wetness;
 global uniform float surface_detail;
 global uniform vec3 city_sky_tint;
+global uniform vec4 metro_access;
 uniform int surface_type = 0;
 uniform bool photographic = false;
 uniform sampler2D color_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -65,6 +66,14 @@ void vertex() {
 }
 
 void fragment() {
+	if (world.y > -.4 && world.y < .45 && normal_world.y > .65 && dot(metro_access.zw,metro_access.zw) > .8) {
+		vec2 offset = world.xz - metro_access.xy;
+		float along = dot(offset,metro_access.zw);
+		float across = dot(offset,vec2(metro_access.w,-metro_access.z));
+		if (along > .16 && along < 7.6 && abs(across) < 1.82) {
+			discard;
+		}
+	}
 	float dist = distance(CAMERA_POSITION_WORLD, world);
 	vec2 coords = world.xz / 2.7;
 	vec3 n = normalize(normal_world);

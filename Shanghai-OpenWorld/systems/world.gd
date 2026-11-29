@@ -43,12 +43,17 @@ var mount_time_ms := 0.0
 var trace_hashes: Dictionary = {}
 var missing_reality_paths: Dictionary = {}
 
+var offline_regions: Node
+var rejected_offline_tiles := {}
+
 func start() -> void:
 	threaded = DisplayServer.get_name() != "headless" and not OS.has_feature("web")
 	data = JSON.parse_string(FileAccess.get_file_as_string("res://maps/city.json"))
 	transport = JSON.parse_string(FileAccess.get_file_as_string("res://maps/transport_v9.json"))
 	for key in data.tiles:
 		keys[key] = true
+	if offline_regions != null:
+		offline_regions.mount_installed(data.tiles)
 	for polygon in data.water:
 		var rings := []
 		for ring in polygon:
@@ -75,6 +80,10 @@ func start() -> void:
 	_build_road_signs()
 
 func chunk_path(key: String) -> String:
+	if reality_world and offline_regions != null and not rejected_offline_tiles.has(key):
+		var optional: String = offline_regions.mounted.get(key,"")
+		if not optional.is_empty():
+			return optional
 	if reality_world and (key == "skyline" or key in reality_index.get("tiles", [])):
 		var path := REALITY_PATH % key
 		if ResourceLoader.exists(path):
@@ -170,13 +179,14 @@ func warm(at: Vector3) -> void:
 				if pending.has(name_key):
 					var waiting: PackedScene = ResourceLoader.load_threaded_get(pending[name_key])
 					pending.erase(name_key)
-					if waiting != null:
-						_attach_chunk(name_key, waiting)
+					_attach_chunk(name_key, waiting)
 				else:
 					var packed: PackedScene = load(chunk_path(name_key))
 					_attach_chunk(name_key, packed)
 
 func _attach_chunk(key: String, scene: PackedScene) -> void:
+	if scene == null and _reject_offline(key,chunk_path(key)):
+		scene = load(chunk_path(key)) as PackedScene
 	if scene == null:
 		push_warning("Map tile %s could not load (%s); keeping the distant layer" % [key,chunk_path(key)])
 		return
@@ -285,17 +295,27 @@ func flight_tile_ready(at: Vector3) -> bool:
 	_request_tile(key)
 	return not keys.has(key) or loaded.has(key)
 
+func _reject_offline(key: String, path: String) -> bool:
+	if not path.begins_with("res://hd_regions/"):
+		return false
+	rejected_offline_tiles[key] = true
+	return true
+
 func _request_tile(key: String) -> bool:
 	if not keys.has(key) or loaded.has(key) or pending.has(key):
 		return false
 	var path := chunk_path(key)
 	if threaded:
 		if ResourceLoader.load_threaded_request(path, "PackedScene") != OK:
+			if _reject_offline(key,path):
+				return _request_tile(key)
 			return false
 		pending[key] = path
 	else:
 		var scene := load(path) as PackedScene
 		if scene == null:
+			if _reject_offline(key,path):
+				return _request_tile(key)
 			return false
 		_attach_chunk(key, scene)
 	return true
@@ -316,6 +336,8 @@ func stream(pos: Vector3, delta: float, lead := Vector3.ZERO) -> void:
 			continue
 		pending.erase(key)
 		if state != ResourceLoader.THREAD_LOAD_LOADED:
+			if _reject_offline(key,path):
+				_request_tile(key)
 			continue
 		var scene: PackedScene = ResourceLoader.load_threaded_get(path)
 		var parts: Array = key.split("_")

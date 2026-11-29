@@ -1,0 +1,74 @@
+{
+  "near": {
+    "building_id": "jinmao",
+    "fallback": false,
+    "lod": "near",
+    "material": "res://shaders/landmarks.gdshader",
+    "mesh": "res://assets/models/landmarks/jinmao_near.glb::ArrayMesh_7snpy",
+    "mesh_extent": "(61.4, 0.86, 61.4)",
+    "node": "/root/Shanghai/@Node3D@19/Landmarks/jinmao/jinmao_near/Plinth",
+    "sha256": "7e54ea2591799d9b4166faccf4dbf94fc7f6caffb601b6d07bac6c6685fa1774",
+    "source": "res://assets/models/landmarks/jinmao_near.glb",
+    "source_type": "reference_rebuild",
+    "surfaces": [
+      {
+        "material": "res://shaders/landmarks.gdshader",
+        "surface": 0,
+        "textures": [
+          "res://assets/textures/v07/granite_albedo.jpg",
+          "res://assets/textures/v07/granite_normal.jpg",
+          "res://assets/textures/v07/granite_arm.jpg"
+        ]
+      }
+    ],
+    "textures": [
+      "res://assets/textures/v07/granite_albedo.jpg",
+      "res://assets/textures/v07/granite_normal.jpg",
+      "res://assets/textures/v07/granite_arm.jpg"
+    ],
+    "tile": "1_-1",
+    "unbound_material": false,
+    "view": "jinmao-street",
+    "xyz": [
+      323.179992675781,
+      0.430000007152557,
+      -139.350006103516
+    ]
+  },
+  "far": {
+    "building_id": "jinmao",
+    "fallback": false,
+    "lod": "far",
+    "material": "res://shaders/landmarks.gdshader",
+    "mesh": "res://assets/models/landmarks/jinmao_far.glb::ArrayMesh_284hm",
+    "mesh_extent": "(61.4, 0.86, 61.4)",
+    "node": "/root/Shanghai/@Node3D@19/Landmarks/jinmao/jinmao_far/Plinth",
+    "sha256": "388d2ea8bb82a168e41c1d189bfef53dcc1db855773102f7f2763f7a096620c3",
+    "source": "res://assets/models/landmarks/jinmao_far.glb",
+    "source_type": "reference_rebuild",
+    "surfaces": [
+      {
+        "material": "res://shaders/landmarks.gdshader",
+        "surface": 0,
+        "textures": [
+          "res://assets/textures/v07/granite_albedo.jpg",
+          "res://assets/textures/v07/granite_normal.jpg",
+          "res://assets/textures/v07/granite_arm.jpg"
+        ]
+      }
+    ],
+    "textures": [
+      "res://assets/textures/v07/granite_albedo.jpg",
+      "res://assets/textures/v07/granite_normal.jpg",
+      "res://assets/textures/v07/granite_arm.jpg"
+    ],
+    "tile": "1_-1",
+    "unbound_material": false,
+    "view": "jinmao-elevation",
+    "xyz": [
+      323.179992675781,
+      0.430000007152557,
+      -139.350006103516
+    ]
+  }
+}

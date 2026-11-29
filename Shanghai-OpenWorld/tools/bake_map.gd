@@ -171,7 +171,8 @@ func _initialize() -> void:
 	for argument in OS.get_cmdline_user_args():
 		if argument.begins_with("--tile="):
 			only_tiles.append(argument.trim_prefix("--tile="))
-	if only_tiles.is_empty():
+	var bake_skyline := only_tiles.is_empty() or "--skyline" in OS.get_cmdline_user_args()
+	if bake_skyline:
 		var skyline := Node3D.new()
 		skyline.name = "Skyline"
 		for tile in city.tiles:
@@ -202,7 +203,7 @@ func _initialize() -> void:
 	for tile in tile_ids:
 		var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://maps/source/chunks/%s.json" % tile))
 		_bake(tile, data)
-	print("Map bake complete, ", tile_ids.size(), " chunk scenes", " plus skyline" if only_tiles.is_empty() else "")
+	print("Map bake complete, ", tile_ids.size(), " chunk scenes", " plus skyline" if bake_skyline else "")
 	quit()
 
 func _bake_background(skyline: Node3D, ids: Array) -> void:
@@ -218,7 +219,7 @@ func _bake_background(skyline: Node3D, ids: Array) -> void:
 			if float(row[1]) < 1.0:
 				_flat(row[2],-.115,"BackingRoad",Color("#5a5b55") if int(row[0]) in [1,2,3] else Color("#898882"))
 	for label in ["BackingLand", "BackingWater", "BackingRoad"]:
-		_attach(skyline,label,2)
+		_attach(skyline,label,4 if label=="BackingWater" else 2)
 		var item := skyline.get_node_or_null(label) as MeshInstance3D
 		if item == null:
 			continue
@@ -1025,6 +1026,17 @@ func _place_reality_building(root: Node3D, spec: Dictionary, detail: String,
 			var profile: Array = surface.get(source,["concrete","#a8a396"])
 			material = PBR.make(profile[0],1 if source=="Copper" else 0,Color(profile[1]),.76,.37 if source=="Copper" else 0.,2.25)
 			material.set_shader_parameter("bund_wash",.75 if source!="Copper" else .24)
+		elif spec.key in ["asia_bund1","shanghai_club_bund2"]:
+			var surface := {
+				"Limestone":["ashlar","#c0b09c"], "AshlarEdge":["bund_granite","#c9baa6"],
+				"RusticatedStone":["granite_news","#ac937b"], "HistoricRoof":["historic_roof","#807e77"]
+			} as Dictionary
+			var finish: Array = surface.get(source, ["ashlar","#b9ac9a"])
+			var tint := Color(finish[1])
+			if spec.key == "shanghai_club_bund2" and source == "Limestone":
+				tint = Color("#c9c0ae")
+			material = PBR.make(finish[0],0,tint,.78,0.0,1.72)
+			material.set_shader_parameter("bund_wash",.28 if source == "HistoricRoof" else .68)
 		elif spec.key in ["news17","bank24"]:
 			var stone := "granite_news" if spec.key=="news17" else "granite_bank"
 			var family := "historic_roof" if source in ["BlueTile","Roof"] else ("plaster_news" if source=="BalconyPlaster" else stone)

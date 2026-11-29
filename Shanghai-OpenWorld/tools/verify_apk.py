@@ -28,6 +28,15 @@ badging = query('aapt', 'dump', 'badging', str(apk))
 preset = (root / 'export_presets.cfg').read_text()
 code = re.search(r'^version/code=(\d+)$', preset, re.M).group(1)
 version = re.search(r'^version/name="([^"]+)"$', preset, re.M).group(1)
+compat = "--compat" in sys.argv[2:]
+if compat:
+    from repack_android_compat import CODE, VERSION
+
+    code, version = str(CODE), VERSION
+    legacy = query('apksigner', 'verify', '--min-sdk-version', '23', '--max-sdk-version', '23',
+                   '--verbose', str(apk))
+    assert "Verified using v1 scheme (JAR signing): true" in legacy
+    assert "install-location:'internalOnly'" in badging
 assert f"name='com.shanghai.openworld' versionCode='{code}' versionName='{version}'" in badging
 assert "application-label:'魔都天际线'" in badging
 assert "targetSdkVersion:'36'" in badging and "sdkVersion:'24'" in badging
@@ -38,7 +47,7 @@ manifest = query('aapt', 'dump', 'xmltree', str(apk), 'AndroidManifest.xml')
 aapt2_badging = subprocess.run([str(tools/'aapt2'), 'dump', 'badging', str(apk)],
                               check=True, text=True, capture_output=True)
 unexpected = [line for line in aapt2_badging.stderr.splitlines()
-              if 'mipmap/themed_icon' not in line]
+              if '--integrated' in sys.argv[2:] or 'mipmap/themed_icon' not in line]
 assert not unexpected, unexpected
 query('aapt2', 'dump', 'xmltree', str(apk), '--file', 'AndroidManifest.xml')
 query('zipalign', '-c', '-P', '16', '-v', '4', str(apk))
@@ -57,7 +66,15 @@ with ZipFile(apk) as pack:
     chunks = [name for name in names if name.startswith('assets/maps/chunks/') and name.endswith('.scn')]
     assert len(chunks) == 141, len(chunks)
     reality = json.loads(pack.read("assets/maps/reality/index.json"))
-    assert len(reality["buildings"]) == 12
+    assert len(reality["buildings"]) >= 12
+    if "--integrated" in sys.argv[2:]:
+        assert 'res/mipmap-anydpi-v26/themed_icon.xml' in names
+        assert {"178410323", "178410325"} <= reality["buildings"].keys()
+        assert any("/systems/offline_regions." in name for name in names)
+        assert "assets/assets/licenses/offline-region-public-key.pem.txt" in names
+        for model in ("asia_bund1", "shanghai_club_bund2"):
+            for lod in ("near", "far"):
+                assert any(f"/{model}_{lod}.glb-" in name and name.endswith(".scn") for name in names), (model, lod)
     for tile in reality["tiles"] + ["skyline"]:
         assert f"assets/maps/reality/{tile}.scn" in names, tile
     for model in ("waibaidu_v9_near", "waibaidu_v9_far", "aurora_near", "palace_near", "news17_near", "bank24_near", "citigroup_near", "taiping_near", "bank23_near", "bund18_near", "jinmao_near", "shanghai_near", "swfc_near", "bund_bench", "peace_near", "ifc_north_near", "ifc_south_near", "ifc_mall_near", "super_brand_mall_near", "reality_tree", "reality_tree_far"):
@@ -88,8 +105,11 @@ with ZipFile(apk) as pack:
         assert any(f'/{model}.glb-' in name and name.endswith('.scn') for name in names), model
     assert not any(name.endswith(('.p12','.jks','.keystore','/password')) for name in names)
     assert re.search(r'org\.godotengine\.rendering\.method[^\n]*\n\s+A: android:value[^=]*="mobile"', manifest)
-    assert "uses-feature-not-required: name='android.hardware.vulkan.level'" in badging
-    assert "uses-feature-not-required: name='android.hardware.vulkan.version'" in badging
+    for feature in ("android.hardware.vulkan.level", "android.hardware.vulkan.version"):
+        if compat:
+            assert feature not in manifest
+        else:
+            assert f"uses-feature-not-required: name='{feature}'" in badging
     assert re.search(r"extractNativeLibs.*=\(type 0x12\)0xffffffff", manifest)
     native = sorted(name for name in names if name.startswith('lib/') and name.endswith('.so'))
     assert native and all(lib.startswith('lib/arm64-v8a/') for lib in native)

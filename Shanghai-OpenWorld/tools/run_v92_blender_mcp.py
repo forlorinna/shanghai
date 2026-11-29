@@ -30,6 +30,22 @@ async def run(server, home, port, destination, asset):
                 worker = f"from build_metro_hard_reset import build\nbuild(Path({str(destination)!r}))"
                 files = (destination/"lujiazui2.glb", destination/"car2.glb",
                          destination/"metro_public_spaces.blend")
+            elif asset == "bund":
+                worker = f"from build_v92_bund_pair import build\nbuild(Path({str(destination)!r}))"
+                files = tuple(destination / folder / f"{name}{suffix}"
+                              for name in ("asia_bund1","shanghai_club_bund2")
+                              for folder, suffix in (("reality","_near.glb"),("reality","_far.glb"),
+                                                     ("source_blend",".blend")))
+            elif asset == "v10-jinmao":
+                worker = f"from build_v10_jinmao import build\nbuild(Path({str(destination)!r}), reset_scene=False)"
+                files = (destination/"landmarks/jinmao_near.glb", destination/"landmarks/jinmao_far.glb",
+                         destination/"source_blend/jinmao.blend")
+            elif asset.startswith("trinity"):
+                names = ("jinmao","shanghai","swfc") if asset == "trinity" else (asset.split("-",1)[1],)
+                worker = f"from build_v92_trinity import build\nbuild(Path({str(destination)!r}), {names!r}, reset_scene=False)"
+                files = tuple(destination / folder / f"{name}{suffix}" for name in names
+                              for folder, suffix in (("landmarks","_near.glb"),("landmarks","_far.glb"),
+                                                     ("source_blend",".blend")))
             else:
                 worker = f"from build_v92_swfc import build\nbuild(Path({str(destination)!r}), reset_scene=False)"
                 files = (destination/"landmarks/swfc_near.glb", destination/"landmarks/swfc_far.glb",
@@ -52,6 +68,6 @@ if __name__ == "__main__":
     parser.add_argument("home",type=Path)
     parser.add_argument("destination",type=Path)
     parser.add_argument("--port",type=int,default=19876)
-    parser.add_argument("--asset", choices=("swfc","metro"), default="swfc")
+    parser.add_argument("--asset", choices=("swfc","metro","bund","trinity","trinity-jinmao","trinity-shanghai","trinity-swfc","v10-jinmao"), default="swfc")
     args = parser.parse_args()
     asyncio.run(run(args.server,args.home,args.port,args.destination,args.asset))

@@ -35,7 +35,9 @@ work="$(mktemp -d "${SHANGHAI_BUILD_TMPDIR:-$out_dir}/.build-XXXXXX")"
 trap 'rm -rf "$work"' EXIT
 tools/godot.sh --headless --editor --import
 tools/godot.sh --headless --export-release Android "$work/export.apk"
-python3 tools/fix_android_manifest.py "$work/export.apk" "$work/manifest.apk"
+godot_version="$(tools/godot.sh --version | cut -d. -f1-4)"
+template="$root/tools/local/xdg/data/godot/export_templates/$godot_version/android_release.apk"
+python3 tools/fix_android_manifest.py "$work/export.apk" "$work/manifest.apk" --template "$template"
 rm "$work/export.apk"
 "$buildtools/zipalign" -f -P 16 4 "$work/manifest.apk" "$work/aligned.apk"
 rm "$work/manifest.apk"

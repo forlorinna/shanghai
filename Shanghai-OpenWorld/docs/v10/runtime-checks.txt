@@ -1,0 +1,199 @@
+3bc4adcc46d7349164e803d22b0045ecb61572e875aa0ce24bb5a72f08c4ffff  -
+MODELS 10 SWFC_RAY_FAILURES 0
+
+[rail-final-2]
+METRO_FRAME 12 surface-entry
+PASS Exit 3 interaction does not teleport
+PASS walk through street opening and descend
+METRO_FRAME 72 surface-stair
+PASS walk down the connected approach
+PASS take the physical connecting landing
+PASS walk through physical concourse doorway
+METRO_FRAME 1036 lujiazui-line2-hall
+PASS security to L2 gate
+PASS insufficient fare leaves gate closed
+PASS fare unlocks physical gate and charges once
+PASS to platform
+PASS to platform
+PASS to platform
+PASS to platform
+METRO_FRAME 1420 lujiazui-line2-platform
+PASS train physically reached lujiazui and both doors opened
+PASS rolling stock has 8 rendered carriages
+PASS walk through train doorway
+PASS boarding by movement leaves ordinary character controls active
+METRO_FRAME 1461 line2-car
+PASS NPC walked through the doorway and is now a passenger of the train
+PASS move freely down the carriage aisle
+PASS return to the boarding doorway
+METRO_FRAME 4145 line2-tunnel
+PASS continuous train displacement to nanjing, largest tick 0.400 m
+PASS passenger remains on the floor of the moving carriage
+METRO_FRAME 8005 line2-arrived
+PASS NPC completed alighting and reached the destination platform
+PASS walk out at nanjing
+PASS walk out at nanjing
+PASS walk out at nanjing
+PASS walk out at nanjing
+PASS walk out at nanjing
+PASS walk out at nanjing
+PASS walked off and no second charge
+PASS exit returns to mapped surface entrance
+METRO_FRAME 8760 line2-surface-exit
+METRO_RESULT line 2 frames 8760 failures 0
+
+[rail-final-14]
+METRO_FRAME 12 surface-entry
+PASS Exit 3 interaction does not teleport
+PASS walk through street opening and descend
+METRO_FRAME 72 surface-stair
+PASS walk down the connected approach
+PASS take the physical connecting landing
+PASS walk through physical concourse doorway
+METRO_FRAME 1036 lujiazui-line2-hall
+PASS security to L2 gate
+PASS insufficient fare leaves gate closed
+PASS fare unlocks physical gate and charges once
+PASS walking transfer 0
+PASS walking transfer 1
+PASS walking transfer 2
+PASS walking transfer 3
+METRO_FRAME 4004 lujiazui-transfer-gallery
+PASS walking transfer 4
+PASS walking transfer 5
+PASS walking transfer 6
+PASS arrived at the other hall on foot inside the paid area
+METRO_FRAME 6936 lujiazui-line14-hall
+PASS to platform
+PASS to platform
+PASS to platform
+PASS to platform
+METRO_FRAME 7263 lujiazui-line14-platform
+PASS train physically reached lujiazui and both doors opened
+PASS rolling stock has 8 rendered carriages
+PASS walk through train doorway
+PASS boarding by movement leaves ordinary character controls active
+METRO_FRAME 7406 line14-car
+PASS NPC walked through the doorway and is now a passenger of the train
+PASS move freely down the carriage aisle
+PASS return to the boarding doorway
+METRO_FRAME 9971 line14-tunnel
+PASS continuous train displacement to yuyuan, largest tick 0.400 m
+PASS passenger remains on the floor of the moving carriage
+METRO_FRAME 12969 line14-arrived
+PASS NPC completed alighting and reached the destination platform
+PASS walk out at yuyuan
+PASS walk out at yuyuan
+PASS walk out at yuyuan
+PASS walk out at yuyuan
+PASS walk out at yuyuan
+PASS walk out at yuyuan
+PASS walked off and no second charge
+PASS exit returns to mapped surface entrance
+METRO_FRAME 13724 line14-surface-exit
+METRO_RESULT line 14 frames 13724 failures 0
+
+[metro-roundtrip-final]
+METRO_FRAME 12 surface-entry
+PASS Exit 3 interaction does not teleport
+PASS walk through street opening and descend
+METRO_FRAME 72 surface-stair
+PASS walk down the connected approach
+PASS take the physical connecting landing
+PASS walk through physical concourse doorway
+PASS walk back through the concourse doorway
+PASS walk back through the connecting landing
+PASS walk up onto the street
+PASS Exit 3 restores outdoor state on foot
+
+[metro-visual-v2]
+METRO_FRAME 12 surface-entry
+PASS Exit 3 interaction does not teleport
+PASS walk through street opening and descend
+METRO_FRAME 73 surface-stair
+PASS walk down the connected approach
+PASS take the physical connecting landing
+PASS walk through physical concourse doorway
+METRO_FRAME 1038 lujiazui-line2-hall
+PASS security to L2 gate
+PASS insufficient fare leaves gate closed
+PASS fare unlocks physical gate and charges once
+PASS to platform
+PASS to platform
+PASS to platform
+PASS to platform
+METRO_FRAME 1423 lujiazui-line2-platform
+METRO_RESULT approach-only frames 1423 failures 0
+
+[reg-smoke]
+PASS  Title and authentic map initialized
+PASS  Title map panel opens
+PASS  Photo mode freezes simulation and temporarily raises quality
+PASS  Leaving photo mode restores weather time, camera and quality settings
+PASS  Player lands on streamed Shanghai terrain
+PASS  Animated skeleton is active in third person
+PASS  Player walks through normal input
+PASS  Player jumps through action handler
+PASS  First person camera toggles
+PASS  Touch handler holds joystick and sprint simultaneously
+PASS  Parked car can be entered
+PASS  Vehicle accelerates and drives on real road geometry
+PASS  Handbrake slows the vehicle
+PASS  Vehicle collides with ground
+PASS  West portal puts car on physical tunnel floor
+PASS  Drove from west to east through tunnel (1170 steps, waypoint 17, position (-101.1784, -0.013802, -449.6467))
+PASS  GPS follows the directed OSM road graph
+PASS  Parked vehicle can be exited
+PASS  West-bank land and streamed tile are active
+PASS  Nearby pedestrian and AI traffic spawning
+PASS  Night and rain systems update runtime state
+PASS  Vibration preference can be disabled
+PASS  Wanted system raises the configured level
+PASS  Wanted system respects the disable setting
+PASS  Landmark mission advances at its first checkpoint
+PASS  Mission completes with reward and saves
+PASS  Ferry docks allow boarding
+PASS  Ferry reaches the opposite bank and disembarks
+PASS  Riverside café interior is enterable
+PASS  Café exit returns to Shanghai
+PASS  Apartment unlocked using game currency
+PASS  Unlocked apartment can be entered
+PASS  Versioned local save can be read
+PASS  Corrupted primary restores previous backup
+PASS  Continue restores player economy from backup
+PASS  In-game phone opens
+PASS  Settings reachable from pause
+PASS  Chunk attached after travelling across map
+PASS  Far chunks unload across district travel
+RESULT  0 failure(s)
+
+[reg-flight_v07]
+PASS Player takes off while moving
+PASS Emergency brake settles into hover without stamina cost
+PASS First-person flight camera
+PASS Third-person flight camera
+PASS Multitouch holds flight joystick and ascent
+PASS Photo mode pauses flight
+PASS Continuous player-controlled flight crosses the Huangpu to the Bund
+PASS Aerial streaming enables bounded near tiles
+PASS High-speed sweep stops at the real SWFC facade with assist disabled
+PASS SWFC rooftop concourse has flight collision
+PASS Controlled SWFC roof landing restores walk mode
+PASS Takeoff from a skyscraper rooftop
+PASS Player also lands on a streamed ordinary OSM building roof
+PASS Normal flight respects the 2000 m height ceiling
+PASS Sandbox unlocks the extreme tier and higher flight ceiling
+PASS Sandbox ghost mode can cross the facade
+PASS Disabling ghost restores the swept collision mask
+PASS Extreme tier reaches its 1500 km/h sandbox limit
+RESULT 0 failure(s)
+VEHICLE {"brake_materials":1,"dimensions_as_configured_m":[4.40000009536743,1.82000005245209,1.46000003814697],"fallback":false,"headlight_materials":0,"id":"sedan","source":"res://assets/vehicles/models/sedan_near.glb","wheel_nodes":4}
+VEHICLE {"brake_materials":7,"dimensions_as_configured_m":[4.6399998664856,2.01999998092651,1.91999995708466],"fallback":false,"headlight_materials":5,"id":"suv","source":"res://assets/vehicles/models/suv_near.glb","wheel_nodes":4}
+VEHICLE {"brake_materials":1,"dimensions_as_configured_m":[4.30000019073486,1.98000001907349,1.25],"fallback":false,"headlight_materials":1,"id":"sports","source":"res://assets/vehicles/models/m4_near.glb","wheel_nodes":4}
+VEHICLE {"brake_materials":1,"dimensions_as_configured_m":[4.42999982833862,1.8400000333786,1.52999997138977],"fallback":false,"headlight_materials":0,"id":"taxi","source":"res://assets/vehicles/models/sedan_near.glb","wheel_nodes":4}
+VEHICLE {"brake_materials":2,"dimensions_as_configured_m":[9.19999980926514,2.61999988555908,3.1800000667572],"fallback":false,"headlight_materials":1,"id":"bus","source":"res://assets/vehicles/models/city_bus_near.glb","wheel_nodes":4}
+VEHICLE {"brake_materials":0,"dimensions_as_configured_m":[2.1800000667572,0.670000016689301,1.25999999046326],"fallback":true,"headlight_materials":0,"id":"motorcycle","source":"","wheel_nodes":2}
+VEHICLE {"brake_materials":1,"dimensions_as_configured_m":[4.57999992370605,1.86000001430511,1.53999996185303],"fallback":false,"headlight_materials":0,"id":"police","source":"res://assets/vehicles/models/sedan_near.glb","wheel_nodes":4}
+UNIQUE_IMPORTED_BODIES 4 configured 7
+[gdgs] rendering backend: Raster
+GAUSSIAN_COUNT 113648 renderer gl_compatibility

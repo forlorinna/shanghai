@@ -11,6 +11,8 @@ const LINE_COLOR := {"2": Color("#83b936"), "10": Color("#9465a9"), "14": Color(
 const DEPTH := {"2":-26.0, "14":-33.0, "10":-38.0}
 const TRACK_Z := -2.68
 const DOOR_STEP := 5.0
+const ESCALATOR_STEPS := 25
+const ESCALATOR_SPEED := .52
 const DWELL := 17.0
 const STATION_COLLISION := 1 << 16
 const TRAIN_COLLISION := 1 << 17
@@ -39,6 +41,10 @@ var polished_granite: StandardMaterial3D
 var nearby_passengers: Array[Node3D] = []
 var population_stop := ""
 var passenger_time := 0.0
+var lujiazui_access: Node3D
+var lujiazui_landing := Vector3.ZERO
+var lujiazui_turn := Vector3.ZERO
+var access_covered := false
 
 func configure(owner_game: Node3D) -> void:
 	game = owner_game
@@ -76,6 +82,74 @@ func configure(owner_game: Node3D) -> void:
 			A.box(marker, Vector3(side * 1.42, 1.26, 0), Vector3(.19, 2.52, .26), steel)
 		A.box(marker, Vector3(0, 2.6, 0), Vector3(3.13, .62, .32), red)
 		_sign(marker, entrance_label(key), Vector3(0, 2.6, .175), .008, Color.WHITE)
+	_build_lujiazui_access()
+
+func _build_lujiazui_access() -> void:
+	var mouth := surface_point("lujiazui")
+	var stop: Array = network.stations.lujiazui.line_stops["2"].local_xz
+	var doorway := Vector3(stop[0], DEPTH["2"] + 4.0, stop[1] + 30.10)
+	var landing := doorway + Vector3(8,0,12.0)
+	lujiazui_landing = landing
+	lujiazui_turn = doorway + Vector3(0,0,12.0)
+	var horizontal := (landing - mouth) * Vector3(1,0,1)
+	var axis := horizontal.normalized()
+	lujiazui_access = Node3D.new()
+	lujiazui_access.name = "LujiazuiExit3PublicApproach"
+	add_child(lujiazui_access)
+	lujiazui_access.transform = Transform3D(Basis(Vector3(axis.z,0,-axis.x),Vector3.UP,axis),mouth)
+	var length := horizontal.length()
+	var drop := mouth.y - landing.y
+	_corridor_segment(lujiazui_access, length, drop, true, 0.0,3.2)
+	var connector := Node3D.new()
+	add_child(connector)
+	connector.transform = Transform3D(Basis(Vector3.BACK,Vector3.UP,Vector3.LEFT),landing)
+	_corridor_segment(connector,8.05,0.0,false,2.2,2.2)
+	var hall := Node3D.new()
+	add_child(hall)
+	hall.transform = Transform3D(Basis(Vector3.LEFT,Vector3.UP,Vector3.FORWARD),lujiazui_turn)
+	_corridor_segment(hall,12.75,0.0,false,3.0,0.0)
+	for corner in [landing,lujiazui_turn]:
+		_solid(self,corner+Vector3.DOWN*.09,Vector3(4.55,.18,4.55))
+		A.box(self,corner+Vector3.DOWN*.09,Vector3(4.55,.18,4.55),polished_granite)
+	RenderingServer.global_shader_parameter_set("metro_access",Vector4(mouth.x,mouth.z,axis.x,axis.z))
+
+func _corridor_segment(parent: Node3D, distance: float, drop: float, surface: bool,
+		start_gap: float, end_gap: float) -> void:
+	var inclination := atan2(drop,distance)
+	var slope_length := Vector2(distance,drop).length()
+	var slab := Vector3(0,-drop*.5-.12,distance*.5)
+	var floor_size := Vector3(3.66,.22,slope_length+.12)
+	var floor := _solid(parent,slab,floor_size)
+	floor.rotation.x = inclination
+	A.box(parent,slab,floor_size,polished_granite).rotation.x = inclination
+	var wall_material := A.material(Color("#475454"),.66,.32)
+	var side_start := start_gap
+	var side_end := distance-end_gap
+	var side_mid := (side_start+side_end)*.5
+	var side_length := (side_end-side_start)/cos(inclination)
+	for x in [-1.88,1.88]:
+		var barrier := Vector3(x,1.07-drop*side_mid/distance,side_mid)
+		var wall_size := Vector3(.18,2.77,side_length)
+		_solid(parent,barrier,wall_size).rotation.x = inclination
+		A.box(parent,barrier,wall_size,wall_material).rotation.x = inclination
+		var rail := A.box(parent, Vector3(x-signf(x)*.17,barrier.y-.08,side_mid),
+			Vector3(.064,.065,side_length-.12),A.material(Color("#a9b6b7"),.35,.64))
+		rail.rotation.x = inclination
+	var uncovered := 7.65 if surface else 0.0
+	var lid_z := (distance + uncovered)*.5
+	var lid := Vector3(0,2.55 - drop*lid_z/distance,lid_z)
+	var lid_size := Vector3(3.87,.18,(distance-uncovered)/cos(inclination))
+	_solid(parent,lid,lid_size).rotation.x = inclination
+	A.box(parent,lid,lid_size,wall_material).rotation.x = inclination
+	for z in range(3,int(distance),7):
+		_light(parent,Vector3(0,2.02-drop*z/distance,z),Color("#eef4ff"),.58,7.7)
+	if surface:
+		# Individual nosings under the canopy; a smooth shared collision surface
+		# prevents character capsules from snagging on the shallow treads.
+		for step in range(1,int(distance/.42)):
+			var z := step*.42
+			A.box(parent,Vector3(0,-drop*z/distance-.066,z),
+				Vector3(3.58,.076,.42),polished_granite)
 
 func entrance_label(key: String) -> String:
 	return _title(key) + game.bi(" · %s号口" % network.stations[key].exit.ref,
@@ -99,12 +173,38 @@ func _closest_surface(at: Vector3) -> String:
 
 func surface_hint(at: Vector3) -> String:
 	var key := _closest_surface(at)
+	if key == "lujiazui":
+		return game.bi("陆家嘴 · 从 3 号口步行进站", "Lujiazui · walk into Exit 3")
 	return "" if key.is_empty() else "E · " + _title(key) + game.bi("站 · 进站", " · Enter station")
+
+func check_walk_in() -> void:
+	if game.player.flight.active or game.player.driven or game.in_tunnel or game.on_ferry:
+		return
+	var local := lujiazui_access.to_local(game.player.global_position)
+	if not active() and not game.inside and absf(local.x) < 1.6 and local.z > .27 and local.z < 2.1 and absf(local.y) < .6:
+		_open_network("lujiazui",true)
+	elif active() and not boarding():
+		if absf(local.x) < 2.0 and local.z < .10 and local.z > -4.0 and local.y > -.55:
+			reset()
+		elif not access_covered and game.player.global_position.y < -3.6:
+			_set_access_cover(true)
+		elif access_covered and game.player.global_position.y > -2.8:
+			_set_access_cover(false)
 
 func enter_near(at: Vector3) -> bool:
 	var key := _closest_surface(at)
-	if key.is_empty() or active():
+	if key.is_empty() or key == "lujiazui" or active():
 		return false
+	_open_network(key,false)
+	return true
+
+func _set_access_cover(value: bool) -> void:
+	access_covered = value
+	game.world.visible = not value
+	game.streets.visible = not value
+	game.camera.environment = underground_environment if value else outside_environment
+
+func _open_network(key: String, continuous: bool) -> void:
 	home = key
 	current_station = key
 	current_line = STREET_LINES[key]
@@ -114,9 +214,7 @@ func enter_near(at: Vector3) -> bool:
 	outside_distance = game.camera_distance
 	outside_environment = game.camera.environment
 	game.inside = true
-	game.world.hide()
-	game.streets.hide()
-	game.camera.environment = underground_environment
+	_set_access_cover(not continuous)
 	game.camera_distance = 2.8
 	underground = Node3D.new()
 	underground.name = "PublicMetroNetwork"
@@ -127,14 +225,14 @@ func enter_near(at: Vector3) -> bool:
 		_build_service(line)
 	for stop in ["lujiazui", "nanjing", "yuyuan"]:
 		_build_transfer(stop)
-	var entry: Node3D = stations[current_station+current_line].root
-	game.player.position = entry.to_global(Vector3(0, 4.035, 28.9))
-	game.player.velocity = Vector3.ZERO
-	game.pitch = -.09
-	game.yaw = 0
-	game._camera(0.016, true)
+	if not continuous:
+		var entry: Node3D = stations[current_station+current_line].root
+		game.player.position = entry.to_global(Vector3(0, 4.035, 28.9))
+		game.player.velocity = Vector3.ZERO
+		game.pitch = -.09
+		game.yaw = 0
+		game._camera(0.016, true)
 	game.notice(game.bi("地铁 · 先安检，再到闸机刷卡", "Metro · pass security, then tap in at the gates"))
-	return true
 
 func reset() -> void:
 	if active():
@@ -156,6 +254,7 @@ func reset() -> void:
 	current_station = ""
 	current_line = ""
 	onboard = ""
+	access_covered = false
 
 func save_position() -> Vector3:
 	if current_station in STREET_STATIONS:
@@ -174,6 +273,10 @@ func hint() -> String:
 		return game.bi("站内换乘通道", "Transfer passage")
 	var local: Vector3 = stop.root.to_local(game.player.global_position)
 	if local.z > 27.1 and local.y > 3.2 and absf(local.x) < 2.2 and stop.key in STREET_STATIONS:
+		if stop.key == "lujiazui":
+			if stop.line != "2":
+				return game.bi("经换乘通道前往 3 号口", "Follow the transfer passage toward Exit 3")
+			return game.bi("步行至陆家嘴 3 号口", "Walk toward Lujiazui Exit 3")
 		return "E · " + entrance_label(stop.key)
 	if not paid and local.y > 3.2 and local.z < 23.0 and local.z > 19.1:
 		return game.bi("E · 闸机刷卡 ¥3", "E · Tap in ¥3")
@@ -194,6 +297,8 @@ func interact() -> void:
 		return
 	var local: Vector3 = stop.root.to_local(game.player.global_position)
 	if local.z > 27.1 and local.y > 3.2 and absf(local.x) < 2.2 and stop.key in STREET_STATIONS:
+		if stop.key == "lujiazui":
+			return
 		var exit := surface_point(stop.key)
 		reset()
 		game.teleport(exit)
@@ -213,6 +318,10 @@ func interact() -> void:
 func tick(delta: float) -> void:
 	for line: String in services:
 		_update_service(services[line], line, delta)
+		_update_riders(services[line],delta)
+	var nearby := _nearest_station(39.0)
+	if not nearby.is_empty():
+		_update_escalators(nearby,delta)
 	game.player.collision_mask = PUBLIC_COLLISION
 	if boarding() and services[onboard].remaining <= 0:
 		game.player.collision_mask = TRAIN_COLLISION
@@ -225,17 +334,17 @@ func tick(delta: float) -> void:
 			var service: Dictionary = services[stop.line]
 			if paid and _stopped_at(service, stop.key):
 				var local: Vector3 = service.train.to_local(game.player.global_position)
-				if _is_in_train(local):
+				if _is_in_train(local,stop.line):
 					onboard = stop.line
 	else:
 		var service: Dictionary = services[onboard]
-		if service.remaining > 0 and not _is_in_train(service.train.to_local(game.player.global_position)):
+		if service.remaining > 0 and not _is_in_train(service.train.to_local(game.player.global_position),onboard):
 			onboard = ""
 		elif service.remaining > 0:
 			current_station = service.stops[service.target_index]
 
-func _is_in_train(local: Vector3) -> bool:
-	return absf(local.x) < 29.7 and absf(local.z) < 1.31 and local.y > -.44 and local.y < 1.85
+func _is_in_train(local: Vector3, line: String) -> bool:
+	return absf(local.x) < _train_half(line)-.30 and absf(local.z) < 1.31 and local.y > -.44 and local.y < 1.85
 
 func _title(key: String) -> String:
 	return game.bi(network.stations[key].zh, network.stations[key].en)
@@ -305,7 +414,7 @@ func _make_doors(parent: Node3D, asset: String, x: float, z: float, leaves: Arra
 	parent.add_child(opening)
 	for side in [-1.0, 1.0]:
 		var leaf := _prefab(opening, asset, Vector3(.482*side,0,0))
-		leaves.append([leaf, side])
+		leaves.append([leaf, side, permit])
 	var barrier := _solid(opening, Vector3(0,1.08,0), Vector3(2.04,2.16,.11),
 		TRAIN_COLLISION if asset.begins_with("door") else STATION_COLLISION)
 	leaves.append([barrier.get_child(0), permit])
@@ -317,7 +426,41 @@ func _animate_doors(doors: Array, amount: float) -> void:
 			if entry[0].disabled != disabled:
 				entry[0].set_deferred("disabled", disabled)
 		else:
-			entry[0].position.x = (.482 + .98 * amount) * entry[1]
+			entry[0].position.x = (.482 + .98 * amount * float(entry[2])) * entry[1]
+
+func _train_half(line: String) -> float:
+	return 30.0 if line == "10" else 80.0
+
+func _escalators(station: Node3D) -> Array[MultiMeshInstance3D]:
+	var options: Array[MultiMeshInstance3D] = []
+	var tread := BoxMesh.new()
+	tread.size = Vector3(1.30,.145,.321)
+	tread.material = A.material(Color("#49565d"),.58,.65)
+	for side in [-1.0,1.0]:
+		var belt := MultiMesh.new()
+		belt.transform_format = MultiMesh.TRANSFORM_3D
+		belt.mesh = tread
+		belt.instance_count = ESCALATOR_STEPS
+		var model := MultiMeshInstance3D.new()
+		model.multimesh = belt
+		model.position.x = side*1.40
+		station.add_child(model)
+		options.append(model)
+		var middle := Vector3(side*1.40,1.90,10.07)
+		var floor := _solid(station,middle,Vector3(1.34,.20,8.96))
+		floor.rotation.x = -atan2(4.0,8.0)
+		floor.constant_linear_velocity = Vector3(0,4,8).normalized()*(-side*ESCALATOR_SPEED)
+	return options
+
+func _update_escalators(stop: Dictionary, delta: float) -> void:
+	stop.escalator_time += delta
+	var phase: float = stop.escalator_time*ESCALATOR_SPEED*ESCALATOR_STEPS/8.94
+	for node: MultiMeshInstance3D in stop.escalators:
+		var direction := -signf(node.position.x)
+		for i in ESCALATOR_STEPS:
+			var offset := fposmod(i+phase*direction,ESCALATOR_STEPS)/ESCALATOR_STEPS
+			var at := Vector3(0,4.0*offset-.068,6.11+8.0*offset)
+			node.multimesh.set_instance_transform(i,Transform3D(Basis.IDENTITY,at))
 
 func _build_station(key: String, line: String) -> void:
 	var meta: Dictionary = network.stations[key]
@@ -332,23 +475,30 @@ func _build_station(key: String, line: String) -> void:
 			mesh.set_surface_override_material(0, stone_material)
 		elif str(mesh.name).ends_with("_granite"):
 			mesh.set_surface_override_material(0, polished_granite)
-	_solid(root_node, Vector3(0,-.14,2.56), Vector3(65,.28,7.48))
+	var end := _train_half(line)+2.5
+	_solid(root_node, Vector3(0,-.14,2.56), Vector3(end*2,.28,7.48))
 	_solid(root_node, Vector3(0,3.9,22.06), Vector3(31,.2,16.1))
-	var ramp := _solid(root_node, Vector3(0,1.9,10.07), Vector3(4.08,.20,8.96))
+	var ramp := _solid(root_node, Vector3(0,1.9,10.07), Vector3(1.40,.20,8.96))
 	ramp.rotation.x = -atan2(4.0,8.0)
-	for x in [-2.13, 2.13]:
+	var escalators := _escalators(root_node)
+	for x in [-2.13,-.72,.72,2.13]:
 		var handrail := _solid(root_node, Vector3(x,2.50,10.07), Vector3(.12,1.25,8.93))
 		handrail.rotation.x = ramp.rotation.x
-	for x in [-17.35,17.35]:
-		_solid(root_node, Vector3(x,1.95,6.2), Vector3(30.3,3.9,.20))
-	for x in [-32.5,32.5]:
+	var side_mid := (end+2.2)*.5
+	for x in [-side_mid,side_mid]:
+		_solid(root_node, Vector3(x,1.95,6.2), Vector3(end-2.2,3.9,.20))
+	for x in [-end,end]:
 		_solid(root_node, Vector3(x,1.95,2.52), Vector3(.25,3.9,7.35))
 	for x in [-15.54,15.54]:
 		for section in [Vector2(18.35,8.7), Vector2(28.8,2.4)]:
 			_solid(root_node, Vector3(x,5.9,section.x), Vector3(.24,3.8,section.y))
 	for x in [-8.8,8.8]:
 		_solid(root_node, Vector3(x,5.91,13.9), Vector3(13.4,3.82,.18))
-	_solid(root_node, Vector3(0,5.9,30.1), Vector3(31,3.8,.24))
+	if key == "lujiazui" and line == "2":
+		for x in [-8.68,8.68]:
+			_solid(root_node,Vector3(x,5.9,30.1),Vector3(13.64,3.8,.24))
+	else:
+		_solid(root_node, Vector3(0,5.9,30.1), Vector3(31,3.8,.24))
 	_solid(root_node, Vector3(-15.54,5.9,25.15), Vector3(.25,3.8,4.84))
 	var transfer_block := _solid(root_node, Vector3(15.54,5.9,25.15), Vector3(.25,3.8,4.84))
 	var can_transfer: bool = meta.lines.size() > 1
@@ -363,9 +513,10 @@ func _build_station(key: String, line: String) -> void:
 		A.box(root_node, Vector3(x,4.54,19.35), Vector3(12.62,1.07,.14), A.material(Color("#748486"),.40,.5))
 		_solid(root_node, Vector3(x,4.57,19.35), Vector3(12.62,1.14,.12))
 	var screens := []
-	for x in range(-30,31,5):
+	var door_end := int(_train_half(line))
+	for x in range(-door_end,door_end+1,5):
 		_make_doors(root_node,"screen"+line, x, -1.18, screens, true)
-	for x in range(-33,33,5):
+	for x in range(-door_end-3,door_end+3,5):
 		_solid(root_node, Vector3(x+.5,1.25,-1.18), Vector3(2.92,2.5,.1))
 	for x in [-25,-15,-6,6,15,25]:
 		_solid(root_node, Vector3(x,1.99,3.7), Vector3(.65,3.98,.65))
@@ -395,14 +546,15 @@ func _build_station(key: String, line: String) -> void:
 	_panel(root_node, game.bi("自动售票", "Tickets"), Vector3(-9,6.02,27.94),Vector2(2.75,.33), tint, PI)
 	_panel(root_node, game.bi("安检", "Security"), Vector3(3.35,6.13,23.74),Vector2(1.30,.26), tint)
 	_panel(root_node, game.bi("乘客服务中心", "Passenger service"), Vector3(8,6.59,26.9),Vector2(3.34,.31), tint, PI)
-	for x in [-21,-8,8,21]:
-		_light(root_node,Vector3(x,3.25,2.7), Color("#eef5ff"), .74, 9.1)
+	for x in range(-door_end+7,door_end-6,13):
+		_light(root_node,Vector3(x,3.25,2.7), Color("#eef5ff"), .74, 12.8)
 	for x in [-10.0,0.0,10.0]:
 		_light(root_node,Vector3(x,7.0,22.7), Color("#fff3dd"), .82, 10.1)
 	var info := _panel(root_node,"",Vector3(0,2.75,4.5),Vector2(4.0,.39),Color("#20282a"),PI)
 	stations[key+line] = {"root":root_node,"screens":screens,"gate":gate,"gate_collision":gate_block.get_child(0),
 		"transfer_collision":transfer_block.get_child(0) if can_transfer else gate_block.get_child(0),
-		"key":key,"line":line,"index":index,"info":info}
+		"key":key,"line":line,"index":index,"info":info,"escalators":escalators,"escalator_time":0.0}
+	_update_escalators(stations[key+line],0.0)
 
 func _build_transfer(key: String) -> void:
 	var lines: Array = network.stations[key].lines
@@ -443,6 +595,8 @@ func _build_transfer(key: String) -> void:
 
 func _build_service(line: String) -> void:
 	var stops: Array = network.routes[line]
+	var half_train := _train_half(line)
+	var approach := half_train + 14.0
 	var curve := Curve3D.new()
 	curve.bake_interval = 1.0
 	var path_nodes: Array[Vector3] = []
@@ -450,10 +604,10 @@ func _build_service(line: String) -> void:
 		var p: Vector3 = stations[stops[i]+line].root.position + Vector3(0,0,TRACK_Z)
 		# Keep the entire platform straight, then ease the track onto the next mapped stop.
 		if i > 0:
-			path_nodes.append(p-Vector3(44,0,0))
+			path_nodes.append(p-Vector3(approach,0,0))
 		path_nodes.append(p)
 		if i < stops.size()-1:
-			path_nodes.append(p+Vector3(44,0,0))
+			path_nodes.append(p+Vector3(approach,0,0))
 	for i in path_nodes.size():
 		var p := path_nodes[i]
 		var in_tangent := Vector3.LEFT * minf(90,p.distance_to(path_nodes[i-1])*.25) if i>0 else Vector3.ZERO
@@ -462,13 +616,13 @@ func _build_service(line: String) -> void:
 	var offsets: Array[float] = []
 	for stop: String in stops:
 		offsets.append(curve.get_closest_offset(stations[stop+line].root.position + Vector3(0,0,TRACK_Z)))
-	_build_tunnel(curve, offsets)
+	_build_tunnel(curve,offsets,half_train+2.0)
 	var train := Node3D.new()
 	train.name = "Train_Line"+line
 	underground.add_child(train)
 	var doors := []
 	var fronts := []
-	for car in [-20.0,0.0,20.0]:
+	for car in range(10-int(half_train),int(half_train),20):
 		_prefab(train,"car"+line,Vector3(car,0,0))
 		for x in [-7.5,-2.5,2.5,7.5]:
 			# Doors and the fixed glass bays alternate on a five-metre grid.
@@ -480,15 +634,15 @@ func _build_service(line: String) -> void:
 			_make_doors(train,"door"+line, x+car,-1.365, doors,false)
 		A.box(train,Vector3(car-.06,2.14,1.331),Vector3(.97,.19,.035),A.material(Color("#233137"),.3,.5))
 		fronts.append(_sign(train,"",Vector3(car-.06,2.14,1.307),.0028,Color("#c2e7d4"),PI))
-	_make_doors(train,"door"+line, 30.0,1.365,doors,true)
-	_make_doors(train,"door"+line, 30.0,-1.365,doors,false)
-	for x in [-30.0,30.0]:
+	_make_doors(train,"door"+line,half_train,1.365,doors,true)
+	_make_doors(train,"door"+line,half_train,-1.365,doors,false)
+	for x in [-half_train,half_train]:
 		var cab := _prefab(train,"nose"+line,Vector3(x,0,0))
 		cab.rotation.y = PI if x<0.0 else 0.0
 		_solid(train,Vector3(x,1.22,0),Vector3(.20,2.44,2.83), TRAIN_COLLISION)
-	_solid(train,Vector3(0,-.14,0),Vector3(60,.28,2.8), TRAIN_COLLISION)
-	_solid(train,Vector3(0,2.55,0),Vector3(60,.19,2.8), TRAIN_COLLISION)
-	for x in [-18,0,18]:
+	_solid(train,Vector3(0,-.14,0),Vector3(half_train*2,.28,2.8), TRAIN_COLLISION)
+	_solid(train,Vector3(0,2.55,0),Vector3(half_train*2,.19,2.8), TRAIN_COLLISION)
+	for x in range(-int(half_train)+12,int(half_train)-11,18):
 		_light(train,Vector3(x,2.22,0),Color("#f3f7ff"),.8,8.9)
 	var sound := AudioStreamPlayer3D.new()
 	sound.stream = _train_sound()
@@ -506,14 +660,20 @@ func _build_service(line: String) -> void:
 	if stops.has(home) and STREET_LINES[home]==line:
 		origin = stops.find(home)
 	var dwell := DWELL
+	if home == "lujiazui" and line == "2":
+		# Give the first inbound session time for the walk from Exit 3.
+		# Subsequent stops always use the standard dwell.
+		dwell += 25.0
 	if line == "14" and home == "lujiazui":
 		origin = stops.size()-1
-		dwell = 36.0
+		dwell = 61.0
 	var index := mini(origin+1,stops.size()-1) if origin == 0 else origin-1
 	var offset := float(offsets[origin])
 	var service := {"line":line,"curve":curve,"stops":stops,"offsets":offsets,"target_index":origin,
 		"subsequent":index, "offset":offset,"remaining":dwell,"velocity":0.0,"train":train,
 		"doors":doors,"audio":sound,"announcement":announcement,"displays":fronts,"door_amount":0.0,"info_clock":0.0}
+	service.riders = []
+	service.visit = 0
 	services[line] = service
 	_pose_train(service)
 
@@ -566,6 +726,7 @@ func _update_service(service: Dictionary, line: String, delta: float) -> void:
 			service.offset = goal
 			service.velocity = 0.0
 			service.remaining = DWELL
+			service.visit += 1
 			var target: String = service.stops[service.target_index]
 			if carry:
 				game.notice(game.bi("列车到站 · ", "Now arriving · ") + _title(target))
@@ -595,7 +756,7 @@ func _update_service(service: Dictionary, line: String, delta: float) -> void:
 			stop.info.text = game.bi("开门 · 往 ","Doors open · To ") + _title(next_key) if _stopped_at(service,stop.key) else (
 				game.bi("列车距本站 %.0f m","Train %.0f m away") % absf(service.offsets[stop.index]-float(service.offset)))
 
-func _build_tunnel(curve: Curve3D, offsets: Array[float]) -> void:
+func _build_tunnel(curve: Curve3D, offsets: Array[float], station_space: float) -> void:
 	var rows := [[],[],[],[],[],[]]
 	var length := curve.get_baked_length()
 	var count := ceili(length/8.0)
@@ -605,7 +766,7 @@ func _build_tunnel(curve: Curve3D, offsets: Array[float]) -> void:
 		var center := (d0+d1)*.5
 		var in_station := false
 		for offset in offsets:
-			if absf(center-offset)<32:
+			if absf(center-offset)<station_space:
 				in_station = true
 				break
 		if in_station:
@@ -683,3 +844,45 @@ func _update_passengers(stop: Dictionary, delta: float) -> void:
 			passenger.position = Vector3((-9.0 if i==2 else 12.0)+offset,.019,2.1)
 		passenger.rotation.y = -PI*.5 if cos(cycle)>0 and walking else PI*.5
 		passenger.animate(delta,absf(cos(cycle)*1.512) if walking else 0.0,"ground")
+
+
+func _update_riders(service: Dictionary, delta: float) -> void:
+	var train: Node3D = service.train
+	var station_key: String = service.stops[service.target_index]
+	var open_now := _stopped_at(service,station_key)
+	var station: Node3D = stations[station_key+service.line].root
+	if service.riders.is_empty() and open_now and game.player.global_position.distance_to(station.global_position)<42.0:
+		for door_x in [-5.0,5.0]:
+			var passenger := Passenger.new()
+			passenger.build(2 if door_x<0 else 1,true)
+			underground.add_child(passenger)
+			passenger.global_position = station.to_global(Vector3(door_x,0,3.25))
+			service.riders.append({"node":passenger,"door":door_x,"phase":"waiting","station":station_key,"board_after":service.visit,"last":""})
+	for rider: Dictionary in service.riders:
+		var actor := rider.node as Passenger
+		if not actor.is_visible_in_tree():
+			continue
+		var target := actor.global_position
+		match rider.phase:
+			"waiting":
+				if open_now and rider.station == station_key and service.visit >= rider.board_after:
+					target = train.to_global(Vector3(rider.door,0,.45))
+					if actor.global_position.distance_to(target)<.13:
+						actor.reparent(train,true)
+						rider.phase = "riding"
+						rider.last = station_key
+			"riding":
+				if open_now and rider.last != station_key:
+					actor.reparent(underground,true)
+					rider.phase = "leaving"
+			"leaving":
+				target = station.to_global(Vector3(rider.door,0,3.25))
+				if actor.global_position.distance_to(target)<.13:
+					rider.phase = "waiting"
+					rider.station = station_key
+					rider.board_after = service.visit+1
+		var difference := target-actor.global_position
+		if difference.length_squared()>.017:
+			actor.global_position = actor.global_position.move_toward(target,delta*1.58)
+			actor.rotation.y = atan2(-difference.x,-difference.z)
+		actor.animate(delta,1.58 if difference.length_squared()>.017 else 0.0,"ground")

@@ -1,0 +1,34 @@
+[
+  {
+    "asset": "assets/models/landmarks/jinmao_near.glb",
+    "triangles": 19628,
+    "min_xyz_blender": [
+      -30.700000762939453,
+      -30.700000762939453,
+      0.0
+    ],
+    "max_xyz_blender": [
+      30.700000762939453,
+      30.700000762939453,
+      420.5
+    ],
+    "reference_height_m": 420.5,
+    "model_top_delta_m": 0.0
+  },
+  {
+    "asset": "assets/models/landmarks/jinmao_far.glb",
+    "triangles": 4188,
+    "min_xyz_blender": [
+      -30.700000762939453,
+      -30.700000762939453,
+      0.0
+    ],
+    "max_xyz_blender": [
+      30.700000762939453,
+      30.700000762939453,
+      420.5
+    ],
+    "reference_height_m": 420.5,
+    "model_top_delta_m": 0.0
+  }
+]

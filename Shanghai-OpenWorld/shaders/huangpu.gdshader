@@ -68,9 +68,10 @@ void fragment() {
 	vec3 wave_normal = normalize(vec3(waves.x, 1.0, waves.y));
 	NORMAL = normalize(mat3(VIEW_MATRIX) * wave_normal);
 	float grazing = pow(1.0 - clamp(dot(normalize(CAMERA_POSITION_WORLD-world),wave_normal),0.0,1.0), 4.2);
-	vec3 brown_green = mix(vec3(.110,.160,.133),vec3(.125,.162,.113),.5+.32*eddy+.10*shear);
-	vec3 silt = mix(brown_green, vec3(.026,.039,.039), night);
-	ALBEDO = mix(silt, silt*.76 + city_sky_tint*.32, grazing);
+	float current = sin(dot(p,vec2(.0048,-.0071))+.85*shear+TIME*.027)*.5+.5;
+	vec3 brown_green = mix(vec3(.094,.126,.104),vec3(.154,.173,.120),.16+.64*current);
+	vec3 silt = mix(brown_green,vec3(.021,.032,.032),night);
+	ALBEDO = mix(silt,silt*.72+city_sky_tint*.26,grazing);
 	SPECULAR = .61;
 	METALLIC = 0.0;
 	ROUGHNESS = .20 + wetness*.12 + (1.0-water_detail*.7)*.14 + .024*eddy;
@@ -80,9 +81,9 @@ void fragment() {
 	banks *= bund_lighting * vec3(1.0,.84,.67);
 	vec3 east = vec3(.75,.12,.15) * reflection_ray(flicker,vec2(-265,-661),13.0, CAMERA_POSITION_WORLD.xz);
 	east += vec3(.68,.35,.095) * reflection_ray(flicker,vec2(-261,-61),24.0, CAMERA_POSITION_WORLD.xz);
-	east += vec3(.14,.43,.68) * reflection_ray(flicker,vec2(291,52),20.0, CAMERA_POSITION_WORLD.xz);
-	east += vec3(.24,.45,.51) * reflection_ray(flicker,vec2(471,-81),13.0, CAMERA_POSITION_WORLD.xz);
-	EMISSION = (banks + east*pudong_lighting) * water_detail * (.44+.61*grazing);
+	east += vec3(.14,.43,.68) * reflection_ray(flicker,vec2(312.62,49.97),20.0, CAMERA_POSITION_WORLD.xz);
+	east += vec3(.24,.45,.51) * reflection_ray(flicker,vec2(479.77,-64.21),13.0, CAMERA_POSITION_WORLD.xz);
+	EMISSION = (banks+east*pudong_lighting)*night*water_detail*(.32+.62*grazing);
 	if (river_reflect_on) {
 		vec3 from_mirror = world - river_eye;
 		float depth = -dot(from_mirror,river_back);
@@ -92,10 +93,10 @@ void fragment() {
 			vec2 edges = min(image,1.0-image);
 			float frame = smoothstep(.0,.075,min(edges.x,edges.y));
 			vec3 reflect_city = texture(river_reflection,image).rgb;
-			float clarity = frame*clamp(.10+grazing*.73,.0,1.0)*water_detail;
-			EMISSION += reflect_city*clarity*(.24 + night*.53);
-			ALBEDO *= 1.0-clarity*.37;
-			SPECULAR *= 1.0-clarity*.46;
+			float clarity = frame*clamp(.025+grazing*.69,.0,1.0)*water_detail;
+			EMISSION = mix(EMISSION,reflect_city*(.40+night*.52),clarity);
+			ALBEDO *= 1.0-clarity*.63;
+			SPECULAR *= 1.0-clarity*.64;
 		}
 	}
 	EMISSION += vec3(.018,.023,.020) * shore * (0.27 + .22 * sin(bank_distance * 3.4 - TIME * 1.8));
