@@ -40,6 +40,10 @@ async def run(server, home, port, destination, asset):
                 worker = f"from build_v10_jinmao import build\nbuild(Path({str(destination)!r}), reset_scene=False)"
                 files = (destination/"landmarks/jinmao_near.glb", destination/"landmarks/jinmao_far.glb",
                          destination/"source_blend/jinmao.blend")
+            elif asset == "v10-swfc":
+                worker = f"from build_v10_swfc import build\nbuild(Path({str(destination)!r}), reset_scene=False)"
+                files = tuple(destination/"landmarks"/f"swfc_{lod}.glb" for lod in ("near","mid","far"))
+                files += (destination/"source_blend/swfc.blend",)
             elif asset.startswith("trinity"):
                 names = ("jinmao","shanghai","swfc") if asset == "trinity" else (asset.split("-",1)[1],)
                 worker = f"from build_v92_trinity import build\nbuild(Path({str(destination)!r}), {names!r}, reset_scene=False)"
@@ -68,6 +72,6 @@ if __name__ == "__main__":
     parser.add_argument("home",type=Path)
     parser.add_argument("destination",type=Path)
     parser.add_argument("--port",type=int,default=19876)
-    parser.add_argument("--asset", choices=("swfc","metro","bund","trinity","trinity-jinmao","trinity-shanghai","trinity-swfc","v10-jinmao"), default="swfc")
+    parser.add_argument("--asset", choices=("swfc","metro","bund","trinity","trinity-jinmao","trinity-shanghai","trinity-swfc","v10-jinmao","v10-swfc"), default="swfc")
     args = parser.parse_args()
     asyncio.run(run(args.server,args.home,args.port,args.destination,args.asset))

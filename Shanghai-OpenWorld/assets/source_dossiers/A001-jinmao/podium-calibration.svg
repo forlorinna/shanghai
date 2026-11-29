@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 804">
+<style>
+.bg {fill:#0f171f} .panel {fill:#15232d;stroke:#334452} text {fill:#e6eff2;font-family:monospace}
+.cyan {fill:#a0dce9} .guide {stroke:#72838f;stroke-width:1;fill:none}
+.outline {stroke:#80c9d9;stroke-width:1.4;fill:#23434a} .estimate {stroke:#f3ae75;stroke-width:1.5;fill:none}
+</style>
+<rect x="0" y="0" width="1200" height="804" class="bg"/>
+<text x="34" y="45" font-size="24" class="">A001  |  JIN MAO  /  WEST PODIUM AND SOUTH ENTRANCE</text>
+<text x="36" y="71" font-size="14" class="">Metres relative to tower anchor · +X east, +Z south · map-derived outline / estimated detail</text>
+<rect x="31" y="95" width="445" height="560" class="panel"/>
+<rect x="492" y="95" width="678" height="140" class="panel"/>
+<rect x="492" y="251" width="678" height="138" class="panel"/>
+<rect x="492" y="405" width="678" height="219" class="panel"/>
+<rect x="31" y="681" width="1139" height="92" class="panel"/>
+<text x="47" y="120" font-size="13" class="cyan">01  SITE / ROOF · OSM footprint + inferred lantern</text>
+<polygon points="404.6,335.4 404.8,376.9 366.8,377.0 366.7,335.5" class="outline"/>
+<polygon points="320.1,426.7 320.2,464.5 278.7,464.6 278.6,426.9" class="outline"/>
+<text x="335.39707" y="449.68665" font-size="13" class="cyan">south portal</text>
+<polygon points="104.0,488.7 95.8,193.1 102.8,171.0 131.5,169.5 164.5,184.9 195.9,204.7 201.8,335.9 201.9,377.5 207.6,501.5" class="outline"/>
+<text x="72.19996" y="179.87196" font-size="13" class="cyan">west podium</text>
+<polygon points="319.8,248.2 319.9,285.1 278.8,285.2 278.7,248.3" class="outline"/>
+<polygon points="201.8,335.9 227.9,335.8 228.0,377.5 201.9,377.5" class="outline"/>
+<text x="273" y="354" font-size="13" class="cyan">Tower</text>
+<path d="M415.00,199.00L415.00,155.00" class="guide"/>
+<text x="406" y="148" font-size="13" class="">N</text>
+<path d="M60.00,597.00L105.60,597.00" class="guide"/>
+<path d="M60.00,593.00L60.00,601.00" class="guide"/>
+<path d="M105.60,593.00L105.60,601.00" class="guide"/>
+<text x="60" y="618" font-size="13" class="">20 m</text>
+<rect x="121.30000000000001" y="251.12" width="54.72" height="159.6" class="estimate"/>
+<text x="63" y="548" font-size="13" class="cyan">OSM locally measured AABB: 49.02 × 145.61 m</text>
+<text x="513" y="120" font-size="13" class="cyan">02  WEST LONG ELEVATION / SECTION A–A</text>
+<text x="513" y="276" font-size="13" class="cyan">03  EAST LONG ELEVATION / SECTION A–A</text>
+<path d="M548.00,206.00L1096.00,206.00" class="guide"/>
+<path d="M567.00,206.00L1033.00,206.00" class="guide"/>
+<path d="M567.00,190.02L1033.00,190.02" class="guide"/>
+<path d="M567.00,176.76L1033.00,176.76" class="guide"/>
+<path d="M567.00,163.84L1033.00,163.84" class="guide"/>
+<path d="M567.00,151.26L1033.00,151.26" class="guide"/>
+<path d="M567.00,139.36L1033.00,139.36" class="guide"/>
+<path d="M567.00,139.36L567.00,206.00" class="guide"/>
+<path d="M1033.00,139.36L1033.00,206.00" class="guide"/>
+<path d="M686.00,139.02L910.00,139.02" class="estimate"/>
+<path d="M686.00,124.74L910.00,124.74" class="estimate"/>
+<text x="1039" y="139.36" font-size="11" class="">19.60 m</text>
+<text x="1039" y="206" font-size="11" class="">0.00 m</text>
+<path d="M548.00,362.00L1096.00,362.00" class="guide"/>
+<path d="M567.00,362.00L1033.00,362.00" class="guide"/>
+<path d="M567.00,346.02L1033.00,346.02" class="guide"/>
+<path d="M567.00,332.76L1033.00,332.76" class="guide"/>
+<path d="M567.00,319.84L1033.00,319.84" class="guide"/>
+<path d="M567.00,307.26L1033.00,307.26" class="guide"/>
+<path d="M567.00,295.36L1033.00,295.36" class="guide"/>
+<path d="M567.00,295.36L567.00,362.00" class="guide"/>
+<path d="M1033.00,295.36L1033.00,362.00" class="guide"/>
+<path d="M686.00,295.02L910.00,295.02" class="estimate"/>
+<path d="M686.00,280.74L910.00,280.74" class="estimate"/>
+<text x="1039" y="295.36" font-size="11" class="">19.60 m</text>
+<text x="1039" y="362" font-size="11" class="">0.00 m</text>
+<text x="513" y="433" font-size="13" class="cyan">04  SOUTH ELEVATION / SECTION B–B</text>
+<text x="856" y="433" font-size="13" class="cyan">05  NORTH ELEVATION / SECTION B–B</text>
+<path d="M544.00,591.00L774.00,591.00" class="guide"/>
+<path d="M556.00,591.00L556.00,508.61" class="guide"/>
+<path d="M750.88,591.00L750.88,508.61" class="guide"/>
+<polyline points="556.00,508.61 562.96,505.01 569.92,501.68 576.88,498.62 583.84,495.82 590.80,493.29 597.76,491.03 604.72,489.03 611.68,487.30 618.64,485.83 625.60,484.63 632.56,483.70 639.52,483.03 646.48,482.64 653.44,482.50 660.40,482.64 667.36,483.03 674.32,483.70 681.28,484.63 688.24,485.83 695.20,487.30 702.16,489.03 709.12,491.03 716.08,493.29 723.04,495.82 730.00,498.62 736.96,501.68 743.92,505.01 750.88,508.61" class="estimate"/>
+<circle cx="653.44" cy="550.23" r="34.03" class="estimate"/>
+<path d="M888.00,591.00L1118.00,591.00" class="guide"/>
+<path d="M900.00,591.00L900.00,508.61" class="guide"/>
+<path d="M1094.88,591.00L1094.88,508.61" class="guide"/>
+<polyline points="900.00,508.61 906.96,505.01 913.92,501.68 920.88,498.62 927.84,495.82 934.80,493.29 941.76,491.03 948.72,489.03 955.68,487.30 962.64,485.83 969.60,484.63 976.56,483.70 983.52,483.03 990.48,482.64 997.44,482.50 1004.40,482.64 1011.36,483.03 1018.32,483.70 1025.28,484.63 1032.24,485.83 1039.20,487.30 1046.16,489.03 1053.12,491.03 1060.08,493.29 1067.04,495.82 1074.00,498.62 1080.96,501.68 1087.92,505.01 1094.88,508.61" class="estimate"/>
+<text x="532" y="612" font-size="13" class="cyan">Outer portal width ≈ 18.21 m</text>
+<text x="875" y="612" font-size="13" class="cyan">Glass barrel roof · no portal ring</text>
+<text x="49" y="705" font-size="13" class="cyan">ENGINEERING LIMITS</text>
+<text x="49" y="729" font-size="13" class="">Map outline only. Five floor bands, six-story complex description, all height estimates other than 420.5 m tower tip.</text>
+<text x="49" y="751" font-size="13" class="">North drawing idealizes canopy width by reuse of south section scale. Roof, entrance orientation, and portrait FOV await survey.</text>
+</svg>

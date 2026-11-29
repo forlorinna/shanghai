@@ -1,0 +1,49 @@
+PASS Runtime SWFC model
+PASS Runtime SWFC near scene path
+PASS SWFC near Roof has a bound surface texture
+PASS SWFC near Glazing has a bound surface texture
+PASS SWFC near GlassDark has a bound surface texture
+PASS SWFC near PortalAluminum has a bound surface texture
+PASS SWFC near Silver has a bound surface texture
+PASS SWFC near SWFCPodiumStone has a bound surface texture
+PASS SWFC near SWFCPodiumGlass has a bound surface texture
+PASS SWFC near SWFCPodiumMetal has a bound surface texture
+PASS SWFC near SWFCPodiumRoof has a bound surface texture
+PASS Runtime SWFC mid scene path
+PASS SWFC mid Roof has a bound surface texture
+PASS SWFC mid Glazing has a bound surface texture
+PASS SWFC mid GlassDark has a bound surface texture
+PASS SWFC mid PortalAluminum has a bound surface texture
+PASS SWFC mid Silver has a bound surface texture
+PASS SWFC mid SWFCPodiumStone has a bound surface texture
+PASS SWFC mid SWFCPodiumGlass has a bound surface texture
+PASS SWFC mid SWFCPodiumMetal has a bound surface texture
+PASS SWFC mid SWFCPodiumRoof has a bound surface texture
+PASS Runtime SWFC far scene path
+PASS SWFC far Roof has a bound surface texture
+PASS SWFC far Glazing has a bound surface texture
+PASS SWFC far GlassDark has a bound surface texture
+PASS SWFC far PortalAluminum has a bound surface texture
+PASS SWFC far SWFCPodiumStone has a bound surface texture
+PASS SWFC far SWFCPodiumGlass has a bound surface texture
+PASS SWFC far SWFCPodiumRoof has a bound surface texture
+PASS SWFC one visible LOD at distance 60.0
+PASS SWFC one visible LOD at distance 140.0
+PASS SWFC one visible LOD at distance 240.0
+PASS SWFC collision ray x=0.0 y=458.0 dir=-1.0 expected_hit=false
+PASS SWFC collision ray x=0.0 y=458.0 dir=1.0 expected_hit=false
+PASS SWFC collision ray x=23.0 y=450.0 dir=-1.0 expected_hit=false
+PASS SWFC collision ray x=23.0 y=450.0 dir=1.0 expected_hit=false
+PASS SWFC collision ray x=-27.0 y=469.0 dir=-1.0 expected_hit=false
+PASS SWFC collision ray x=-27.0 y=469.0 dir=1.0 expected_hit=false
+PASS SWFC collision ray x=0.0 y=439.0 dir=-1.0 expected_hit=true
+PASS SWFC collision ray x=0.0 y=439.0 dir=1.0 expected_hit=true
+PASS SWFC collision ray x=0.0 y=476.0 dir=-1.0 expected_hit=true
+PASS SWFC collision ray x=0.0 y=476.0 dir=1.0 expected_hit=true
+PASS SWFC collision ray x=31.0 y=465.0 dir=-1.0 expected_hit=true
+PASS SWFC collision ray x=31.0 y=465.0 dir=1.0 expected_hit=true
+PASS SWFC collision ray x=-32.0 y=455.0 dir=-1.0 expected_hit=true
+PASS SWFC collision ray x=-32.0 y=455.0 dir=1.0 expected_hit=true
+PASS SWFC collision ray x=0.0 y=15.0 dir=-1.0 expected_hit=true
+PASS SWFC collision ray x=0.0 y=15.0 dir=1.0 expected_hit=true
+RESULT 0 renderer asset failures

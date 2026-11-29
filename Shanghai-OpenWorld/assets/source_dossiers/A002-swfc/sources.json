@@ -1,0 +1,110 @@
+[
+  {
+    "asset_id": "A002-swfc",
+    "publisher": "ArcelorMittal Constructalia",
+    "url": "https://constructalia.arcelormittal.com/files/6_elevation_sections--81c85413e06420cb94940f084fe766b5.pdf",
+    "date_accessed": "2026-11-29",
+    "artifact": "elevations.pdf",
+    "page": "p.1 east elevation, both sections",
+    "control": "14 width controls, lower/upper aperture levels and podium silhouette",
+    "confidence": "high for drawn shape; medium for dimensions derived from raster, no survey",
+    "republication": "private reference only, rebroadcast rights not verified",
+    "sha256": "8c2f93ca389cff468a9b2e5ca37c72110957184e1b35e371c7dfac5e5fb654d4"
+  },
+  {
+    "asset_id": "A002-swfc",
+    "publisher": "ArcelorMittal Constructalia",
+    "url": "https://constructalia.arcelormittal.com/files/6_typical%20plan--eabbc9342a749bb0bf07918402611849.pdf",
+    "date_accessed": "2026-11-29",
+    "artifact": "typical.pdf",
+    "page": "p.1 Hall / Office / Hotel",
+    "control": "four-sided lower levels and two opposed cuts in upper six-sided plans",
+    "confidence": "high for visual form",
+    "republication": "private reference only, rebroadcast rights not verified",
+    "sha256": "97c77fa56f9a2417fa36fb41689f54220b148a886a598e4088c1ea7bd4ec5478"
+  },
+  {
+    "asset_id": "A002-swfc",
+    "publisher": "ArcelorMittal Constructalia",
+    "url": "https://constructalia.arcelormittal.com/files/6_tower%20plan--81136c3333c479e8b6ae286f98f3f6fb.pdf",
+    "date_accessed": "2026-11-29",
+    "artifact": "deck.pdf",
+    "page": "p.1 Exhibition spaces / Sky bridge / Sky walk",
+    "control": "three distinct floor envelopes and upper skybridge",
+    "confidence": "high for drawn floor elements; no scale bound",
+    "republication": "private reference only, rebroadcast rights not verified",
+    "sha256": "1d7ff98c1926392d22617df6d405063a079fcb55f1757cd3e50b4cb40293ca7b"
+  },
+  {
+    "asset_id": "A002-swfc",
+    "publisher": "ArcelorMittal Constructalia",
+    "url": "https://constructalia.arcelormittal.com/files/6_detail--4ffbb5e47af1e24afda230220d8aa5a3.pdf",
+    "date_accessed": "2026-11-29",
+    "artifact": "detail.pdf",
+    "page": "p.1 A-304, A-372.1, A-372.4",
+    "control": "curtain wall typologies and inset joints",
+    "confidence": "medium for feature presence; parameters simplified",
+    "republication": "private reference only, rebroadcast rights not verified",
+    "sha256": "ff3dd46f76689bdbb3851c0ce3b65d486f735275549e72f0129417be8e0232dd"
+  },
+  {
+    "asset_id": "A002-swfc",
+    "publisher": "Mori Building / Shanghai World Financial Center",
+    "url": "https://www.swfc-shanghai.com/up_pdf/1321340644_23490.pdf",
+    "date_accessed": "2026-11-29",
+    "artifact": "owner-2008.pdf",
+    "page": "pp.2–3, p.13",
+    "control": "492 m, 101 floors, 474 m and 55 m for F100",
+    "confidence": "high; 2005 paper reported 472 m before completion; radius wording is inconsistent with square",
+    "republication": "private reference only, rebroadcast rights not verified",
+    "sha256": "647e35fe4344fa2ca76f887423d0a09e5a3cfa598f33642f2a082e64aa6b7c18"
+  },
+  {
+    "asset_id": "A002-swfc",
+    "publisher": "The Skyscraper Museum",
+    "url": "https://old.skyscraper.org/EXHIBITIONS/SUPERTALL/walkthrough_images/swfcwithplan.jpg",
+    "date_accessed": "2026-11-29",
+    "artifact": "museum-plan.jpg",
+    "page": "two orthographic views and plan progression",
+    "control": "58 m square anchored by exhibit text; qualitative check on curve and aperture",
+    "confidence": "medium, orthographic rendering",
+    "republication": "private reference only, rebroadcast rights not verified",
+    "sha256": "f2dc3eaede9fa5f6ad1bb3c943dc687700d765c5d0cbb066f65149f2dca11370"
+  },
+  {
+    "asset_id": "A002-swfc",
+    "publisher": "Kohn Pedersen Fox",
+    "url": "https://e1.nmcdn.io/assets/kpf2024/wp-content/uploads/imported-files/Shanghai-World-Financial-Center_P2L-540x750.webp",
+    "date_accessed": "2026-11-29",
+    "artifact": "kpf-P2L-540x750.webp",
+    "page": "project gallery oblique photographed elevation",
+    "control": "built taper and glazing tones",
+    "confidence": "medium; capture pose/date unlisted",
+    "republication": "private reference only, rebroadcast rights not verified",
+    "sha256": "887590e70e688babb69eb4ef7e9d470236f25647b9e22c243ddf6e827752ab87"
+  },
+  {
+    "asset_id": "A002-swfc",
+    "publisher": "Kohn Pedersen Fox",
+    "url": "https://e1.nmcdn.io/assets/kpf2024/wp-content/uploads/imported-files/Shanghai-World-Financial-Center_P3-540x369.webp",
+    "date_accessed": "2026-11-29",
+    "artifact": "kpf-P3-540x369.webp",
+    "page": "project gallery oblique photographed underside",
+    "control": "bridge depth, canopy geometry at hanging observation bridge",
+    "confidence": "medium; capture pose/date unlisted",
+    "republication": "private reference only, rebroadcast rights not verified",
+    "sha256": "eaf214f45c6e0c5b093e3458b5798f0078bf71b83d8f14be0dc20d765bcd5995"
+  },
+  {
+    "asset_id": "A002-swfc",
+    "publisher": "OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/way/279942892",
+    "date_accessed": "2026-11-29",
+    "artifact": "maps/source/shanghai.osm",
+    "page": "Ways 10691100, 165591946, 279942892",
+    "control": "project coordinate anchor; podium polygon; crown diagonal azimuth",
+    "confidence": "public map estimate, no surveyed residual",
+    "republication": "ODbL 1.0",
+    "sha256": "e33d40c56e526bda7febdc4155fc2588cd49751ee62e2ae1331598f4e2680232"
+  }
+]

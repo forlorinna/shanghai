@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1370 918" role="img" aria-label="SWFC geometry calibration with two orthographic sections, four viewing faces and five footprint controls">
+<defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#304653" stroke-width=".45"/></pattern></defs>
+<rect width="1370" height="918" fill="#121f28"/><rect x="28" y="104" width="1314" height="762" fill="url(#grid)" stroke="#526977"/>
+<g font-family="system-ui, sans-serif" fill="#d6e4e7">
+<text x="38" y="45" font-size="28" font-weight="700">A002 / 上海环球金融中心</text>
+<text x="38" y="76" font-size="16">SWFC reconstruction calibration · metres · source-based reconstruction drawing</text>
+<text x="38" y="891" font-size="14">Public controls: 58 m shaft square · 492 m architectural height · 474 m F100 · 487 m historical top-of-roof definition.</text>
+<text x="38" y="913" font-size="13">Inferred: undocumented clear aperture dimensions, rooftop details, podium roof and bays. See section-controls.json for source levels.</text>
+<polygon points="88.81,790.00 88.81,115.96 201.19,115.96 201.19,790.00" fill="#294759" stroke="#9bc0cf"/><polygon points="111.57,183.09 105.13,141.99 184.87,141.99 178.43,183.09" fill="#121f28" stroke="#f4c987"/>
+<path d="M72 115.96H217" stroke="#d6e4e7" stroke-width=".7" stroke-dasharray="2 4"/>
+<path d="M72 140.62H217" stroke="#f4c987" stroke-width=".7" stroke-dasharray="2 4"/>
+<path d="M72 183.09H217" stroke="#f4c987" stroke-width=".7" stroke-dasharray="2 4"/>
+<path d="M72 379.0H217" stroke="#627e8c" stroke-width=".7" stroke-dasharray="2 4"/>
+<path d="M72 584.5H217" stroke="#627e8c" stroke-width=".7" stroke-dasharray="2 4"/>
+<path d="M72 790.0H217" stroke="#d6e4e7" stroke-width=".7" stroke-dasharray="2 4"/>
+<text x="145" y="832" text-anchor="middle" font-size="13">LONG AXIS / +Z</text>
+<polygon points="278.81,790.00 278.81,709.31 279.51,639.75 281.59,570.18 285.06,500.63 290.26,431.07 297.19,361.51 305.87,291.95 314.54,222.38 321.82,177.17 324.25,159.79 328.06,138.92 330.14,125.00 331.53,115.96 338.47,115.96 339.86,125.00 341.94,138.92 345.75,159.79 348.18,177.17 355.46,222.38 364.13,291.95 372.81,361.51 379.74,431.07 384.94,500.63 388.41,570.18 390.49,639.75 391.19,709.31 391.19,790.00" fill="#294759" stroke="#9bc0cf"/>
+<path d="M262 115.96H407" stroke="#d6e4e7" stroke-width=".7" stroke-dasharray="2 4"/>
+<path d="M262 140.62H407" stroke="#f4c987" stroke-width=".7" stroke-dasharray="2 4"/>
+<path d="M262 183.09H407" stroke="#f4c987" stroke-width=".7" stroke-dasharray="2 4"/>
+<path d="M262 379.0H407" stroke="#627e8c" stroke-width=".7" stroke-dasharray="2 4"/>
+<path d="M262 584.5H407" stroke="#627e8c" stroke-width=".7" stroke-dasharray="2 4"/>
+<path d="M262 790.0H407" stroke="#d6e4e7" stroke-width=".7" stroke-dasharray="2 4"/>
+<text x="335" y="832" text-anchor="middle" font-size="13">SHORT AXIS / +X</text>
+<polygon points="478.81,790.00 478.81,115.96 591.19,115.96 591.19,790.00" fill="#294759" stroke="#9bc0cf"/><polygon points="501.57,183.09 495.13,141.99 574.87,141.99 568.43,183.09" fill="#121f28" stroke="#f4c987"/>
+<path d="M462 115.96H607" stroke="#d6e4e7" stroke-width=".7" stroke-dasharray="2 4"/>
+<path d="M462 140.62H607" stroke="#f4c987" stroke-width=".7" stroke-dasharray="2 4"/>
+<path d="M462 183.09H607" stroke="#f4c987" stroke-width=".7" stroke-dasharray="2 4"/>
+<path d="M462 379.0H607" stroke="#627e8c" stroke-width=".7" stroke-dasharray="2 4"/>
+<path d="M462 584.5H607" stroke="#627e8c" stroke-width=".7" stroke-dasharray="2 4"/>
+<path d="M462 790.0H607" stroke="#d6e4e7" stroke-width=".7" stroke-dasharray="2 4"/>
+<text x="535" y="832" text-anchor="middle" font-size="13">LONG AXIS / −Z</text>
+<polygon points="673.81,790.00 673.81,709.31 674.51,639.75 676.59,570.18 680.06,500.63 685.26,431.07 692.19,361.51 700.87,291.95 709.54,222.38 716.82,177.17 719.25,159.79 723.06,138.92 725.14,125.00 726.53,115.96 733.47,115.96 734.86,125.00 736.94,138.92 740.75,159.79 743.18,177.17 750.46,222.38 759.13,291.95 767.81,361.51 774.74,431.07 779.94,500.63 783.41,570.18 785.49,639.75 786.19,709.31 786.19,790.00" fill="#294759" stroke="#9bc0cf"/>
+<path d="M657 115.96H802" stroke="#d6e4e7" stroke-width=".7" stroke-dasharray="2 4"/>
+<path d="M657 140.62H802" stroke="#f4c987" stroke-width=".7" stroke-dasharray="2 4"/>
+<path d="M657 183.09H802" stroke="#f4c987" stroke-width=".7" stroke-dasharray="2 4"/>
+<path d="M657 379.0H802" stroke="#627e8c" stroke-width=".7" stroke-dasharray="2 4"/>
+<path d="M657 584.5H802" stroke="#627e8c" stroke-width=".7" stroke-dasharray="2 4"/>
+<path d="M657 790.0H802" stroke="#d6e4e7" stroke-width=".7" stroke-dasharray="2 4"/>
+<text x="730" y="832" text-anchor="middle" font-size="13">SHORT AXIS / −X</text>
+<text x="866" y="132" font-size="16" font-weight="700">SECTION CONTROLS</text>
+<polygon points="924.07,214.00 969.96,168.11 970.04,168.11 1015.93,214.00 970.04,259.89 969.96,259.89" fill="#345063" stroke="#ffa75e"/><text x="970" y="276" text-anchor="middle" font-size="13">+0 m · depth 82.0 m</text>
+<polygon points="1163.07,214.00 1203.90,173.17 1214.10,173.17 1254.93,214.00 1214.10,254.83 1203.90,254.83" fill="#345063" stroke="#ffa75e"/><text x="1209" y="276" text-anchor="middle" font-size="13">+211 m · depth 72.9 m</text>
+<polygon points="924.07,353.00 954.97,322.09 985.03,322.09 1015.93,353.00 985.03,383.91 954.97,383.91" fill="#345063" stroke="#ffa75e"/><text x="970" y="415" text-anchor="middle" font-size="13">+313 m · depth 55.2 m</text>
+<polygon points="1163.07,353.00 1179.80,336.27 1238.20,336.27 1254.93,353.00 1238.20,369.73 1179.80,369.73" fill="#345063" stroke="#ffa75e"/><text x="1209" y="415" text-anchor="middle" font-size="13">+414 m · depth 29.9 m</text>
+<polygon points="924.07,492.00 929.74,486.33 1010.26,486.33 1015.93,492.00 1010.26,497.67 929.74,497.67" fill="#345063" stroke="#ffa75e"/><text x="970" y="554" text-anchor="middle" font-size="13">+475 m · depth 10.1 m</text>
+<polygon points="1163.07,492.00 1165.90,489.16 1252.10,489.16 1254.93,492.00 1252.10,494.84 1165.90,494.84" fill="#345063" stroke="#ffa75e"/><text x="1209" y="554" text-anchor="middle" font-size="13">+492 m · depth 5.1 m</text>
+<polygon points="1125.75,672.16 1128.60,679.23 1135.01,695.64 1137.32,701.56 1138.02,703.36 1138.67,705.00 1141.61,712.49 1143.23,716.59 1147.66,727.87 1150.99,736.34 1143.22,743.39 1145.53,745.88 1142.12,748.74 1136.63,742.82 1075.10,799.01 1072.08,810.77 1073.03,812.28 1066.60,817.74 1064.45,815.55 1056.30,810.54 1059.76,805.26 1048.13,795.80 1010.50,771.62 1005.98,773.51 1004.01,777.07 990.67,768.46 990.66,765.88 998.22,770.55 1016.21,761.24 1011.56,757.82 1032.55,746.20 1042.82,736.79 1058.20,721.73 1085.10,748.55 1118.55,715.00 1092.30,688.82 1099.73,681.62 1108.61,651.05 1112.06,650.77 1104.77,682.92 1110.56,685.43 1115.38,678.59 1119.12,673.29" fill="#546069" stroke="#9bc0cf"/><path d="M1052.6003672860325 715 L1085 682 L1117.3996327139675 715 L1085 748 Z" fill="#294759" stroke="#9bc0cf"/><text x="1085" y="838" text-anchor="middle" font-size="13">Podium total plan · OSM way 165591946</text>
+</g>
+</svg>

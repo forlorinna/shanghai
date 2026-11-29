@@ -1,0 +1,304 @@
+{
+  "asset_id": "A002-swfc",
+  "units": "metres",
+  "geometry_notes": {
+    "shaft": "58 m square prism, diagonal broad cross-section and two opposed cuts. No inferred dimension is an as-built survey.",
+    "map": "Existing world anchor from OSM 10691100. The apex diagonal azimuth is derived from the two far tips of OSM 279942892. The two archived footprints are prior map source, not survey dimensions.",
+    "cross_sections": "Center section tracing at original render scale 1850 px wide, elevation diagram p1. Scale is normalized to the 58 m square at ground level. Its bottom outline width is 162 px; 1 px uncertainty is ±0.51 m total depth near this scale. Ground baseline 1031 px and crest y=62 px produce the level heights. Lower floors near the podium follow the base footprint.",
+    "aperture": "Long-axis section p1 right shows roughly 24.4 m x half-span at the lower sill and 29.1 m at the bridge underside. F100 occupied floor is reported at 474 m, which is a distinct datum. Podium and roof construction detail beyond the drawings and reference photos are calibrated approximations."
+  },
+  "anchor_xz": [
+    479.77,
+    -64.21
+  ],
+  "azimuth_at_godot_y_degrees": 49.9789,
+  "geometry": {
+    "side_m": 58.0,
+    "max_height_m": 492,
+    "occupied_f100_m": 474,
+    "project_floor_count": 101,
+    "main_roof_m": 487,
+    "opening": [
+      {
+        "height": 443,
+        "half_width": 24.4
+      },
+      {
+        "height": 473,
+        "half_width": 29.1
+      }
+    ],
+    "podium_ground_to_typical_roof_m": 22.0
+  },
+  "depth_controls": [
+    {
+      "height": 0.0,
+      "half_depth": 41.0122,
+      "depth_px": 162,
+      "row_px": 1031
+    },
+    {
+      "height": 58.9,
+      "half_depth": 41.012,
+      "depth_px": 162,
+      "row_px": 915
+    },
+    {
+      "height": 109.67,
+      "half_depth": 40.506,
+      "depth_px": 160,
+      "row_px": 815
+    },
+    {
+      "height": 160.45,
+      "half_depth": 38.987,
+      "depth_px": 154,
+      "row_px": 715
+    },
+    {
+      "height": 211.22,
+      "half_depth": 36.455,
+      "depth_px": 144,
+      "row_px": 615
+    },
+    {
+      "height": 261.99,
+      "half_depth": 32.658,
+      "depth_px": 129,
+      "row_px": 515
+    },
+    {
+      "height": 312.77,
+      "half_depth": 27.595,
+      "depth_px": 109,
+      "row_px": 415
+    },
+    {
+      "height": 363.54,
+      "half_depth": 21.266,
+      "depth_px": 84,
+      "row_px": 315
+    },
+    {
+      "height": 414.32,
+      "half_depth": 14.937,
+      "depth_px": 59,
+      "row_px": 215
+    },
+    {
+      "height": 447.32,
+      "half_depth": 9.62,
+      "depth_px": 38,
+      "row_px": 150
+    },
+    {
+      "height": 460.01,
+      "half_depth": 7.848,
+      "depth_px": 31,
+      "row_px": 125
+    },
+    {
+      "height": 475.24,
+      "half_depth": 5.063,
+      "depth_px": 20,
+      "row_px": 95
+    },
+    {
+      "height": 485.4,
+      "half_depth": 3.544,
+      "depth_px": 14,
+      "row_px": 75
+    },
+    {
+      "height": 492.0,
+      "half_depth": 2.532,
+      "depth_px": 10,
+      "row_px": 62
+    }
+  ],
+  "podium": {
+    "osm_way": "165591946",
+    "outline_local_xz": [
+      [
+        51.578,
+        -54.231
+      ],
+      [
+        55.186,
+        -45.279
+      ],
+      [
+        63.302,
+        -24.501
+      ],
+      [
+        66.229,
+        -17.017
+      ],
+      [
+        67.117,
+        -14.73
+      ],
+      [
+        67.931,
+        -12.653
+      ],
+      [
+        71.657,
+        -3.179
+      ],
+      [
+        73.705,
+        2.012
+      ],
+      [
+        79.315,
+        16.292
+      ],
+      [
+        83.531,
+        27.007
+      ],
+      [
+        73.692,
+        35.941
+      ],
+      [
+        76.615,
+        39.092
+      ],
+      [
+        72.31,
+        42.707
+      ],
+      [
+        65.35,
+        35.215
+      ],
+      [
+        -12.528,
+        106.341
+      ],
+      [
+        -16.354,
+        121.225
+      ],
+      [
+        -15.148,
+        123.145
+      ],
+      [
+        -23.292,
+        130.046
+      ],
+      [
+        -26.013,
+        127.273
+      ],
+      [
+        -36.334,
+        120.937
+      ],
+      [
+        -31.95,
+        114.249
+      ],
+      [
+        -46.671,
+        102.274
+      ],
+      [
+        -94.307,
+        71.666
+      ],
+      [
+        -100.023,
+        74.068
+      ],
+      [
+        -102.525,
+        78.567
+      ],
+      [
+        -119.405,
+        67.673
+      ],
+      [
+        -119.413,
+        64.41
+      ],
+      [
+        -109.843,
+        70.319
+      ],
+      [
+        -87.077,
+        58.536
+      ],
+      [
+        -92.965,
+        54.207
+      ],
+      [
+        -66.39,
+        39.499
+      ],
+      [
+        -53.392,
+        27.577
+      ],
+      [
+        -33.927,
+        8.522
+      ],
+      [
+        0.121,
+        42.474
+      ],
+      [
+        42.468,
+        0.003
+      ],
+      [
+        9.24,
+        -33.145
+      ],
+      [
+        18.645,
+        -42.249
+      ],
+      [
+        29.88,
+        -80.953
+      ],
+      [
+        34.257,
+        -81.298
+      ],
+      [
+        25.023,
+        -40.607
+      ],
+      [
+        32.356,
+        -37.431
+      ],
+      [
+        38.461,
+        -46.087
+      ],
+      [
+        43.192,
+        -52.794
+      ]
+    ]
+  },
+  "refs": {
+    "dimension": "https://www.swfc-shanghai.com/up_pdf/1321340644_23490.pdf",
+    "sections": "https://constructalia.arcelormittal.com/files/6_elevation_sections--81c85413e06420cb94940f084fe766b5.pdf",
+    "floorplans": "https://constructalia.arcelormittal.com/files/6_typical%20plan--eabbc9342a749bb0bf07918402611849.pdf",
+    "skydeck": "https://constructalia.arcelormittal.com/files/6_tower%20plan--81136c3333c479e8b6ae286f98f3f6fb.pdf",
+    "facade": "https://constructalia.arcelormittal.com/files/6_detail--4ffbb5e47af1e24afda230220d8aa5a3.pdf",
+    "photos": "https://www.kpf.com/project/shanghai-world-financial-center"
+  }
+}

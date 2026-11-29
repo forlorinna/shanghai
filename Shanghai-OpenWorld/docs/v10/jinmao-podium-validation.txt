@@ -1,0 +1,35 @@
+A001 · Blender MCP and Godot desktop verification
+Blender 4.3.2, local pinned Blender MCP: get_scene_info and execute_blender_code succeeded.
+Godot 4.7.2 stable, Compatibility / Mesa llvmpipe desktop. Android hardware was not used for this capture.
+Additional Geometry check: Godot 4.7.2 headless, existing finished game project.
+JINMAO_MESH /root/Shanghai/@Node3D@19/Landmarks/jinmao/jinmao_near/JinMaoCanopy res://assets/models/landmarks/jinmao_near.glb::ArrayMesh_wfdhk
+JINMAO_MESH /root/Shanghai/@Node3D@19/Landmarks/jinmao/jinmao_far/JinMaoCanopy res://assets/models/landmarks/jinmao_far.glb::ArrayMesh_pexwo
+PASS independent canopy material exists in the streamed Jin Mao assets
+PASS legacy west podium suppression in tile and skyline for both map modes
+PASS public access under canopy clear up to the closed entrance
+PASS canopy responds to flight collision queries
+JINMAO_RESULT 0
+
+Runtime still pair:
+  BEFORE ce4218e source assets and previous city tiles
+  AFTER regenerated near/far landmark and both city modes' tile/skyline
+  Camera - Godot world metres
+    eye   (323.760, 1.720, -76.850)
+    target(323.790, 7.050, -109.850)
+  FOV 57°, near 0.20 m, game local 12:00, clear weather, Reality mode, quality 3, 940×528 original PNGs.
+  Published collage uses equal downscaling. Photograph matches were not camera-registered.
+  Software render showed inherited material warnings. Initial multi-shot updated run captured the entrance, then the environment killed the process at code 137.
+
+West podium pair:
+  eye   (206.180, 19.600, -99.850)
+  target(265.180, 11.500, -147.350)
+  Same runtime camera in old and new states, FOV 57°, 12:00, Reality mode, quality 3.
+
+Public door input-based walk:
+  godot --headless --fixed-fps 60 --script res://tests/jinmao_walk.gd
+JIN_MAO_WALK start z49.7, final (0.609985, -0.014158, 31.23532) max per-frame movement 0.0797453969717
+JIN_MAO_WALK_RESULT 0
+
+Night runtime still:
+  same south entrance eye/target, game hour 20.15, clear.
+  Godot 4.7.2 desktop Compatibility, Mesa llvmpipe.

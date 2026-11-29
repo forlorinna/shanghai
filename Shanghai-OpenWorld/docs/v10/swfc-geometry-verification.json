@@ -1,0 +1,377 @@
+{
+  "blender": "4.3.2",
+  "models": [
+    {
+      "asset": "swfc_near.glb",
+      "triangles": 39135,
+      "crest_m": 492.0,
+      "base_square_sides_m": [
+        57.999998817711464,
+        57.999998817711464
+      ],
+      "sha256": "9eed4d3186a3a19c15f185f80c81491ebcda513d955f878fe25cfabe03b9d7fd",
+      "rays": [
+        {
+          "horizontal_x_m": 0,
+          "height_m": 458,
+          "direction": -1,
+          "expected_hit": false,
+          "hit": false
+        },
+        {
+          "horizontal_x_m": 0,
+          "height_m": 458,
+          "direction": 1,
+          "expected_hit": false,
+          "hit": false
+        },
+        {
+          "horizontal_x_m": 23,
+          "height_m": 450,
+          "direction": -1,
+          "expected_hit": false,
+          "hit": false
+        },
+        {
+          "horizontal_x_m": 23,
+          "height_m": 450,
+          "direction": 1,
+          "expected_hit": false,
+          "hit": false
+        },
+        {
+          "horizontal_x_m": -27,
+          "height_m": 469,
+          "direction": -1,
+          "expected_hit": false,
+          "hit": false
+        },
+        {
+          "horizontal_x_m": -27,
+          "height_m": 469,
+          "direction": 1,
+          "expected_hit": false,
+          "hit": false
+        },
+        {
+          "horizontal_x_m": 0,
+          "height_m": 442,
+          "direction": -1,
+          "expected_hit": true,
+          "hit": true
+        },
+        {
+          "horizontal_x_m": 0,
+          "height_m": 442,
+          "direction": 1,
+          "expected_hit": true,
+          "hit": true
+        },
+        {
+          "horizontal_x_m": 0,
+          "height_m": 474,
+          "direction": -1,
+          "expected_hit": true,
+          "hit": true
+        },
+        {
+          "horizontal_x_m": 0,
+          "height_m": 474,
+          "direction": 1,
+          "expected_hit": true,
+          "hit": true
+        },
+        {
+          "horizontal_x_m": 31,
+          "height_m": 463,
+          "direction": -1,
+          "expected_hit": true,
+          "hit": true
+        },
+        {
+          "horizontal_x_m": 31,
+          "height_m": 463,
+          "direction": 1,
+          "expected_hit": true,
+          "hit": true
+        },
+        {
+          "horizontal_x_m": -32,
+          "height_m": 465,
+          "direction": -1,
+          "expected_hit": true,
+          "hit": true
+        },
+        {
+          "horizontal_x_m": -32,
+          "height_m": 465,
+          "direction": 1,
+          "expected_hit": true,
+          "hit": true
+        },
+        {
+          "horizontal_x_m": 0,
+          "height_m": 160,
+          "direction": -1,
+          "expected_hit": true,
+          "hit": true
+        },
+        {
+          "horizontal_x_m": 0,
+          "height_m": 160,
+          "direction": 1,
+          "expected_hit": true,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "asset": "swfc_mid.glb",
+      "triangles": 3261,
+      "crest_m": 492.0,
+      "base_square_sides_m": [
+        57.999998817711464,
+        57.999998817711464
+      ],
+      "sha256": "a88da8c50e9d4d10a7b403ffff9e72f71f3134acaa44dcd8d5aa82a1c2c8f248",
+      "rays": [
+        {
+          "horizontal_x_m": 0,
+          "height_m": 458,
+          "direction": -1,
+          "expected_hit": false,
+          "hit": false
+        },
+        {
+          "horizontal_x_m": 0,
+          "height_m": 458,
+          "direction": 1,
+          "expected_hit": false,
+          "hit": false
+        },
+        {
+          "horizontal_x_m": 23,
+          "height_m": 450,
+          "direction": -1,
+          "expected_hit": false,
+          "hit": false
+        },
+        {
+          "horizontal_x_m": 23,
+          "height_m": 450,
+          "direction": 1,
+          "expected_hit": false,
+          "hit": false
+        },
+        {
+          "horizontal_x_m": -27,
+          "height_m": 469,
+          "direction": -1,
+          "expected_hit": false,
+          "hit": false
+        },
+        {
+          "horizontal_x_m": -27,
+          "height_m": 469,
+          "direction": 1,
+          "expected_hit": false,
+          "hit": false
+        },
+        {
+          "horizontal_x_m": 0,
+          "height_m": 442,
+          "direction": -1,
+          "expected_hit": true,
+          "hit": true
+        },
+        {
+          "horizontal_x_m": 0,
+          "height_m": 442,
+          "direction": 1,
+          "expected_hit": true,
+          "hit": true
+        },
+        {
+          "horizontal_x_m": 0,
+          "height_m": 474,
+          "direction": -1,
+          "expected_hit": true,
+          "hit": true
+        },
+        {
+          "horizontal_x_m": 0,
+          "height_m": 474,
+          "direction": 1,
+          "expected_hit": true,
+          "hit": true
+        },
+        {
+          "horizontal_x_m": 31,
+          "height_m": 463,
+          "direction": -1,
+          "expected_hit": true,
+          "hit": true
+        },
+        {
+          "horizontal_x_m": 31,
+          "height_m": 463,
+          "direction": 1,
+          "expected_hit": true,
+          "hit": true
+        },
+        {
+          "horizontal_x_m": -32,
+          "height_m": 465,
+          "direction": -1,
+          "expected_hit": true,
+          "hit": true
+        },
+        {
+          "horizontal_x_m": -32,
+          "height_m": 465,
+          "direction": 1,
+          "expected_hit": true,
+          "hit": true
+        },
+        {
+          "horizontal_x_m": 0,
+          "height_m": 160,
+          "direction": -1,
+          "expected_hit": true,
+          "hit": true
+        },
+        {
+          "horizontal_x_m": 0,
+          "height_m": 160,
+          "direction": 1,
+          "expected_hit": true,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "asset": "swfc_far.glb",
+      "triangles": 717,
+      "crest_m": 492.0,
+      "base_square_sides_m": [
+        57.999998817711464,
+        57.999998817711464
+      ],
+      "sha256": "75a402c16cb8a49ab008bfe7ded8e355b606e4a64993db1b4507fac0e284f597",
+      "rays": [
+        {
+          "horizontal_x_m": 0,
+          "height_m": 458,
+          "direction": -1,
+          "expected_hit": false,
+          "hit": false
+        },
+        {
+          "horizontal_x_m": 0,
+          "height_m": 458,
+          "direction": 1,
+          "expected_hit": false,
+          "hit": false
+        },
+        {
+          "horizontal_x_m": 23,
+          "height_m": 450,
+          "direction": -1,
+          "expected_hit": false,
+          "hit": false
+        },
+        {
+          "horizontal_x_m": 23,
+          "height_m": 450,
+          "direction": 1,
+          "expected_hit": false,
+          "hit": false
+        },
+        {
+          "horizontal_x_m": -27,
+          "height_m": 469,
+          "direction": -1,
+          "expected_hit": false,
+          "hit": false
+        },
+        {
+          "horizontal_x_m": -27,
+          "height_m": 469,
+          "direction": 1,
+          "expected_hit": false,
+          "hit": false
+        },
+        {
+          "horizontal_x_m": 0,
+          "height_m": 442,
+          "direction": -1,
+          "expected_hit": true,
+          "hit": true
+        },
+        {
+          "horizontal_x_m": 0,
+          "height_m": 442,
+          "direction": 1,
+          "expected_hit": true,
+          "hit": true
+        },
+        {
+          "horizontal_x_m": 0,
+          "height_m": 474,
+          "direction": -1,
+          "expected_hit": true,
+          "hit": true
+        },
+        {
+          "horizontal_x_m": 0,
+          "height_m": 474,
+          "direction": 1,
+          "expected_hit": true,
+          "hit": true
+        },
+        {
+          "horizontal_x_m": 31,
+          "height_m": 463,
+          "direction": -1,
+          "expected_hit": true,
+          "hit": true
+        },
+        {
+          "horizontal_x_m": 31,
+          "height_m": 463,
+          "direction": 1,
+          "expected_hit": true,
+          "hit": true
+        },
+        {
+          "horizontal_x_m": -32,
+          "height_m": 465,
+          "direction": -1,
+          "expected_hit": true,
+          "hit": true
+        },
+        {
+          "horizontal_x_m": -32,
+          "height_m": 465,
+          "direction": 1,
+          "expected_hit": true,
+          "hit": true
+        },
+        {
+          "horizontal_x_m": 0,
+          "height_m": 160,
+          "direction": -1,
+          "expected_hit": true,
+          "hit": true
+        },
+        {
+          "horizontal_x_m": 0,
+          "height_m": 160,
+          "direction": 1,
+          "expected_hit": true,
+          "hit": true
+        }
+      ]
+    }
+  ]
+}

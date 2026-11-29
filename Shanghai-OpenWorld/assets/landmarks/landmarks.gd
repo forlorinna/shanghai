@@ -9,8 +9,13 @@ const PALETTE := {
 	"Limestone": ["#b7afa1", 0, 0.0, 0.78], "Plinth": ["#84827a", 0, 0.0, 0.78],
 	"Steel": ["#657476", 1, 0.60, 0.48], "Silver": ["#9aa9ac", 1, 0.62, 0.42],
 	"PortalAluminum": ["#b3c0c4", 1, 0.25, .48],
+	"SWFCPodiumStone": ["#777d7e", 0, 0.0, .75], "SWFCPodiumRoof": ["#575c5c", 6, 0.0, .78],
+	"SWFCPodiumGlass": ["#5c6e73", 2, 0.0, .26], "SWFCPodiumMetal": ["#a4acac", 1, .60, .41],
 	"TowerSkin": ["#788e9c", 2, 0.0, .24], "TowerBelt": ["#8a9ca0", 1, .42, .51],
 	"JinMaoTrim": ["#a7a9a1", 1, .42, .52],
+	"JinMaoGranite": ["#8b8b7f", 0, 0.0, .68], "JinMaoShadow": ["#202725", 0, 0.0, .72],
+	"JinMaoBronze": ["#8c6b44", 1, .53, .40], "JinMaoCanopy": ["#747e7a", 1, .25, .37],
+	"JinMaoPaving": ["#a2a097", 0, 0.0, .78], "JinMaoGroundGlazing": ["#50646b", 2, 0.0, .34],
 	"Glazing": ["#657d8d", 2, 0.50, 0.22], "GlassDark": ["#364853", 2, 0.38, 0.31],
 	"Rose": ["#9d4160", 1, 0.35, 0.41], "Copper": ["#47655e", 1, 0.43, 0.58],
 	"NightWarm": ["#f0af68", 3, 0.05, 0.44], "NightRose": ["#ed3868", 4, 0.12, 0.41],
@@ -36,8 +41,14 @@ func build(specs: Array, bridge_ends: Array, transport: Dictionary = {}) -> void
 		var near := _mesh(root, asset_key, "near")
 		var far := _mesh(root, asset_key, "far")
 		far.hide()
+		var revised_swfc := key == "swfc" and not _legacy_asset(key)
+		var mid: Node3D
+		if revised_swfc:
+			mid = _mesh(root, asset_key, "mid")
+			mid.hide()
 		if key in ["swfc", "peace", "customs", "hsbc"]:
-			root.rotation.y = {"swfc":0.12,"peace":-0.27925,"customs":-0.33161,"hsbc":1.29}[key]
+			root.rotation.y = {"swfc":deg_to_rad(49.97885) if revised_swfc else 0.12,
+				"peace":-0.27925,"customs":-0.33161,"hsbc":1.29}[key]
 		if key == "bridge":
 			var begin := Vector3(bridge_ends[0][0], 3.72, bridge_ends[0][1])
 			var end := Vector3(bridge_ends[1][0], 3.72, bridge_ends[1][1])
@@ -47,9 +58,10 @@ func build(specs: Array, bridge_ends: Array, transport: Dictionary = {}) -> void
 				part.scale.z = begin.distance_to(end) / 106.7
 			_bridge_approaches(root, begin.distance_to(end) * 0.5, transport.bridge_ways)
 		else:
-			_place_collision(root, key)
-			_flight_shell(far, root, key)
-		models.append({"root": root, "near": near, "far": far, "key": key})
+			if not revised_swfc:
+				_place_collision(root, key)
+			_flight_shell(far, root, key, revised_swfc)
+		models.append({"root": root, "near": near, "mid": mid, "far": far, "key": key})
 
 func set_reality_materials(enabled: bool) -> void:
 	for entry in models:
@@ -68,9 +80,12 @@ func set_reality_materials(enabled: bool) -> void:
 				else:
 					item.material_override = _material("Limestone",key)
 
+func _legacy_asset(key: String) -> bool:
+	return OS.is_debug_build() and key not in ["hsbc","waibaidu_v9"] and "--v08-legacy-models" in OS.get_cmdline_user_args()
+
 func _mesh(root: Node3D, key: String, detail: String) -> Node3D:
 	var folder := "res://assets/models/landmarks"
-	if OS.is_debug_build() and key not in ["hsbc","waibaidu_v9"] and "--v08-legacy-models" in OS.get_cmdline_user_args():
+	if _legacy_asset(key):
 		folder = "res://assets/landmarks/models"
 	var scene: PackedScene = load("%s/%s_%s.glb" % [folder,key,detail])
 	var asset := scene.instantiate() as Node3D
@@ -91,7 +106,7 @@ func _material(mat_name: String, key := "") -> Material:
 	if mat_name == "Limestone" and key in ["peace","customs","hsbc"]:
 		family = "granite" if key == "customs" else "sandstone"
 		meters = 3.0 if key == "peace" else 2.25
-	elif mat_name == "Plinth":
+	elif mat_name in ["Plinth","JinMaoGranite","JinMaoPaving","SWFCPodiumStone"]:
 		family = "granite"
 	elif mat_name == "Brick":
 		family = "brick"
@@ -107,27 +122,38 @@ func _material(mat_name: String, key := "") -> Material:
 		family = "bridge_steel"
 	var mat := PBR.make(family,int(spec[1]),Color(spec[0]),float(spec[3]),float(spec[2]),meters)
 	if int(spec[1]) == 2:
-		PBR.glazing(mat,"pearl" if mat_name == "PearlGlass" else key,mat_name == "GlassDark")
+		PBR.glazing(mat,"pearl" if mat_name == "PearlGlass" else key,mat_name in ["GlassDark","JinMaoGroundGlazing"])
+		if mat_name == "JinMaoGroundGlazing":
+			mat.set_shader_parameter("rough", .33)
+			mat.set_shader_parameter("finish", Color("#50646b"))
+		elif mat_name == "SWFCPodiumGlass":
+			mat.set_shader_parameter("finish", Color(spec[0]))
+			mat.set_shader_parameter("rough", float(spec[3]))
+			mat.set_shader_parameter("story_height", 5.0)
 	if key in ["peace","customs","hsbc"] and int(spec[1]) in [0,1,6]:
 		mat.set_shader_parameter("bund_wash",.87 if key=="peace" else 1.05)
 		mat.set_shader_parameter("clock_face",mat_name=="Clock")
 	materials[id] = mat
 	return mat
 
-func _flight_shell(source: Node3D, root: Node3D, key: String) -> void:
+func _flight_shell(source: Node3D, root: Node3D, key: String, revised_swfc: bool) -> void:
 	# Lower landmark collisions already serve street and vehicle gameplay.
 	# The imported far mesh provides continuous swept collision above the podium.
 	var lower := float({"pearl":8.0,"shanghai":10.0,"jinmao":28.0,"swfc":36.0,
 		"convention":19.9,"peace":30.9,"customs":25.9,"hsbc":25.9}.get(key,6.0))
 	var faces := PackedVector3Array()
 	for mesh: MeshInstance3D in source.find_children("*", "MeshInstance3D", true, false):
+		if revised_swfc and mesh.mesh.surface_get_material(0).resource_name.begins_with("SWFCPodium"):
+			# Podium wall collision remains the public map polygon.
+			continue
 		var transform := root.global_transform.affine_inverse()*mesh.global_transform
 		var vertices := mesh.mesh.get_faces()
+		var low_canopy := key == "jinmao" and mesh.mesh.surface_get_material(0).resource_name == "JinMaoCanopy"
 		for i in range(0,vertices.size(),3):
 			var a := transform*vertices[i]
 			var b := transform*vertices[i+1]
 			var c := transform*vertices[i+2]
-			if maxf(a.y,maxf(b.y,c.y)) >= lower:
+			if revised_swfc or low_canopy or maxf(a.y,maxf(b.y,c.y)) >= lower:
 				faces.append_array([a,b,c])
 	if faces.is_empty():
 		return
@@ -153,9 +179,15 @@ func update_lod(at: Vector3, quality: int, scale_factor: float, delta: float) ->
 		var anchor: Vector3 = entry.root.position
 		var near_height := float({"shanghai":632.0,"jinmao":421.0,"swfc":492.0,"pearl":468.0}.get(entry.key,90.0))
 		var above := maxf(0.0, at.y-near_height)
-		var close := Vector2(at.x,at.z).distance_squared_to(Vector2(anchor.x,anchor.z))+above*above < cutoff*cutoff
+		var distance_sq := Vector2(at.x,at.z).distance_squared_to(Vector2(anchor.x,anchor.z))+above*above
+		var close := distance_sq < cutoff*cutoff
+		var use_mid := false
+		if is_instance_valid(entry.mid):
+			var mid_cutoff := cutoff * 2.05
+			use_mid = not close and distance_sq < mid_cutoff*mid_cutoff
+			entry.mid.visible = use_mid
 		entry.near.visible = close
-		entry.far.visible = not close
+		entry.far.visible = not close and not use_mid
 
 func _place_collision(root: Node3D, key: String) -> void:
 	match key:
@@ -169,6 +201,12 @@ func _place_collision(root: Node3D, key: String) -> void:
 			A.collider(root,Vector3(0,5,0),Vector3(58,10,57))
 		"jinmao":
 			A.collider(root,Vector3(0,14,0),Vector3(52,28,52))
+			# Keep the porch open between its supports. The northern three
+			# canopies use their own imported visuals and a similar open layout.
+			for at in [Vector2(-8.06,31.86), Vector2(9.29,31.86),
+					Vector2(-8.06,46.78), Vector2(9.29,46.78)]:
+				A.collider(root,Vector3(at.x,3.82,at.y),Vector3(.88,7.64,.88))
+			A.collider(root,Vector3(.61,3.82,30.85),Vector3(10.6,7.64,.13))
 		"swfc":
 			A.collider(root,Vector3(0,18,0),Vector3(54,36,38))
 		"convention":

@@ -27,7 +27,8 @@
       ],
       "min_height_m": 8.0,
       "height_tag_m": 10.0,
-      "levels": null
+      "levels": null,
+      "roof_shape": "round"
     },
     "167061957": {
       "outline_m": [
@@ -50,7 +51,8 @@
       ],
       "min_height_m": 8.0,
       "height_tag_m": 10.0,
-      "levels": null
+      "levels": null,
+      "roof_shape": "round"
     },
     "167061959": {
       "outline_m": [
@@ -93,7 +95,8 @@
       ],
       "min_height_m": 0.0,
       "height_tag_m": null,
-      "levels": "5"
+      "levels": "5",
+      "roof_shape": null
     },
     "167061961": {
       "outline_m": [
@@ -116,7 +119,8 @@
       ],
       "min_height_m": 8.0,
       "height_tag_m": 10.0,
-      "levels": null
+      "levels": null,
+      "roof_shape": "round"
     },
     "524263611": {
       "outline_m": [
@@ -139,8 +143,34 @@
       ],
       "min_height_m": 8.0,
       "height_tag_m": 10.0,
-      "levels": null
+      "levels": null,
+      "roof_shape": "round"
     }
   },
-  "notes": "Four mapped raised volumes have 8 m and 10 m tags. Their finishes and supports are inferred. The western 5 mapped levels do not establish a metre height; SOM describes a 6-storey podium across the project. The western outline is reference only pending separate visual replacement."
+  "reconstruction": {
+    "west_podium_way": "167061959",
+    "floor_bands_m": [
+      0.0,
+      4.7,
+      8.6,
+      12.4,
+      16.1,
+      19.6
+    ],
+    "roof_lantern_m": [
+      -65.5,
+      -11.0,
+      24.0,
+      70.0,
+      19.7,
+      4.2
+    ],
+    "circular_portal_way": "167061957",
+    "canopy_eave_and_rise_m": [
+      7.7,
+      2.44
+    ],
+    "basis": "Podium bands and skylight are photographic reconstruction estimates. The south portal assignment is an inference from the photographer's view of the podium to the left of the tower, and the OSM footprint. The arch height uses the OSM estimated 8–10 m range as a starting point. No measured canopy width, camera pose, or survey was available."
+  },
+  "notes": "OSM describes 8 m and 10 m as estimated on the raised parts. The western 5 mapped levels do not establish a metre height; SOM describes a 6-storey podium across the project."
 }
