@@ -5,8 +5,8 @@ const Passenger = preload("res://assets/characters/protagonist.gd")
 const FONT = preload("res://assets/textures/city-font.otf")
 const TransferTile = preload("res://assets/models/metro/transfer.glb")
 const TICKET_PRICE := 3
-const STREET_STATIONS := ["lujiazui", "nanjing", "yuyuan", "pudong"]
-const STREET_LINES := {"lujiazui":"2", "nanjing":"2", "yuyuan":"14", "pudong":"2"}
+const STREET_STATIONS := ["lujiazui", "nanjing", "yuyuan", "pudong", "tiantong", "pudong14"]
+const STREET_LINES := {"lujiazui":"2", "nanjing":"2", "yuyuan":"14", "pudong":"2", "tiantong":"10", "pudong14":"14"}
 const LINE_COLOR := {"2": Color("#83b936"), "10": Color("#9465a9"), "14": Color("#ad8d51")}
 const DEPTH := {"2":-26.0, "14":-33.0, "10":-38.0}
 const TRACK_Z := -2.68
@@ -98,38 +98,101 @@ func _build_access(id: String, key: String, line: String, source: Dictionary) ->
 	var ramp_length := distance if id=="lujiazui" else minf(distance,58.0)
 	if distance-ramp_length < 5.0:
 		ramp_length = distance
+	var has_street_heading := source.has("heading_degrees")
+	if has_street_heading:
+		var heading := deg_to_rad(float(source.heading_degrees))
+		axis = Vector3(sin(heading),0,-cos(heading))
+		ramp_length = float(source.ramp_m)
 	var ramp := _approach_node(mouth,axis)
 	ramp.name = "PublicApproach_" + id
-	_corridor_segment(ramp,ramp_length,drop,true,0.0,3.2 if ramp_length==distance else 0.0)
-	if ramp_length < distance:
-		var flat_length := distance-ramp_length
-		var sections := ceili(flat_length/18.0)
-		var span := flat_length/sections
-		for section in sections:
-			var flat := _approach_node(mouth+axis*(ramp_length+span*section)+Vector3.DOWN*drop,axis)
-			flat.name = "AccessGallery_%s_%d" % [id,section]
-			_corridor_segment(flat,span,0.0,false,0.0,3.2 if section==sections-1 else 0.0,5.8)
+	var ramp_bottom := ramp.to_global(Vector3(0,-drop,ramp_length))
+	var junction := ramp_bottom + axis*5.0 if has_street_heading else ramp_bottom
+	var gallery := landing-junction
+	var gallery_length := gallery.length()
+	_corridor_segment(ramp,ramp_length,drop,true,0.0,3.2 if gallery_length<.2 else 0.0)
+	if has_street_heading:
+		var approach := _approach_node(ramp_bottom,axis)
+		_corridor_segment(approach,5.15,0.0,false,0.0,3.1,3.66,2.7)
+		_approach_landing(junction)
+	if gallery_length > .2:
+		_build_access_gallery(id,junction,gallery,has_street_heading)
 	var connector := _approach_node(landing,Vector3(-side,0,0))
 	_corridor_segment(connector,8.05,0.0,false,2.2,2.2,3.66,3.2 if clearance > 0.0 else 0.0)
 	var hall := _approach_node(turn,Vector3.FORWARD)
 	var hall_span := hall_length + (.75 if clearance == 0.0 else 0.0)
 	_corridor_segment(hall,hall_span,-clearance*hall_span/hall_length,false,3.0,0.0)
 	for corner: Vector3 in [landing,turn]:
-		_solid(self,corner+Vector3.DOWN*.09,Vector3(4.55,.18,4.55))
-		A.box(self,corner+Vector3.DOWN*.09,Vector3(4.55,.18,4.55),polished_granite)
+		_approach_landing(corner)
 	var route := {"station":key,"line":line,"ref":source.ref,"mouth":mouth,
-		"ramp":ramp,"landing":landing,"turn":turn,"doorway":doorway,"drop":drop,"ramp_length":ramp_length}
-	var red := A.material(Color("#9c293b"),.16,.55)
-	var steel := A.material(Color("#3e565d"),.48,.44)
-	for post in [-1.91,1.91]:
-		A.box(ramp,Vector3(post,1.26,.12),Vector3(.19,2.52,.26),steel)
-	A.box(ramp,Vector3(0,2.6,.12),Vector3(4.12,.62,.32),red)
-	_sign(ramp,_exit_label(route),Vector3(0,2.6,-.065),.008,Color.WHITE,PI)
+		"ramp":ramp,"landing":landing,"turn":turn,"doorway":doorway,"drop":drop,"ramp_length":ramp_length,
+		"junction":junction}
+	if has_street_heading:
+		_build_referenced_entrance(ramp,route)
+	else:
+		var red := A.material(Color("#9c293b"),.16,.55)
+		var steel := A.material(Color("#3e565d"),.48,.44)
+		for post in [-1.91,1.91]:
+			A.box(ramp,Vector3(post,1.26,.12),Vector3(.19,2.52,.26),steel)
+		A.box(ramp,Vector3(0,2.6,.12),Vector3(4.12,.62,.32),red)
+		_sign(ramp,_exit_label(route),Vector3(0,2.6,-.065),.008,Color.WHITE,PI)
 	RenderingServer.global_shader_parameter_set("metro_access_" + str(public_access.size()),Vector4(mouth.x,mouth.z,axis.x,axis.z))
 	public_access[id] = route
 
+func _approach_landing(at: Vector3) -> void:
+	_solid(self,at+Vector3.DOWN*.09,Vector3(4.55,.18,4.55))
+	A.box(self,at+Vector3.DOWN*.09,Vector3(4.55,.18,4.55),polished_granite)
+
+func _build_access_gallery(id: String, start: Vector3, direction: Vector3, turned: bool) -> void:
+	var length := direction.length()
+	var axis := direction/length
+	var sections := ceili(length/18.0)
+	var span := length/sections
+	for section in sections:
+		var gallery := _approach_node(start+axis*(span*section),axis)
+		gallery.name = "AccessGallery_%s_%d" % [id,section]
+		var opening := 3.4 if turned and section==0 else 0.0
+		var landing_opening := 3.2 if section==sections-1 else 0.0
+		_corridor_segment(gallery,span,0.0,false,opening,landing_opening,5.8,0.0,opening+1.4 if opening > 0.0 else 0.0)
+
+func _build_referenced_entrance(ramp: Node3D, route: Dictionary) -> void:
+	var tiantong: bool = route.station == "tiantong"
+	var cladding := stone_material.duplicate() as StandardMaterial3D
+	cladding.uv1_triplanar = true
+	cladding.albedo_color = Color("#c9bb9e" if tiantong else "#a4aab2")
+	var trim := A.material(Color("#3b4348"),.68,.42)
+	var sign_bg := A.material(Color("#24282c"),.17,.58)
+	var roof := A.material(Color("#a9adb3"),.34,.53)
+	if tiantong:
+		roof.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		roof.albedo_color = Color(.50,.66,.76,.53)
+		roof.roughness = .24
+	var inside := A.material(Color("#b6b2a9"),.13,.79)
+	for side in [-1,1]:
+		var face := A.box(ramp,Vector3(side*2.36,1.47,.26),Vector3(1.04,2.95,.49),cladding)
+		_solid(ramp,face.position,Vector3(1.04,2.95,.49))
+		A.box(ramp,Vector3(side*2.00,1.3,2.35),Vector3(.33,2.75,4.5),inside)
+		for panel in range(1,5):
+			A.box(ramp,Vector3(side*2.36,panel*.58,.005),Vector3(1.02,.013,.015),trim)
+		if tiantong:
+			for curb in range(3):
+				A.box(ramp,Vector3(side*1.77,.06-curb*.055,-.4-curb*.28),Vector3(.47,.09,.30),cladding)
+		else:
+			for bar in range(1,8):
+				A.box(ramp,Vector3(side*2.94,.72,-bar*.27),Vector3(.045,1.44,.045),trim)
+			for height in [.18,1.2]:
+				A.box(ramp,Vector3(side*2.94,height,-1.11),Vector3(.05,.055,1.96),trim)
+	A.box(ramp,Vector3(0,2.98,.24),Vector3(5.77,.58,.62),cladding)
+	A.box(ramp,Vector3(0,2.63,-.11),Vector3(3.76,.37,.11),sign_bg)
+	_sign(ramp,"%s   %s" % [route.line,_exit_label(route)],Vector3(0,2.63,-.178),.008,Color.WHITE,PI)
+	A.box(ramp,Vector3(0,3.35,1.11),Vector3(5.91,.14,3.7),roof)
+	A.box(ramp,Vector3(0,1.34,5.98),Vector3(4.29,2.95,.22),cladding)
+	for mullion in [-2.84,-1.87,-.94,0,.94,1.87,2.84]:
+		A.box(ramp,Vector3(mullion,3.25,1.11),Vector3(.055,.13,3.70),trim)
+	_light(ramp,Vector3(0,2.37,1.25),Color("#f4f0e2"),.48,5.3)
+
+
 func _corridor_segment(parent: Node3D, distance: float, drop: float, surface: bool,
-		start_gap: float, end_gap: float, width := 3.66, ceiling_gap := 0.0) -> void:
+		start_gap: float, end_gap: float, width := 3.66, ceiling_gap := 0.0, ceiling_start := 0.0) -> void:
 	var inclination := atan2(drop,distance)
 	var slope_length := Vector2(distance,drop).length()
 	var slab := Vector3(0,-drop*.5-.12,distance*.5)
@@ -168,7 +231,7 @@ func _corridor_segment(parent: Node3D, distance: float, drop: float, surface: bo
 		var rail := A.box(parent, Vector3(x-signf(x)*.17,barrier.y-.08,side_mid),
 			Vector3(.064,.065,side_length-.12),A.material(Color("#a9b6b7"),.35,.64))
 		rail.rotation.x = inclination
-	var uncovered := 7.65 if surface else 0.0
+	var uncovered := 7.65 if surface else ceiling_start
 	var lid_end := distance-ceiling_gap
 	var lid_z := (lid_end + uncovered)*.5
 	var lid := Vector3(0,2.55 - drop*lid_z/distance,lid_z)
@@ -504,6 +567,8 @@ func _build_station(key: String, line: String) -> void:
 			mesh.set_surface_override_material(0, stone_material)
 		elif str(mesh.name).ends_with("_granite"):
 			mesh.set_surface_override_material(0, polished_granite)
+	if key in ["tiantong","pudong14"]:
+		_platform_name_boards(root_node,key)
 	var end := _train_half(line)+2.5
 	_solid(root_node, Vector3(0,-.14,2.56), Vector3(end*2,.28,7.48))
 	_solid(root_node, Vector3(0,3.9,22.06), Vector3(31,.2,16.1))
@@ -565,8 +630,9 @@ func _build_station(key: String, line: String) -> void:
 		Vector3(0,6.87,14.65), Vector2(5.4,.48),tint)
 	_panel(root_node, game.bi("↑  经安检 · 刷卡进站", "↑ Screening · Tap in"),
 		Vector3(0,6.53,19.45), Vector2(4.2,.47), tint)
-	if key in STREET_STATIONS:
-		_panel(root_node, game.bi("出站  %s号口  ↑" % meta.exit.ref, "Exit %s  ↑" % meta.exit.ref),
+	var access := _access_for_stop(key,line)
+	if not access.is_empty():
+		_panel(root_node, game.bi("出站  %s号口  ↑" % access.ref, "Exit %s  ↑" % access.ref),
 			Vector3(0,6.27,29.95), Vector2(4.35,.45),Color("#293634"), PI)
 	if can_transfer:
 		var other: String = meta.lines[0] if meta.lines[1] == line else meta.lines[1]
@@ -584,6 +650,21 @@ func _build_station(key: String, line: String) -> void:
 		"transfer_collision":transfer_block.get_child(0) if can_transfer else gate_block.get_child(0),
 		"key":key,"line":line,"index":index,"info":info,"escalators":escalators,"escalator_time":0.0}
 	_update_escalators(stations[key+line],0.0)
+
+func _platform_name_boards(parent: Node3D, station: String) -> void:
+	var tiantong := station == "tiantong"
+	var back := A.material(Color("#dedcce"),.03,.52)
+	var frame := A.material(Color("#604831"),.22,.52)
+	for x: float in [-21.0,21.0]:
+		if not tiantong:
+			A.box(parent,Vector3(x,2.02,6.035),Vector3(3.60,1.20,.045),frame)
+			A.box(parent,Vector3(x,2.02,6.009),Vector3(3.50,1.11,.030),back)
+			A.box(parent,Vector3(x,2.16,5.988),Vector3(3.34,.71,.021),frame)
+		var title := "天潼路" if tiantong else "浦东南路"
+		_sign(parent,title,Vector3(x,2.18,5.97),.0175,Color("#141817" if tiantong else "#fff7e7"),PI)
+		var english := "Tiantong Road" if tiantong else "South Pudong Road"
+		_sign(parent,english,Vector3(x,1.67,5.980),.006,Color("#201814"),PI)
+
 
 func _build_transfer(key: String) -> void:
 	var lines: Array = network.stations[key].lines

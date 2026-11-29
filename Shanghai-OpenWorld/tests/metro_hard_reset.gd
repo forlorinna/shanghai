@@ -26,21 +26,30 @@ func _run() -> void:
 	game.apply_settings()
 	game.begin("free")
 	var entry_id := initial_stop
-	for candidate in ["lujiazui14","nanjing","yuyuan","pudong"]:
+	for candidate in ["lujiazui14","nanjing","yuyuan","pudong","tiantong","pudong14"]:
 		if "return-approach" in args and candidate in args:
 			entry_id = candidate
 	var route: Dictionary = metro.public_access[entry_id]
-	game.teleport(route.mouth)
+	var access: Node3D = route.ramp
+	var record_street := "street-recording" in args
+	game.teleport(access.to_global(Vector3(0,0,-5.5)) if record_street else route.mouth)
+	if not _check(game.world.in_bounds(route.mouth),"surveyed or referenced entrance is playable from the city"):
+		quit(1)
+		return
 	game.camera_mode = 1
-	game.yaw = -.4
-	game.pitch = .14
+	var forward := access.global_basis.z
+	game.yaw = atan2(-forward.x,-forward.z) if record_street else -.4
+	game.pitch = .08 if record_street else .14
+	if "street-seam" in args and entry_id=="tiantong":
+		if not await _walk_tiantong_street(access):
+			quit(1)
+			return
 	await _wait(12)
 	await _capture("surface-entry")
 	game.interact()
 	if not _check(not metro.active(),"interact at surface keeps player outside"):
 		quit(1)
 		return
-	var access: Node3D = route.ramp
 	var landing: Vector3 = route.landing
 	var turn: Vector3 = route.turn
 	var entry: Vector3 = route.doorway + Vector3.FORWARD*1.1
@@ -55,7 +64,9 @@ func _run() -> void:
 		quit(1)
 		return
 	if "return-approach" in args:
+		await _capture(entry_id+"-concourse")
 		var ok := await _walk_to_street(route)
+		await _capture(entry_id+"-returned")
 		print("METRO_ROUNDTRIP ",entry_id," frames ",frames," failures ",failures)
 		quit(0 if ok else 1)
 		return
@@ -182,6 +193,21 @@ func _run() -> void:
 	print("METRO_RESULT line ",line, " frames ",frames," failures ",failures)
 	quit(1 if failures else 0)
 
+func _walk_tiantong_street(access: Node3D) -> bool:
+	# Tiantong Road OSM centerline reaches across the original map edge.
+	game.teleport(Vector3(-1700.3,.15,-1188.77))
+	await _wait(12)
+	var waypoints := [Vector2(-1709.68,-1182.29),Vector2(-1720.56,-1173.71),
+		Vector2(-1730.37,-1165.23),Vector2(-1747.91,-1151.99),Vector2(-1770.56,-1133.21),
+		Vector2(-1780.95,-1125.05),Vector2(-1792.29,-1119.02),Vector2(-1802.18,-1116.40),
+		Vector2(-1822.43,-1115.84),Vector2(-1834.58,-1114.64),Vector2(-1845.64,-1111.96),
+		Vector2(-1853.6,-1108.93)]
+	for at: Vector2 in waypoints:
+		if not await _walk(Vector3(at.x,.04,at.y),"continuous Tiantong street",.5):
+			return false
+	return await _walk(access.to_global(Vector3(0,0,-5.5)),"approach from the mapped street",.3)
+
+
 func _walk_to_street(route: Dictionary) -> bool:
 	var access: Node3D = route.ramp
 	var outside := access.to_global(Vector3(0,0,-1.5))
@@ -199,12 +225,18 @@ func _walk_approach(route: Dictionary, start: Vector3, leaving: bool) -> bool:
 	var ramp_bottom := access.to_global(Vector3(0,-route.drop,ramp))
 	if not leaving and start.distance_to(ramp_bottom)>2 and not await _walk(ramp_bottom,"walk down the ramp",.26):
 		return false
-	var a: Vector3 = landing if leaving else ramp_bottom
-	var b: Vector3 = ramp_bottom if leaving else landing
+	var junction: Vector3 = route.junction
+	if not leaving and junction.distance_to(ramp_bottom) > 1.0:
+		if not await _walk(junction,"walk across the level ramp landing",.25):
+			return false
+	var a: Vector3 = landing if leaving else junction
+	var b: Vector3 = junction if leaving else landing
 	var sections := ceili(a.distance_to(b)/10.0)
 	for i in range(1,sections+1):
 		if not await _walk(a.lerp(b,float(i)/sections),"walk the gallery",.25):
 			return false
+	if leaving and junction.distance_to(ramp_bottom) > 1.0:
+		return await _walk(ramp_bottom,"walk to the foot of the street stairs",.25)
 	return true
 
 func _transfer(initial: Node3D, target: Node3D, key: String) -> bool:

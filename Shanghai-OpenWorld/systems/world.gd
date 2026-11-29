@@ -18,6 +18,7 @@ var loaded: Dictionary = {}
 var pending: Dictionary = {}
 var keys: Dictionary = {}
 var water: Array[Array] = []
+var surface_extensions: Array[Rect2] = []
 var landmarks: Node3D
 var skywalk := Skywalk.new()
 var tunnel: PackedVector3Array
@@ -52,6 +53,11 @@ func start() -> void:
 	transport = JSON.parse_string(FileAccess.get_file_as_string("res://maps/transport_v9.json"))
 	for key in data.tiles:
 		keys[key] = true
+	for tile: String in transport.get("surface_extensions", {}):
+		var limits: Array = transport.surface_extensions[tile]
+		var corner := Vector2(limits[0],limits[1])
+		surface_extensions.append(Rect2(corner,Vector2(limits[2],limits[3])-corner))
+		keys[tile] = true
 	if offline_regions != null:
 		offline_regions.mount_installed(data.tiles)
 	for polygon in data.water:
@@ -403,6 +409,12 @@ func is_water(pos: Vector3) -> bool:
 
 func in_bounds(pos: Vector3) -> bool:
 	var b: Array = data.bounds
+	var point := Vector2(pos.x,pos.z)
+	for section: Rect2 in surface_extensions:
+		# Include the shared tile seam without opening the western map boundary elsewhere.
+		var safe := Rect2(section.position + Vector2(.3,.3), section.size - Vector2(.6,.6))
+		if safe.grow_side(SIDE_RIGHT,1.0).has_point(point):
+			return true
 	return pos.x > b[0] + 0.3 and pos.x < b[2] - 0.3 and pos.z > b[1] + 0.3 and pos.z < b[3] - 0.3
 
 func last_end(index: int) -> Vector3:

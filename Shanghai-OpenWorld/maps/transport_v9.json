@@ -142,11 +142,25 @@
       "id": "metro:pudong14",
       "zh": "浦东南路 · 14号线",
       "en": "South Pudong Road · Line 14",
-      "exit": null,
+      "exit": {
+        "id": "reference:pudong14:exit2",
+        "ref": "2",
+        "local_xz": [
+          1062.04,
+          -512.26
+        ],
+        "wgs84": [
+          121.509158,
+          31.240602
+        ],
+        "heading_degrees": 158.0,
+        "ramp_m": 68.0,
+        "position_basis": "2023 and 2025 geotagged public photographs, estimated 7 m from camera"
+      },
       "lines": [
         "14"
       ],
-      "surface_boundary": true,
+      "surface_boundary": false,
       "line_stops": {
         "14": {
           "id": "osm:node:7116961652",
@@ -161,11 +175,25 @@
       "id": "metro:tiantong",
       "zh": "天潼路",
       "en": "Tiantong Road",
-      "exit": null,
+      "exit": {
+        "id": "osm:node:3114871629",
+        "ref": "3",
+        "local_xz": [
+          -1860.49,
+          -1088.43
+        ],
+        "wgs84": [
+          121.4784533,
+          31.2457782
+        ],
+        "heading_degrees": 162.0,
+        "ramp_m": 80.0,
+        "heading_basis": "2025 street photograph, approximate"
+      },
       "lines": [
         "10"
       ],
-      "surface_boundary": true,
+      "surface_boundary": false,
       "line_stops": {
         "10": {
           "id": "osm:node:5019791738",
@@ -314,6 +342,14 @@
         31.2383774
       ]
     }
+  },
+  "surface_extensions": {
+    "-8_-5": [
+      -1944,
+      -1224.4319999999145,
+      -1713.2767652021398,
+      -1024
+    ]
   },
   "line_scope": {
     "12": "passenger reference only; outside playable network at Tiantong Road",

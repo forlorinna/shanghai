@@ -62,7 +62,7 @@ def commit(key, m):
 def station(accent, scheme, half, street_access=False):
     m = Meshes(True)
     feature = {"l2":"stone","nanjing":"blue_stone","l14":"champagne","yuyuan":"cream",
-               "tiantong":"blue_stone","pudong":"pale"}.get(scheme, "stone")
+               "tiantong":"pale","pudong":"pale","pudong14":"pale"}.get(scheme, "stone")
     # Public island section, station hall and black track wall.
     m.box("grout", (0,-.12,2.5), 2*half+1,.23,7.3)
     m.box("grout", (0,3.90,22), 31,.19,16)
@@ -71,7 +71,7 @@ def station(accent, scheme, half, street_access=False):
     for x in range(-half,half+1):
         for iz in range(7):
             z = -.88+iz*1.03
-            stone = "granite" if scheme == "l14" else ("stone_alt" if (x*7+iz*3)%17==0 else "stone")
+            stone = "granite" if scheme in ("l14","pudong14","tiantong") else ("stone_alt" if (x*7+iz*3)%17==0 else "stone")
             m.face(stone,(x-.496,.012,z-.507),(x-.496,.012,z+.507),
                    (x+.496,.012,z+.507),(x+.496,.012,z-.507))
         m.box("yellow",(x,.019,-.56),.992,.019,.29)
@@ -100,7 +100,15 @@ def station(accent, scheme, half, street_access=False):
     # Platform cladding, joint lines, suspended spandrels and sidewalls.
     for x,w in [(-(half+2.2)*.5,half-1.7),((half+2.2)*.5,half-1.7)]:
         m.box(feature,(x,1.96,6.20),w,3.9,.22)
-        m.box(accent,(x,2.7,6.07),w,.18,.03)
+        if scheme in ("pudong14", "tiantong"):
+            for y in (.12, .83, 1.58, 2.68, 3.50):
+                m.box("black" if y==.12 else "grout",(x,y,6.078),w,.05 if y==.12 else .012,.038)
+            for ix in range(math.ceil(w/1.2)):
+                panel_x = x-w/2+.58+ix*1.2
+                if panel_x < x+w/2:
+                    m.box("grout",(panel_x,1.99,6.074),.011,3.64,.024)
+        else:
+            m.box(accent,(x,2.7,6.07),w,.18,.03)
     for x in [-half-.5,half+.5]:
         m.box(feature,(x,2.1,2.5),.32,4.2,7.45)
     for x in range(-half+3,half-2,3):
@@ -108,14 +116,32 @@ def station(accent, scheme, half, street_access=False):
             continue
         m.box("soffit",(x,4.05,2.1),2.93,.21,8.2)
         for z in [.7,4.7]:
-            m.box("lamp",(x,3.91,z),2.55,.045,.11)
+            if scheme not in ("pudong14", "tiantong"):
+                m.box("lamp",(x,3.91,z),2.55,.045,.11)
     for x in [-25,-15,-6,6,15,25]:
         m.box("steel",(x,.14,3.7),.71,.28,.72)
         m.box("white",(x,1.97,3.7),.65,3.4,.70)
         m.box("burgundy" if scheme=="l2" else "alloy",(x,3.77,3.7),.74,.29,.77)
         for y in [1.15,2.1,3.08]:
             m.box("grout",(x,y,3.347),.65,.008,.01)
-    if scheme == "l14":
+    if scheme in ("pudong14", "tiantong"):
+        # Reference photos show lines of light along the length of the public platform.
+        for mid in (-(half+3.4)/2, (half+3.4)/2):
+            span = half-3.45
+            m.box("white",(mid,3.90,2.56),span,.11,7.32)
+            for z in (.22, 4.90):
+                m.box("black",(mid,3.83,z),span,.09,.93 if scheme=="pudong14" else .44)
+                m.box("lamp",(mid,3.772,z),span,.033,.64 if scheme=="pudong14" else .075)
+            if scheme=="tiantong":
+                for i in range(24):
+                    m.box("black",(mid,3.80,1.1+i*.12),span,.095,.050)
+            else:
+                m.box("black",(mid,3.831,2.62),span,.078,.46)
+                for j in range(math.ceil(span/3.0)):
+                    vent_x = mid-span/2+1.0+j*3
+                    if vent_x < mid+span/2:
+                        m.box("alloy",(vent_x,3.782,2.62),.38,.040,.24)
+    elif scheme == "l14":
         for x in range(-half+1,half,2):
             m.box("black",(x,3.61,6.07),.035,.65,.043)
             for i in range(8):
@@ -178,10 +204,15 @@ def station(accent, scheme, half, street_access=False):
                     m.beam("lamp",(x,wave(za)-.12,za),(x,wave(zb)-.12,zb),.024,4)
     else:
         m.box("soffit",(0,7.95,22),31,.16,16)
-        for z in range(15,30):
-            m.box("alloy",(0,7.78,z),30.85,.17,.056)
-        for x in range(-14,15,4):
-            m.box("lamp",(x,7.68,22),.13,.07,14.8)
+        if scheme=="tiantong":
+            for x in range(-14,15):
+                m.box("black",(x,7.78,22),.24,.17,15.90)
+                m.box("lamp",(x+.43,7.68,22),.085,.052,15.90)
+        else:
+            for z in range(15,30):
+                m.box("alloy",(0,7.78,z),30.85,.17,.056)
+            for x in range(-14,15,4):
+                m.box("lamp",(x,7.68,22),.13,.07,14.8)
         if scheme == "nanjing":
             m.box("blue_stone",(0,7.19,29.85),29,.23,.13)
     # Turnstile row, station-help point, scanner, vending bank and platform furniture.
@@ -310,9 +341,9 @@ def build(output, source_output=None):
     parts = {}
     for key, accent, theme in [("lujiazui2","green","l2"),("lujiazui14","olive","l14"),
         ("nanjing2","green","nanjing"),("nanjing10","plum","nanjing"),("yuyuan14","olive","yuyuan"),
-        ("yuyuan10","plum","yuyuan"),("pudong2","green","pudong"),("pudong1414","olive","pudong"),
+        ("yuyuan10","plum","yuyuan"),("pudong2","green","pudong"),("pudong1414","olive","pudong14"),
         ("tiantong10","plum","tiantong")]:
-        street_access = key in {"lujiazui2", "lujiazui14", "nanjing2", "yuyuan14", "pudong2"}
+        street_access = key in {"lujiazui2", "lujiazui14", "nanjing2", "yuyuan14", "pudong2", "pudong1414", "tiantong10"}
         parts[key] = (station, (accent,theme,32 if key.endswith("10") else 82,street_access))
     for line, accent in [("2","green"),("14","olive"),("10","plum")]:
         parts.update({f"car{line}": (rolling_stock,(accent,)),f"nose{line}":(nose,(accent,)),

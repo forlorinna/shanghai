@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Generate V9's station graph and bridge control points from the archived OSM snapshot."""
+import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -34,6 +35,9 @@ def main():
     nodes = {n.attrib["id"]: n for n in osm.findall("node")}
     ways = {w.attrib["id"]: w for w in osm.findall("way")}
     relations = {r.attrib["id"]: r for r in osm.findall("relation")}
+    additions = ET.fromstring(gzip.decompress((ROOT / "maps/source/tiantong.osm.gz").read_bytes()))
+    for node in additions.findall("node"):
+        nodes.setdefault(node.attrib["id"], node)
     city = json.loads((ROOT / "maps/city.json").read_text())
 
     def lonlat(node_id):
@@ -56,6 +60,24 @@ def main():
             station["exit"] = {"id": f"osm:node:{node_id}", "ref": node_tags["ref"],
                                "local_xz": point, "wgs84": lonlat(node_id)}
         stations[key] = station
+
+    tiantong_id = "3114871629"
+    assert tags(nodes[tiantong_id]).get("ref") == "3"
+    stations["tiantong"].update(exit={
+        "id": f"osm:node:{tiantong_id}", "ref": "3",
+        "local_xz": coordinates(tiantong_id), "wgs84": lonlat(tiantong_id),
+        "heading_degrees": 162.0, "ramp_m": 80.0,
+        "heading_basis": "2025 street photograph, approximate",
+    }, surface_boundary=False)
+    # Camera GPS from two views plus a 7 m estimated offset to the public stairs.
+    # Camera positions are not surveyed entrance coordinates.
+    pudong_exit = [121.509158, 31.240602]
+    stations["pudong14"].update(exit={
+        "id": "reference:pudong14:exit2", "ref": "2",
+        "local_xz": xy(metre(*pudong_exit)), "wgs84": pudong_exit,
+        "heading_degrees": 158.0, "ramp_m": 68.0,
+        "position_basis": "2023 and 2025 geotagged public photographs, estimated 7 m from camera",
+    }, surface_boundary=False)
 
     routes = {}
     for number, (relation_id, stops, keys) in ROUTES.items():
@@ -89,6 +111,7 @@ def main():
         "extra_exits": {"lujiazui14": {"id": "osm:node:13463724558", "ref": "7",
                                        "local_xz": coordinates("13463724558"),
                                        "wgs84": lonlat("13463724558")}},
+        "surface_extensions": {"-8_-5": [-1944, city["bounds"][1], city["bounds"][0], -1024]},
         "line_scope": {"12": "passenger reference only; outside playable network at Tiantong Road",
                        "pudong": "Former Dongchang Road on Line 2; separate Line 14 station carries the same name. No in-station transfer in V9."},
     }

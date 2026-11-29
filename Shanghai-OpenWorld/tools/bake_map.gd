@@ -1,5 +1,9 @@
 extends SceneTree
 
+# OSM outlines retained as light collision proxies. Landmark GLBs own the
+# visible walls and roofs in both map modes and at skyline distance.
+const HAND_MODELLED_BUILDINGS := {"167061959": 19.67, "165591946": 22.0}
+
 const CITY_SHADER = preload("res://shaders/city.gdshader")
 const TREE_SHADER = preload("res://shaders/tree.gdshader")
 const CONTACT_SHADER = preload("res://shaders/ground_contact.gdshader")
@@ -198,6 +202,9 @@ func _initialize() -> void:
 		var directory := "res://maps/reality/" if baking_reality else "res://maps/chunks/"
 		_save(skyline, directory+"skyline.scn")
 	var tile_ids: Array = reality_tiles if baking_reality else city.tiles
+	if not baking_reality:
+		var transport: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://maps/transport_v9.json"))
+		tile_ids = tile_ids + transport.get("surface_extensions", {}).keys()
 	if not only_tiles.is_empty():
 		tile_ids = tile_ids.filter(func(tile: String) -> bool: return tile in only_tiles)
 	for tile in tile_ids:
@@ -233,6 +240,8 @@ func _center(key: String) -> Vector3:
 func _attach_distant(root: Node3D, buildings: Array) -> void:
 	var related := []
 	for building in buildings:
+		if HAND_MODELLED_BUILDINGS.has(building[0]):
+			continue
 		if not baking_reality or not reality.buildings.has(building[0]):
 			_building(building, "HLOD", false)
 			related.append(_asset_record(building,"HLOD"))
@@ -843,6 +852,9 @@ func _bake(key: String, data: Dictionary) -> void:
 		distant[building[0]] = true
 	var related := []
 	for building in data.get("buildings", []):
+		if HAND_MODELLED_BUILDINGS.has(building[0]):
+			_replacement_collision(building, HAND_MODELLED_BUILDINGS[building[0]])
+			continue
 		if baking_reality and reality.buildings.has(building[0]):
 			var spec: Dictionary = reality.buildings[building[0]]
 			var roof := float(spec.height)

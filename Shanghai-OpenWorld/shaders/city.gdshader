@@ -12,6 +12,8 @@ global uniform vec4 metro_access_1;
 global uniform vec4 metro_access_2;
 global uniform vec4 metro_access_3;
 global uniform vec4 metro_access_4;
+global uniform vec4 metro_access_5;
+global uniform vec4 metro_access_6;
 uniform int surface_type = 0;
 uniform bool photographic = false;
 uniform sampler2D color_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -80,7 +82,8 @@ void fragment() {
 	if (world.y > -.4 && world.y < .45 && normal_world.y > .65 &&
 		(inside_metro_opening(metro_access_0) || inside_metro_opening(metro_access_1) ||
 		 inside_metro_opening(metro_access_2) || inside_metro_opening(metro_access_3) ||
-		 inside_metro_opening(metro_access_4))) {
+		 inside_metro_opening(metro_access_4) || inside_metro_opening(metro_access_5) ||
+		 inside_metro_opening(metro_access_6))) {
 		discard;
 	}
 	float dist = distance(CAMERA_POSITION_WORLD, world);
