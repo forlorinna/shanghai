@@ -7,7 +7,11 @@ global uniform sampler2D city_night_atlas : source_color, filter_linear_mipmap, 
 global uniform float wetness;
 global uniform float surface_detail;
 global uniform vec3 city_sky_tint;
-global uniform vec4 metro_access;
+global uniform vec4 metro_access_0;
+global uniform vec4 metro_access_1;
+global uniform vec4 metro_access_2;
+global uniform vec4 metro_access_3;
+global uniform vec4 metro_access_4;
 uniform int surface_type = 0;
 uniform bool photographic = false;
 uniform sampler2D color_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -65,14 +69,19 @@ void vertex() {
 	elevation_uv = UV;
 }
 
+bool inside_metro_opening(vec4 portal) {
+	vec2 offset = world.xz - portal.xy;
+	float along = dot(offset,portal.zw);
+	float across = dot(offset,vec2(portal.w,-portal.z));
+	return along > .16 && along < 7.6 && abs(across) < 1.82;
+}
+
 void fragment() {
-	if (world.y > -.4 && world.y < .45 && normal_world.y > .65 && dot(metro_access.zw,metro_access.zw) > .8) {
-		vec2 offset = world.xz - metro_access.xy;
-		float along = dot(offset,metro_access.zw);
-		float across = dot(offset,vec2(metro_access.w,-metro_access.z));
-		if (along > .16 && along < 7.6 && abs(across) < 1.82) {
-			discard;
-		}
+	if (world.y > -.4 && world.y < .45 && normal_world.y > .65 &&
+		(inside_metro_opening(metro_access_0) || inside_metro_opening(metro_access_1) ||
+		 inside_metro_opening(metro_access_2) || inside_metro_opening(metro_access_3) ||
+		 inside_metro_opening(metro_access_4))) {
+		discard;
 	}
 	float dist = distance(CAMERA_POSITION_WORLD, world);
 	vec2 coords = world.xz / 2.7;

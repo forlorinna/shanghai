@@ -11,7 +11,7 @@ func _run() -> void:
 	game.settings.quality = 2
 	game.settings.traffic = false
 	game.begin("free")
-	game.metro.enter_near(game.metro.surface_point("lujiazui"))
+	game.metro._open_network("lujiazui","2")
 	game.ui.open("pause")
 	game.ui.hide()
 	game.camera.near = .1

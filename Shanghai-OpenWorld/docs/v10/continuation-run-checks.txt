@@ -1,0 +1,36 @@
+4.7.2.stable.official.ed1daf0bf
+METRO_ROUNDTRIP lujiazui frames 2243 failures 0
+METRO_ROUNDTRIP lujiazui14 frames 7333 failures 0
+METRO_ROUNDTRIP nanjing frames 4736 failures 0
+METRO_ROUNDTRIP yuyuan frames 5363 failures 0
+METRO_ROUNDTRIP pudong frames 3248 failures 0
+PASS continuous train displacement to nanjing, largest tick 0.400 m
+PASS NPC completed alighting and reached the destination platform
+PASS restored outdoor state on foot
+METRO_RESULT line 2 frames 11257 failures 0
+PASS continuous train displacement to yuyuan, largest tick 0.400 m
+PASS NPC completed alighting and reached the destination platform
+PASS restored outdoor state on foot
+METRO_RESULT line 14 frames 16551 failures 0
+PASS continuous train displacement to yuyuan, largest tick 0.400 m
+PASS restored outdoor state on foot
+METRO_RESULT line 10 frames 21348 failures 0
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+PASS distinct IONIQ GLB instantiated by normal car spawning
+PASS four steering and rotation bindings
+PASS three-metre wheelbase in game space
+PASS entry via normal vehicle action
+PASS driver door moves on its physical hinge
+PASS Godot captured ioniq-open
+PASS front steering and interior wheel respond
+PASS meshes bind independent headlights, brake lights and indicators
+PASS first person sits at the driver eye point
+PASS Godot captured ioniq-cockpit
+PASS accelerates on the existing playable road
+PASS brakes and remains on the road
+PASS hinge returns to closed pose
+PASS exits via normal vehicle action
+IONIQ_RESULT 0
+MODELS 10 SWFC_RAY_FAILURES 0
+ADB devices listed: 0
+Desktop engine also reports null material and exit-time resource diagnostics. No Android runtime proof.

@@ -89,6 +89,8 @@ static func repaint(car) -> void:
 	car.sedan_paint.roughness = lerpf(.3, .53, (100.0-car.integrity)*.01)
 	for panel in car.body_panels:
 		panel.material_override = car.sedan_paint
+	for binding: Array in car.paint_surfaces:
+		binding[0].set_surface_override_material(binding[1], car.sedan_paint)
 
 static func roll(car, delta: float, speed: float) -> void:
 	for i in car.wheel_spinning.size():
@@ -108,6 +110,11 @@ static func lighting(car, night: bool, braking: bool, left: bool, right: bool) -
 		material.emission = Color("#d62919")
 		material.emission_energy_multiplier = 2.4 if braking else 1.1
 	var pulse := (Time.get_ticks_msec() / 430) % 2 == 0
+	for binding: Array in car.indicator_materials:
+		var mat: BaseMaterial3D = binding[0]
+		mat.emission_enabled = pulse and (left if binding[1] else right)
+		mat.emission = Color("#ffa628")
+		mat.emission_energy_multiplier = 1.7
 	for i in car.signals.size():
 		car.signals[i].visible = pulse and (left if i < 2 else right)
 

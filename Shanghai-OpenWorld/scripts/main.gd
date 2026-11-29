@@ -473,6 +473,8 @@ func _camera(delta: float, snap := false) -> void:
 		camera.rotation = Vector3(pitch, yaw, 0)
 		if car_view:
 			desired = driving.to_global(Vector3(0, driving.size.y * (0.87 if camera_mode == 1 else 0.65), -driving.size.z * (0.20 if camera_mode == 1 else 0.57)))
+			if camera_mode == 1 and driving.variant == Car.IONIQ_5 and driving.imported:
+				desired = driving.shell.to_global(Car.Ioniq.DRIVER_EYE)
 	else:
 		var params := PhysicsRayQueryParameters3D.create(target, desired, Metro.PUBLIC_COLLISION if metro.active() else (1 | 16))
 		var ray := get_world_3d().direct_space_state.intersect_ray(params)
@@ -615,8 +617,6 @@ func interact() -> void:
 	if in_tunnel:
 		return
 	if driving == null:
-		if metro.enter_near(at):
-			return
 		for index in 2:
 			var dock: Vector3 = world.ferry_path[0] if index == 0 else world.ferry_path[-1]
 			if at.distance_to(dock) < 30:

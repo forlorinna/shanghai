@@ -25,45 +25,40 @@ func _run() -> void:
 	game.settings.traffic = false
 	game.apply_settings()
 	game.begin("free")
-	game.teleport(metro.surface_point(initial_stop))
+	var entry_id := initial_stop
+	for candidate in ["lujiazui14","nanjing","yuyuan","pudong"]:
+		if "return-approach" in args and candidate in args:
+			entry_id = candidate
+	var route: Dictionary = metro.public_access[entry_id]
+	game.teleport(route.mouth)
 	game.camera_mode = 1
 	game.yaw = -.4
 	game.pitch = .14
 	await _wait(12)
 	await _capture("surface-entry")
 	game.interact()
-	if initial_stop == "lujiazui":
-		if not _check(not metro.active(),"Exit 3 interaction does not teleport"):
-			quit(1)
-			return
-		var access: Node3D = metro.lujiazui_access
-		var landing: Vector3 = metro.lujiazui_landing
-		var turn: Vector3 = metro.lujiazui_turn
-		var entry: Vector3 = turn + Vector3.FORWARD * 13.1
-		var start: Vector3 = access.to_global(Vector3(0,-1.73,4.5))
-		if not await _walk(start,"walk through street opening and descend") or not metro.active():
-			quit(1)
-			return
-		await _capture("surface-stair")
-		if not await _walk(landing,"walk down the connected approach",.22) \
-				or not await _walk(turn,"take the physical connecting landing",.22) \
-				or not await _walk(entry,"walk through physical concourse doorway"):
-			quit(1)
-			return
-		if "return-approach" in args:
-			var outside := access.to_global(Vector3(0,0,-1.5))
-			if not await _walk(turn,"walk back through the concourse doorway",.22) \
-					or not await _walk(landing,"walk back through the connecting landing",.22) \
-					or not await _walk(outside,"walk up onto the street") \
-					or not _check(not metro.active(),"Exit 3 restores outdoor state on foot"):
-				quit(1)
-				return
-			quit(0)
-			return
-	else:
-		if not _check(metro.active(), "legacy surface interaction enters the public station"):
-			quit(1)
-			return
+	if not _check(not metro.active(),"interact at surface keeps player outside"):
+		quit(1)
+		return
+	var access: Node3D = route.ramp
+	var landing: Vector3 = route.landing
+	var turn: Vector3 = route.turn
+	var entry: Vector3 = route.doorway + Vector3.FORWARD*1.1
+	var approach_start: Vector3 = access.to_global(Vector3(0,-4.5*float(route.drop)/float(route.ramp_length),4.5))
+	if not await _walk(approach_start,"walk through street opening and descend") or not metro.active():
+		quit(1)
+		return
+	await _capture("surface-stair")
+	if not await _walk_approach(route,approach_start,false) \
+			or not await _walk(turn,"take the physical connecting landing",.22) \
+			or not await _walk(entry,"walk through physical concourse doorway"):
+		quit(1)
+		return
+	if "return-approach" in args:
+		var ok := await _walk_to_street(route)
+		print("METRO_ROUNDTRIP ",entry_id," frames ",frames," failures ",failures)
+		quit(0 if ok else 1)
+		return
 	await _wait(6)
 	await _capture(initial_stop+"-line2-hall")
 	var l2: Node3D = metro.stations[initial_stop+"2"].root
@@ -171,13 +166,46 @@ func _run() -> void:
 			quit(1)
 			return
 	_check(not metro.boarding() and game.money==247,"walked off and no second charge")
-	game.interact()
-	_check(not metro.active() and game.player.global_position.distance_to(metro.surface_point(destination))<.24,
-		"exit returns to mapped surface entrance")
+	if line!=metro.STREET_LINES[destination]:
+		var main_hall: Node3D = metro.stations[destination+metro.STREET_LINES[destination]].root
+		if not await _transfer(destination_root,main_hall,destination):
+			quit(1)
+			return
+		if not await _walk(main_hall.to_global(Vector3(0,4,28.45)),"walk to the public exit"):
+			quit(1)
+			return
+	if not await _walk_to_street(metro.public_access[destination]):
+		quit(1)
+		return
 	await _wait(40)
 	_capture("line"+line+"-surface-exit")
 	print("METRO_RESULT line ",line, " frames ",frames," failures ",failures)
 	quit(1 if failures else 0)
+
+func _walk_to_street(route: Dictionary) -> bool:
+	var access: Node3D = route.ramp
+	var outside := access.to_global(Vector3(0,0,-1.5))
+	var ramp_bottom: Vector3 = access.to_global(Vector3(0,-route.drop,route.ramp_length))
+	return await _walk(route.turn,"walk back through the concourse doorway",.22) \
+		and await _walk(route.landing,"walk back through the connecting landing",.22) \
+		and await _walk_approach(route,ramp_bottom,true) \
+		and await _walk(outside,"walk up onto the street") \
+		and _check(not metro.active(),"restored outdoor state on foot")
+
+func _walk_approach(route: Dictionary, start: Vector3, leaving: bool) -> bool:
+	var access: Node3D = route.ramp
+	var landing: Vector3 = route.landing
+	var ramp: float = route.ramp_length
+	var ramp_bottom := access.to_global(Vector3(0,-route.drop,ramp))
+	if not leaving and start.distance_to(ramp_bottom)>2 and not await _walk(ramp_bottom,"walk down the ramp",.26):
+		return false
+	var a: Vector3 = landing if leaving else ramp_bottom
+	var b: Vector3 = ramp_bottom if leaving else landing
+	var sections := ceili(a.distance_to(b)/10.0)
+	for i in range(1,sections+1):
+		if not await _walk(a.lerp(b,float(i)/sections),"walk the gallery",.25):
+			return false
+	return true
 
 func _transfer(initial: Node3D, target: Node3D, key: String) -> bool:
 	var a := initial.to_global(Vector3(15.45,4.007,25.15))
@@ -213,7 +241,20 @@ func _walk(target: Vector3, title: String, threshold := .28) -> bool:
 		if game.player.global_position.distance_to(before)>1.0:
 			game.touch_vector = Vector2.ZERO
 			return _check(false,title+" contains a world-space jump")
+	var probe := KinematicCollision3D.new()
+	var expected: Vector3 = Basis(Vector3.UP,game.yaw)*Vector3(0,0,-1)
+	var blocked: bool = game.player.test_move(game.player.global_transform,expected*.4,probe)
+	print("WALK_MOTION ",game.motion()," actual ",game.player.get_real_velocity()," expected ",expected,
+		" blocker ",probe.get_collider()," ",blocked," position ",game.player.global_position)
+	var obstruction := probe.get_collider() as Node3D
+	if obstruction:
+		print("WALK_BLOCKER ",obstruction.get_path()," ",obstruction.global_position," normal ",probe.get_normal())
 	game.touch_vector = Vector2.ZERO
+	for i in game.player.get_slide_collision_count():
+		var contact: KinematicCollision3D = game.player.get_slide_collision(i)
+		var obstacle := contact.get_collider() as Node3D
+		if obstacle:
+			print("WALK_CONTACT ",obstacle.get_path()," ",obstacle.global_position," normal ",contact.get_normal())
 	return _check(false,"%s blocked at %s, target %s" % [title,game.player.global_position,target])
 
 func _walk_moving_aisle(train: Node3D, target_x: float) -> void:

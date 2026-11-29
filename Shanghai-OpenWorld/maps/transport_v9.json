@@ -301,6 +301,20 @@
       ]
     }
   ],
+  "extra_exits": {
+    "lujiazui14": {
+      "id": "osm:node:13463724558",
+      "ref": "7",
+      "local_xz": [
+        81.79,
+        -264.63
+      ],
+      "wgs84": [
+        121.4988593,
+        31.2383774
+      ]
+    }
+  },
   "line_scope": {
     "12": "passenger reference only; outside playable network at Tiantong Road",
     "pudong": "Former Dongchang Road on Line 2; separate Line 14 station carries the same name. No in-station transfer in V9."

@@ -3,13 +3,15 @@ extends CharacterBody3D
 const A = preload("res://scripts/art.gd")
 const Imported = preload("res://assets/vehicles/imported_vehicle.gd")
 const Art = preload("res://assets/vehicles/vehicle_art.gd")
-const TYPES := ["sedan", "suv", "sports", "taxi", "bus", "motorcycle", "police"]
+const Ioniq = preload("res://assets/vehicles/ioniq5_vehicle.gd")
+const IONIQ_5 := 7
+const TYPES := ["sedan", "suv", "sports", "taxi", "bus", "motorcycle", "police", "ioniq5"]
 const SIZES := [
 	Vector3(1.82, 1.46, 4.40), Vector3(2.02, 1.92, 4.64), Vector3(1.98, 1.25, 4.30),
 	Vector3(1.84, 1.53, 4.43), Vector3(2.62, 3.18, 9.2), Vector3(0.67, 1.26, 2.18),
-	Vector3(1.86, 1.54, 4.58),
+	Vector3(1.86, 1.54, 4.58), Vector3(1.89,1.6277,4.623),
 ]
-const TOP_SPEED := [38.0, 35.0, 54.0, 36.0, 25.0, 45.0, 44.0]
+const TOP_SPEED := [38.0, 35.0, 54.0, 36.0, 25.0, 45.0, 44.0, 51.4]
 var game
 var variant := 0
 var paint := Color("#458b9d")
@@ -24,6 +26,12 @@ var wheel_rest: Array[Vector3] = []
 var imported := false
 var wheel_spinning: Array[Node3D] = []
 var sedan_paint: StandardMaterial3D
+var driver_door: Node3D
+var door_closed := Basis.IDENTITY
+var cabin_wheel: Node3D
+var cabin_wheel_rest := Basis.IDENTITY
+var paint_surfaces := []
+var indicator_materials := []
 var model_headlights: Array[BaseMaterial3D] = []
 var model_brakelights: Array[BaseMaterial3D] = []
 var suspension_clocks := 0.0
@@ -57,7 +65,13 @@ func create(context, model: int, color: Color, is_traffic := false, stripped := 
 	hit.position.y = shape.size.y * 0.5 + 0.014
 	add_child(hit)
 	add_child(shell)
-	imported = Imported.mount(self, stripped)
+	if variant == IONIQ_5 and not stripped:
+		imported = Ioniq.mount(self)
+		if imported:
+			Imported.repaint(self)
+			Art.contact(self,Vector2(size.x*1.46,size.z*1.09))
+	else:
+		imported = Imported.mount(self,stripped)
 	if not imported:
 		_build(stripped)
 	if not is_traffic:
@@ -188,7 +202,10 @@ func use_driver(value: bool) -> void:
 
 func animate_wheels(delta: float, value: float) -> void:
 	if imported:
-		Imported.roll(self, delta, value)
+		if variant == IONIQ_5:
+			Ioniq.movement(self,delta,value)
+		else:
+			Imported.roll(self, delta, value)
 		return
 	for tire in wheels:
 		tire.rotate_object_local(Vector3.UP, -value * delta * 2.8)
@@ -207,7 +224,7 @@ func _physics_process(delta: float) -> void:
 	var throttle := -controls.y
 	var old_speed := speed
 	cooldown = maxf(0.0, cooldown - delta)
-	var drive := 12.8 if variant == 2 or variant == 5 else 9.6
+	var drive := 12.8 if variant == 2 or variant == 5 else (10.3 if variant == IONIQ_5 else 9.6)
 	if integrity < 30.0:
 		drive *= 0.62
 	var reversing := throttle * speed < -0.4

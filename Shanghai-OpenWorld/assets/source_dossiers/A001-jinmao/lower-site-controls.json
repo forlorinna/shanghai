@@ -1,0 +1,146 @@
+{
+  "source": "OpenStreetMap contributors, ODbL 1.0",
+  "snapshot_sha256": "e33d40c56e526bda7febdc4155fc2588cd49751ee62e2ae1331598f4e2680232",
+  "anchor_world_xz": [
+    323.18,
+    -139.35
+  ],
+  "features": {
+    "167061956": {
+      "outline_m": [
+        [
+          46.774,
+          -9.04
+        ],
+        [
+          46.821,
+          9.159
+        ],
+        [
+          30.174,
+          9.215
+        ],
+        [
+          30.126,
+          -8.984
+        ]
+      ],
+      "min_height_m": 8.0,
+      "height_tag_m": 10.0,
+      "levels": null
+    },
+    "167061957": {
+      "outline_m": [
+        [
+          9.691,
+          31.021
+        ],
+        [
+          9.748,
+          47.596
+        ],
+        [
+          -8.47,
+          47.651
+        ],
+        [
+          -8.518,
+          31.077
+        ]
+      ],
+      "min_height_m": 8.0,
+      "height_tag_m": 10.0,
+      "levels": null
+    },
+    "167061959": {
+      "outline_m": [
+        [
+          -85.101,
+          58.204
+        ],
+        [
+          -88.68,
+          -71.453
+        ],
+        [
+          -85.615,
+          -81.159
+        ],
+        [
+          -73.023,
+          -81.794
+        ],
+        [
+          -58.555,
+          -75.026
+        ],
+        [
+          -44.763,
+          -66.343
+        ],
+        [
+          -42.193,
+          -8.829
+        ],
+        [
+          -42.146,
+          9.449
+        ],
+        [
+          -39.661,
+          63.814
+        ]
+      ],
+      "min_height_m": 0.0,
+      "height_tag_m": null,
+      "levels": "5"
+    },
+    "167061961": {
+      "outline_m": [
+        [
+          9.548,
+          -47.287
+        ],
+        [
+          9.605,
+          -31.102
+        ],
+        [
+          -8.413,
+          -31.058
+        ],
+        [
+          -8.47,
+          -47.242
+        ]
+      ],
+      "min_height_m": 8.0,
+      "height_tag_m": 10.0,
+      "levels": null
+    },
+    "524263611": {
+      "outline_m": [
+        [
+          -42.193,
+          -8.829
+        ],
+        [
+          -30.733,
+          -8.862
+        ],
+        [
+          -30.686,
+          9.416
+        ],
+        [
+          -42.146,
+          9.449
+        ]
+      ],
+      "min_height_m": 8.0,
+      "height_tag_m": 10.0,
+      "levels": null
+    }
+  },
+  "notes": "Four mapped raised volumes have 8 m and 10 m tags. Their finishes and supports are inferred. The western 5 mapped levels do not establish a metre height; SOM describes a 6-storey podium across the project. The western outline is reference only pending separate visual replacement."
+}

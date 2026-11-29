@@ -9,7 +9,7 @@ func _run() -> void:
 	root.add_child(game)
 	game.settings.auto = false
 	game.begin("free")
-	game.metro._open_network("lujiazui",false)
+	game.metro._open_network("lujiazui","2")
 	var stop: Dictionary = game.metro.stations.lujiazui2
 	var station: Node3D = stop.root
 	game.player.position = station.to_global(Vector3(-1.4,1.08,8.13))

@@ -86,6 +86,9 @@ def main():
                 "origin_lonlat": ORIGIN, "x_m_per_degree": LON_M, "negative_z_m_per_degree": LAT_M,
                 "survey_residual_m": None, "height_datum": "game ground plane; no independent survey"},
         "routes": routes, "stations": stations, "bridge_ways": bridge_ways,
+        "extra_exits": {"lujiazui14": {"id": "osm:node:13463724558", "ref": "7",
+                                       "local_xz": coordinates("13463724558"),
+                                       "wgs84": lonlat("13463724558")}},
         "line_scope": {"12": "passenger reference only; outside playable network at Tiantong Road",
                        "pudong": "Former Dongchang Road on Line 2; separate Line 14 station carries the same name. No in-station transfer in V9."},
     }

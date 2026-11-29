@@ -30,7 +30,11 @@ textures/vram_compression/import_s3tc_bptc=true
 
 [shader_globals]
 
-metro_access={"type":"vec4","value":Vector4(0, 0, 0, 0)}
+metro_access_0={"type":"vec4","value":Vector4(0, 0, 0, 0)}
+metro_access_1={"type":"vec4","value":Vector4(0, 0, 0, 0)}
+metro_access_2={"type":"vec4","value":Vector4(0, 0, 0, 0)}
+metro_access_3={"type":"vec4","value":Vector4(0, 0, 0, 0)}
+metro_access_4={"type":"vec4","value":Vector4(0, 0, 0, 0)}
 night={"type":"float","value":0.0}
 snow_amount={"type":"float","value":0.0}
 snow_color={"type":"sampler2D","value":"res://assets/textures/living/snow_albedo.jpg"}

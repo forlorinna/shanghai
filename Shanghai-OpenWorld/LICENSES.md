@@ -80,3 +80,8 @@ Stone Brick Wall 001 的摄影为 Dimitrios Savva，处理为 Rico Cilliers，�
 ## V9.2 集成资产
 
 金茂、环球金融中心、上海中心、外滩 1 号及 2 号为本项目原创参考网格，提供 Blender 母版与近远 GLB。设计资料和实拍仅用于参考，未打入游戏。地图控制点基于既有 OSM ODbL 快照，建筑材质复用已记录的兼容许可扫描纹理。详见 [来源及导出哈希](ASSET_MANIFEST.csv) 和 [实际集成记录](docs/V92_INTEGRATED.md)。
+
+
+### V10 IONIQ 5
+
+2022 Hyundai IONIQ 5 模型来自 OpenX Assets 固定提交 `1a63f13b5cfee3e01207a84b13b40fc172d92a95`，上游元数据署名 Dogan Ulus 和 andikapratamaw。模型同时适用 MPL-2.0 和 CC BY 4.0。随工程保留未改动的 Blender 源文件。项目新增的 GLB 转换和运行脚本调整坐标、车轴和交互绑定。[署名、源文件与修改记录](assets/source_dossiers/C001-ioniq5/README.md) · [MPL-2.0 正文](https://www.mozilla.org/MPL/2.0/) · [CC BY 4.0 正文](https://creativecommons.org/licenses/by/4.0/)

@@ -59,7 +59,7 @@ def commit(key, m):
                 p = verts[mesh.loops[i].vertex_index]
                 uv.data[i].uv = (p[axes[0]] * .5, p[axes[1]] * .5)
 
-def station(accent, scheme, half):
+def station(accent, scheme, half, street_access=False):
     m = Meshes(True)
     feature = {"l2":"stone","nanjing":"blue_stone","l14":"champagne","yuyuan":"cream",
                "tiantong":"blue_stone","pudong":"pale"}.get(scheme, "stone")
@@ -141,7 +141,7 @@ def station(accent, scheme, half):
     for x in [-15.54,15.54]:
         for z,d in [(18.35,8.7),(28.8,2.4)]:
             m.box(feature,(x,5.9,z),.24,3.8,d)
-    if scheme == "l2":
+    if street_access:
         for x in (-8.68,8.68):
             m.box(feature,(x,5.95,30.10),13.64,3.9,.25)
         m.box(feature,(0,7.70,30.10),3.72,.40,.25)
@@ -312,7 +312,8 @@ def build(output, source_output=None):
         ("nanjing2","green","nanjing"),("nanjing10","plum","nanjing"),("yuyuan14","olive","yuyuan"),
         ("yuyuan10","plum","yuyuan"),("pudong2","green","pudong"),("pudong1414","olive","pudong"),
         ("tiantong10","plum","tiantong")]:
-        parts[key] = (station, (accent,theme,32 if key.endswith("10") else 82))
+        street_access = key in {"lujiazui2", "lujiazui14", "nanjing2", "yuyuan14", "pudong2"}
+        parts[key] = (station, (accent,theme,32 if key.endswith("10") else 82,street_access))
     for line, accent in [("2","green"),("14","olive"),("10","plum")]:
         parts.update({f"car{line}": (rolling_stock,(accent,)),f"nose{line}":(nose,(accent,)),
                       f"door{line}":(door,(accent,)),f"screen{line}":(door,(accent, True))})

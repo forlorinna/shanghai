@@ -8,11 +8,38 @@ from build_v92_trinity import band, blend, chamfered, facade_frame, ring
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILE = ROOT/"assets/source_dossiers/A001-jinmao/measurements.json"
+LOWER_SITE = PROFILE.with_name("lower-site-controls.json")
+
+
+def _lower_site(mesh):
+    features = json.loads(LOWER_SITE.read_text())["features"]
+    for entry in features.values():
+        if entry["height_tag_m"] is None:
+            continue
+        outline = entry["outline_m"]
+        bottom = entry["min_height_m"]
+        top = entry["height_tag_m"]
+        rings = [[(x,y,z) for x,z in outline] for y in (bottom,bottom+.23,top-.28,top)]
+        for lower,upper,finish in zip(rings,rings[1:],("Steel","GlassDark","PortalAluminum")):
+            ring(mesh,finish,lower,upper)
+        mesh.face("Plinth",*rings[0][::-1])
+        mesh.face("Roof",*rings[-1])
+        for i,(x,z) in enumerate(outline):
+            b=(i+1)%len(outline)
+            cx,cz=outline[b]
+            if i%2==0:
+                mesh.beam("Limestone",(x+.19,.13,z+.19),(x+.19,bottom,z+.19),.41,8)
+            if mesh.close:
+                columns=max(3,round(math.hypot(cx-x,cz-z)/2.1))
+                a=(x,bottom+.23,z); b0=(cx,bottom+.23,cz)
+                c=(cx,top-.28,cz); d=(x,top-.28,z)
+                facade_frame(mesh,a,b0,c,d,columns,2,"Silver",.065)
 
 
 def jinmao(mesh):
     controls = json.loads(PROFILE.read_text())
     band(mesh,"Plinth",.43,30.7,7.0,.86)
+    _lower_site(mesh)
     for n, (base, top, half, upper, cut) in enumerate(controls["tiers"]):
         high = chamfered(top-.50,upper,cut)
         low = chamfered(base,half,cut)
