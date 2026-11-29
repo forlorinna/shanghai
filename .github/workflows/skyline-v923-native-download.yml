@@ -1,0 +1,27 @@
+name: Attach verified V9.2.3 APK
+on:
+  push:
+    branches:
+      - release/skyline-v9.2.3-native-download
+    paths:
+      - .github/workflows/skyline-v923-native-download.yml
+permissions:
+  contents: write
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify and attach the signed APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk=Shanghai-Skyline-V9.2.3-ARM64.apk
+          url=https://media.githubusercontent.com/media/forlorinna/shanghai/63adb1fb8f2775b98a43215e3e5067542db6ac6a/Shanghai-OpenWorld/builds/hyperos4/android/Shanghai-Skyline-V9.2.3-ARM64.apk
+          curl --fail --location --retry 2 --max-time 240 --output "$apk" "$url"
+          printf '%s  %s\n' "3b125e2d60f907d5a7d6ccaf92172e58525b3cb723ef627b440f50cbcb142c14" "$apk" > SHA256SUMS
+          sha256sum --check SHA256SUMS
+          unzip -tq "$apk"
+          gh release upload skyline-v9.2.3 "$apk" SHA256SUMS --repo forlorinna/shanghai
