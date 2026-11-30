@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+PASS Shanghai Tower active in game world
+PASS Shanghai near loaded with its own shell, roofing, and pavilion
+PASS Lobby glazing and independent inner wall both present
+PASS Shanghai mid loaded with its own shell, roofing, and pavilion
+PASS Shanghai far loaded with its own shell, roofing, and pavilion
+PASS Single Shanghai LOD visible at 70.0 m
+PASS Single Shanghai LOD visible at 160.0 m
+PASS Single Shanghai LOD visible at 251.0 m
+PASS New exterior hull serves pedestrian and flight collision
+PASS Old podium absent in both map modes and skyline
+SHANGHAI_TOWER_RESULT 0

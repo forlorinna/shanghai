@@ -1,0 +1,8 @@
+source_id,kind,url,document_or_scope,verified,license_or_policy,check
+a003-01,architect report,https://www.gensler.com/uploads/document/242/file/Shanghai_Tower_Facade_Design_Process_11_10_2011.pdf,Figure 2 through 4 and curtain wall A sections,Yes,Reference only no reproduction,2258c50bcbe145001c5b990deeb27bdbaac6caca225d0c651c3b4cbf0e46be31
+a003-02,architect photo,https://static2.gensler.com/uploads/image/95597/project-shanghai-tower-01-2000x_1734564801.jpg,Built aerial podium and south entry,Yes,Reference only no reproduction,dc3356da82cc537667850f31007f5a8f673381d1f8cb9dd60d4acc0e0031ad95
+a003-03,architect photo,https://static1.gensler.com/uploads/image/95578/project-shanghai-tower-08-2000x_1734562486.jpg,Built tower at dusk,Yes,Reference only no reproduction,94b42132f37de8c6d8d6480308135a4e39656337f3d69505e3a079396fd811ae
+a003-04,structural designer,https://www.thorntontomasetti.com/project/shanghai-tower,632m and 120 degree form,Yes,Reference only,project page
+a003-05,open public data,https://www.openstreetmap.org/way/165792123,Tower outline and overlaid section controls,Yes,ODbL 1.0,maps/source/shanghai.osm
+a003-06,candidate open model,https://github.com/Yuriloll/shanghai-tower-anatomy-studio,Educational authored parameterized structures,Yes,No geometry copied,not an as-built CAD/BIM
+a003-07,BIM publication,https://global.ctbuh.org/resources/papers/download/1006-the-parametric-design-of-shanghai-towers-form-and-facade.pdf,Design paper repository candidate,No,Reference only,HTTP 404 for direct link

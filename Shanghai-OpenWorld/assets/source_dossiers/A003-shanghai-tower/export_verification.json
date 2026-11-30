@@ -1,0 +1,100 @@
+{
+  "assets": [
+    {
+      "lod": "near",
+      "path": "assets/models/landmarks/shanghai_near.glb",
+      "bounds_gltf_xyz_metres": [
+        [
+          -108.978,
+          49.694
+        ],
+        [
+          0,
+          632
+        ],
+        [
+          -56.96,
+          44.2045
+        ]
+      ],
+      "triangles": 144817,
+      "materials": [
+        "TowerEntryGlass",
+        "TowerGarden",
+        "TowerGold",
+        "TowerInner",
+        "TowerJoint",
+        "TowerLouvre",
+        "TowerPodiumGlass",
+        "TowerRoof",
+        "TowerSkin",
+        "TowerSkinFrit",
+        "TowerSteel"
+      ],
+      "sha256": "4247558984f1eae0122ef562f0ede037a2e6bbfcb95ceddae9ab530b31c2dc99"
+    },
+    {
+      "lod": "mid",
+      "path": "assets/models/landmarks/shanghai_mid.glb",
+      "bounds_gltf_xyz_metres": [
+        [
+          -108.978,
+          49.3672
+        ],
+        [
+          0,
+          632
+        ],
+        [
+          -56.96,
+          44.2045
+        ]
+      ],
+      "triangles": 12693,
+      "materials": [
+        "TowerGold",
+        "TowerJoint",
+        "TowerLouvre",
+        "TowerPodiumGlass",
+        "TowerRoof",
+        "TowerSkin",
+        "TowerSteel"
+      ],
+      "sha256": "f084754d9fb99f389594d9fe8985c3c6053275d37bbbb7da37787752de6224b0"
+    },
+    {
+      "lod": "far",
+      "path": "assets/models/landmarks/shanghai_far.glb",
+      "bounds_gltf_xyz_metres": [
+        [
+          -108.978,
+          49.3672
+        ],
+        [
+          0,
+          632
+        ],
+        [
+          -56.96,
+          44.2045
+        ]
+      ],
+      "triangles": 4097,
+      "materials": [
+        "TowerGold",
+        "TowerJoint",
+        "TowerLouvre",
+        "TowerPodiumGlass",
+        "TowerRoof",
+        "TowerSkin",
+        "TowerSteel"
+      ],
+      "sha256": "43d6288a2b8c523fdb4045c4c6289acc10e736e53e1e298aa7c31a8776d05aac"
+    }
+  ],
+  "master": {
+    "path": "assets/models/source_blend/shanghai.blend",
+    "sha256": "f20b75cef4ad079e13a108b9da76f6040398c6d1e8f50a46854fb942ddc5a565"
+  },
+  "validation_note": "Geometry metadata inspection; not a survey or photorealism grade."
+}

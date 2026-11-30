@@ -2,7 +2,7 @@ extends SceneTree
 
 # OSM outlines retained as light collision proxies. Landmark GLBs own the
 # visible walls and roofs in both map modes and at skyline distance.
-const HAND_MODELLED_BUILDINGS := {"167061959": 19.67, "165591946": 22.0}
+const HAND_MODELLED_BUILDINGS := {"167061959": 19.67, "165591946": 22.0, "967281057": 6.80}
 
 const CITY_SHADER = preload("res://shaders/city.gdshader")
 const TREE_SHADER = preload("res://shaders/tree.gdshader")
@@ -859,7 +859,8 @@ func _bake(key: String, data: Dictionary) -> void:
 			var spec: Dictionary = reality.buildings[building[0]]
 			var roof := float(spec.height)
 			if spec.key == "bund18":
-				roof -= 2.65
+				# Survey-uncertain main roof follows the authored elevation; the set-back roof uses its mesh.
+				roof = 20.92
 			elif spec.key == "bank23":
 				# Use the roof slope in its own collision mesh. Keep OSM for the walls.
 				roof -= 4.7
@@ -1018,14 +1019,33 @@ func _place_reality_building(root: Node3D, spec: Dictionary, detail: String,
 			elif spec.key in ["bank23","bund18"]:
 				material.set_shader_parameter("finish",Color("#4f5b50") if spec.key=="bank23" else Color("#514841"))
 				material.set_shader_parameter("rough",.30)
+				if spec.key == "bund18":
+					material.set_shader_parameter("modeled_glazing",true)
+					material.set_shader_parameter("finish",Color("#41494d"))
 		elif source in ["Steel","Silver"]:
 			var family := "brushed_meta" if spec.key in ["citigroup","taiping"] else "metal"
-			material = PBR.make(family,1,Color("#98a3ab") if source == "Silver" else Color("#5d6a74"),.49,.54,1.2)
+			if spec.key == "bund18":
+				material = PBR.make(family,1,Color("#333738"),.65,.26,1.2)
+			else:
+				material = PBR.make(family,1,Color("#98a3ab") if source == "Silver" else Color("#5d6a74"),.49,.54,1.2)
 		elif source in ["NightRose","NightWarm"]:
 			material = PBR.make("metal",4,Color("#bc554f") if source == "NightRose" else Color("#bd946b"),.43,0.0,1.2)
-		elif spec.key in ["bank23","bund18"]:
+		elif spec.key == "bund18":
+			var surface := {
+				"Limestone":["ashlar","#99958b",.81,0.0,.68],
+				"Plinth":["coursed_stone","#716e67",.86,0.0,.44],
+				"AshlarEdge":["granite_news","#a5a095",.76,0.0,.75],
+				"DressedGranite":["granite_news","#8f8a80",.85,0.0,.78],
+				"Bund18Relief":["ashlar","#aaa08f",.72,0.0,.92],
+				"BronzeGate":["metal","#2e3434",.59,.38,.10],
+				"Roof":["historic_roof","#77756e",.86,0.0,.07],
+			} as Dictionary
+			var entry: Array = surface.get(source,["ashlar","#a69f90",.79,0.0,.68])
+			material = PBR.make(entry[0],int(source == "BronzeGate"),Color(entry[1]),entry[2],entry[3],1.85)
+			material.set_shader_parameter("bund_wash",entry[4])
+		elif spec.key == "bank23":
 			var historic := {
-				"Limestone":["ashlar","#b6ab98" if spec.key=="bank23" else "#b2a18b"],
+				"Limestone":["ashlar","#b6ab98"],
 				"Plinth":["coursed_stone","#8b8372"],"AshlarEdge":["bund_granite","#c8b9a1"],
 				"BlueTile":["roof","#546668"],"Roof":["roof","#a2988a"]
 			} as Dictionary
@@ -1060,7 +1080,7 @@ func _place_reality_building(root: Node3D, spec: Dictionary, detail: String,
 		else:
 			material = PBR.make("ashlar" if source == "Limestone" else "concrete",0,Color("#a8a396"),.76,0.0,3.0)
 		item.material_override = material
-		if spec.key in ["bank23","news17","bank24"] and source == "BlueTile" and detail=="near":
+		if detail == "near" and ((spec.key in ["bank23","news17","bank24"] and source == "BlueTile") or (spec.key == "bund18" and source == "Roof")):
 			var shape := item.mesh.create_trimesh_shape()
 			shape.backface_collision = true
 			var roof_body := StaticBody3D.new()

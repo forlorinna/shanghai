@@ -4,6 +4,11 @@ const A = preload("res://scripts/art.gd")
 const PBR = preload("res://systems/pbr_materials.gd")
 const MODEL_KEYS := ["pearl", "shanghai", "jinmao", "swfc", "convention", "peace", "customs", "bridge", "hsbc"]
 const PALETTE := {
+	"TowerSkinFrit": ["#8c9da2", 2, 0.08, .32], "TowerJoint": ["#81929b", 1, .42, .43],
+	"TowerInner": ["#4e6674", 2, 0.10, .31], "TowerLouvre": ["#465967", 1, .36, .52],
+	"TowerSteel": ["#a6acaa", 1, .55, .41], "TowerRoof": ["#5f6b6c", 6, 0.0, .78],
+	"TowerGold": ["#ba873b", 1, .42, .39], "TowerPodiumGlass": ["#4f6f77", 2, .09, .24],
+	"TowerGarden": ["#68754c", 0, 0.0, .88],
 	"PearlGlass": ["#8e657a", 2, 0.0, .31],
 	"Roof": ["#99978e", 6, 0.0, .76], "Brick": ["#995e4b", 0, 0.0, .82],
 	"Limestone": ["#b7afa1", 0, 0.0, 0.78], "Plinth": ["#84827a", 0, 0.0, 0.78],
@@ -42,8 +47,9 @@ func build(specs: Array, bridge_ends: Array, transport: Dictionary = {}) -> void
 		var far := _mesh(root, asset_key, "far")
 		far.hide()
 		var revised_swfc := key == "swfc" and not _legacy_asset(key)
+		var revised_shanghai := key == "shanghai" and not _legacy_asset(key)
 		var mid: Node3D
-		if revised_swfc:
+		if revised_swfc or revised_shanghai:
 			mid = _mesh(root, asset_key, "mid")
 			mid.hide()
 		if key in ["swfc", "peace", "customs", "hsbc"]:
@@ -58,7 +64,9 @@ func build(specs: Array, bridge_ends: Array, transport: Dictionary = {}) -> void
 				part.scale.z = begin.distance_to(end) / 106.7
 			_bridge_approaches(root, begin.distance_to(end) * 0.5, transport.bridge_ways)
 		else:
-			if not revised_swfc:
+			if revised_shanghai:
+				_tower_public_wall(far, root)
+			elif not revised_swfc:
 				_place_collision(root, key)
 			_flight_shell(far, root, key, revised_swfc)
 		models.append({"root": root, "near": near, "mid": mid, "far": far, "key": key})
@@ -100,6 +108,15 @@ func _material(mat_name: String, key := "") -> Material:
 	var id := key+"/"+mat_name
 	if materials.has(id):
 		return materials[id]
+	if mat_name == "TowerEntryGlass":
+		var lobby_glass := StandardMaterial3D.new()
+		lobby_glass.albedo_color = Color(.47,.63,.70,.47)
+		lobby_glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		lobby_glass.cull_mode = BaseMaterial3D.CULL_BACK
+		lobby_glass.roughness = .20
+		lobby_glass.metallic = .10
+		materials[id] = lobby_glass
+		return lobby_glass
 	var spec: Array = PALETTE.get(mat_name, PALETTE.Limestone)
 	var family := "concrete"
 	var meters := 2.1
@@ -108,6 +125,8 @@ func _material(mat_name: String, key := "") -> Material:
 		meters = 3.0 if key == "peace" else 2.25
 	elif mat_name in ["Plinth","JinMaoGranite","JinMaoPaving","SWFCPodiumStone"]:
 		family = "granite"
+	elif mat_name == "TowerGarden":
+		family = "grass"
 	elif mat_name == "Brick":
 		family = "brick"
 	elif mat_name == "Clock":
@@ -126,15 +145,31 @@ func _material(mat_name: String, key := "") -> Material:
 		if mat_name == "JinMaoGroundGlazing":
 			mat.set_shader_parameter("rough", .33)
 			mat.set_shader_parameter("finish", Color("#50646b"))
-		elif mat_name == "SWFCPodiumGlass":
+		elif mat_name in ["SWFCPodiumGlass","TowerPodiumGlass","TowerSkinFrit","TowerInner"]:
 			mat.set_shader_parameter("finish", Color(spec[0]))
 			mat.set_shader_parameter("rough", float(spec[3]))
-			mat.set_shader_parameter("story_height", 5.0)
+			if mat_name.ends_with("PodiumGlass"):
+				mat.set_shader_parameter("story_height", 5.0)
 	if key in ["peace","customs","hsbc"] and int(spec[1]) in [0,1,6]:
 		mat.set_shader_parameter("bund_wash",.87 if key=="peace" else 1.05)
 		mat.set_shader_parameter("clock_face",mat_name=="Clock")
 	materials[id] = mat
 	return mat
+
+func _tower_public_wall(source: Node3D, root: Node3D) -> void:
+	var faces := PackedVector3Array()
+	for mesh: MeshInstance3D in source.find_children("*", "MeshInstance3D", true, false):
+		if mesh.mesh.surface_get_material(0).resource_name != "TowerSkin":
+			continue
+		var transform := root.global_transform.affine_inverse()*mesh.global_transform
+		var vertices := mesh.mesh.get_faces()
+		for i in range(0,vertices.size(),3):
+			var a := transform*vertices[i]
+			var b := transform*vertices[i+1]
+			var c := transform*vertices[i+2]
+			if maxf(a.y,maxf(b.y,c.y)) <= 24.0:
+				faces.append_array([a,b,c])
+	_mesh_collision(root,"PublicCurtainWall",1,faces)
 
 func _flight_shell(source: Node3D, root: Node3D, key: String, revised_swfc: bool) -> void:
 	# Lower landmark collisions already serve street and vehicle gameplay.
@@ -155,6 +190,9 @@ func _flight_shell(source: Node3D, root: Node3D, key: String, revised_swfc: bool
 			var c := transform*vertices[i+2]
 			if revised_swfc or low_canopy or maxf(a.y,maxf(b.y,c.y)) >= lower:
 				faces.append_array([a,b,c])
+	_mesh_collision(root,"FlightShell",16,faces)
+
+func _mesh_collision(root: Node3D, label: String, layer: int, faces: PackedVector3Array) -> void:
 	if faces.is_empty():
 		return
 	var shape := ConcavePolygonShape3D.new()
@@ -163,8 +201,8 @@ func _flight_shell(source: Node3D, root: Node3D, key: String, revised_swfc: bool
 	var collider := CollisionShape3D.new()
 	collider.shape = shape
 	var body := StaticBody3D.new()
-	body.name = "FlightShell"
-	body.collision_layer = 16
+	body.name = label
+	body.collision_layer = layer
 	body.collision_mask = 0
 	body.add_child(collider)
 	root.add_child(body)
