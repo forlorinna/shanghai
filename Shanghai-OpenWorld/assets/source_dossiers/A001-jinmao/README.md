@@ -18,6 +18,10 @@
 
 Blender MCP 更新后的近景、远景 GLB 分别为 73,281 和 11,527 个三角面。导出的几何顶点标高均为 420.500 米。可靠的主要横向竣工尺寸、同机位实拍配准和轮廓 IoU 缺失。A级尚未验收。
 
-Godot 桌面 Compatibility 以相同位置、朝向、焦距和环境拍摄了新版与 ce4218e 的南侧入口。另用 Godot 碰撞查询验证雨棚正下方开放通行，以及从下方到拱顶的飞行碰撞。两个地图档位的分块和天际线都通过旧裙楼可见资源检查。照片配准、现场尺寸实测、连续步行和飞行录像及 Android 性能仍待验证。[Godot 同机位图](../../../docs/v10/jinmao-podium-portal-runtime-comparison.jpg) · [运行审计](../../../docs/v10/jinmao-podium-validation.txt)
+Godot 桌面 Compatibility 以相同位置、朝向、焦距和环境拍摄了新版与 ce4218e 的南侧入口。另用 Godot 碰撞查询验证雨棚正下方开放通行，以及从下方到拱顶的飞行碰撞。两个地图档位的分块和天际线都通过旧裙楼可见资源检查。照片配准、现场尺寸实测、连续飞行录像及 Android 性能仍待验证。[Godot 同机位图](../../../docs/v10/jinmao-podium-portal-runtime-comparison.jpg) · [运行审计](../../../docs/v10/jinmao-podium-validation.txt)
 
 独立输入回归从南侧前庭步行约 18.5 米至入口，最大单世界物理步位移约 0.080 米。另拍摄了西裙楼旧新同机位。[西裙楼对比](../../../docs/v10/jinmao-west-podium-runtime-comparison.jpg) · [南入口夜景](../../../docs/v10/jinmao-portal-night-runtime.jpg)
+
+本次导出 GLB 重新在 Blender Cycles 生成八个方位、屋顶俯视及入口检查图。[Blender 离线模型检查](../../../docs/v10/jinmao-podium-blender-review.jpg)
+
+本次还保留完整的 4.72 秒 Godot 桌面步行输入录像，从南侧前庭沿雨棚轴线走到门前。飞行录像仍待录制。[连续步行录像](../../../docs/v10/jinmao-south-porch-walk.mp4)

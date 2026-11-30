@@ -145,8 +145,9 @@ func _run_checks() -> void:
 		query.to = swfc.to_global(Vector3(0,height,-42))
 		var hit := not swfc.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 		_check(hit == (height==428.0 or height==485.0), "SWFC physical aperture at %s m" % height)
-	query.from = swfc.to_global(Vector3(23,454,42))
-	query.to = swfc.to_global(Vector3(23,454,-42))
+	var jamb := 23.0 if "--v08-legacy-models" in OS.get_cmdline_user_args() else 31.0
+	query.from = swfc.to_global(Vector3(jamb,454,42))
+	query.to = swfc.to_global(Vector3(jamb,454,-42))
 	_check(not swfc.get_world_3d().direct_space_state.intersect_ray(query).is_empty(),"Side jamb still collides")
 	var checks_data: Array = game.world.trace_visible_assets(game.camera)
 	_check(not checks_data.is_empty(),"Runtime trace records mounted assets")

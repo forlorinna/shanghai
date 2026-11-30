@@ -33,3 +33,7 @@ JIN_MAO_WALK_RESULT 0
 Night runtime still:
   same south entrance eye/target, game hour 20.15, clear.
   Godot 4.7.2 desktop Compatibility, Mesa llvmpipe.
+
+Walk video:
+  Godot MovieWriter / desktop Compatibility. 118 frames at 25 FPS, 4.72 s.
+  1280×720, H.264 transcode with no cuts. Flight video pending.

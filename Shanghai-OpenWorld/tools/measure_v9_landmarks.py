@@ -11,16 +11,16 @@ BUILDINGS = {"jinmao": 420.5, "swfc": 492, "shanghai": 632, "pearl": 468, "waiba
 # (x start, x end, height, whether a ray should hit solid geometry).
 RAYS = [
     (-10, -10, 462, False), (-5, 3, 459, False), (0, 0, 454, False),
-    (4, -4, 467, False), (9, 9, 473, False), (5, -6, 470, False),
+    (4, -4, 467, False), (9, 9, 472, False), (5, -6, 470, False),
     (-8, 5, 466, False), (0, 0, 429, True), (0, 0, 488, True),
-    (-19, -19, 467, True), (19, 19, 467, True),
+    (-31, -31, 467, True), (31, 31, 467, True),
 ]
 
 
 def run(output):
     measurements = []
     for key, reference in BUILDINGS.items():
-        for lod in ("near", "far"):
+        for lod in (("near", "mid", "far") if key == "swfc" else ("near", "far")):
             bpy.ops.wm.read_factory_settings(use_empty=True)
             path = ROOT / "assets/models/landmarks" / f"{key}_{lod}.glb"
             bpy.ops.import_scene.gltf(filepath=str(path))

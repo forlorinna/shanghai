@@ -1,0 +1,35 @@
+4.7.2.stable.official.ed1daf0bf
+METRO_ROUNDTRIP tiantong frames 7987 failures 0
+METRO_ROUNDTRIP lujiazui frames 2243 failures 0
+METRO_ROUNDTRIP yuyuan frames 5363 failures 0
+METRO_ROUNDTRIP pudong frames 3248 failures 0
+METRO_ROUNDTRIP pudong14 frames 5429 failures 0
+METRO_ROUNDTRIP lujiazui14 frames 7332 failures 0
+METRO_ROUNDTRIP nanjing frames 4733 failures 0
+PASS walk through physical concourse doorway
+PASS walk up onto the street
+PASS restored outdoor state on foot
+PASS continuous Tiantong street
+PASS continuous Tiantong street
+PASS continuous Tiantong street
+PASS continuous Tiantong street
+PASS continuous Tiantong street
+PASS continuous Tiantong street
+PASS continuous Tiantong street
+PASS continuous Tiantong street
+PASS continuous Tiantong street
+PASS continuous Tiantong street
+PASS continuous Tiantong street
+PASS continuous Tiantong street
+PASS approach from the mapped street
+PASS walk through physical concourse doorway
+PASS walk up onto the street
+PASS restored outdoor state on foot
+METRO_VISUAL tiantong-street 0 gl_compatibility (-1862.094, 1.78, -1094.533) (-1860.305, 1.42, -1087.859)
+METRO_VISUAL tiantong-platform 0 gl_compatibility (-1951.31, -36.32, -1081.06) (-1928.56, -36.41, -1081.68)
+METRO_VISUAL pudong14-street 0 gl_compatibility (1060.014, 1.78, -518.2361) (1062.265, 1.42, -511.7037)
+METRO_VISUAL pudong14-platform 0 gl_compatibility (1007.98, -31.32, -506.71) (985.23, -31.41, -507.33)
+a0f64e8ac5a55d5dfcf5c46c56e03fb4ed4640413eb7398257f6943914487c23  assets/models/metro/tiantong10.glb
+e24a3e223e244b933cbbbe48dedad17042402d4c510389b961c5f9dbfa4378c1  assets/models/metro/pudong1414.glb
+b9ddfe41b780473e1b34ac21cd8f30825e7009cb2ad316b86822c14e591e7db1  maps/chunks/-8_-5.scn
+Both station identities and geometry loaded. The photo comparison finds visible differences in floor gloss, lettering, screen door finish and entrance surroundings. Compatibility rendering logs a null material diagnostic. No device-level test.

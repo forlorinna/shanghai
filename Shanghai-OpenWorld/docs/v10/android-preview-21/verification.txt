@@ -1,0 +1,13 @@
+Godot 4.7.2 stable ARM64 Android development preview, 463240179 bytes
+PASS lib/arm64-v8a/libc++_shared.so: ARM64, V7-style compressed and extractable, 16 KiB ELF segments
+PASS lib/arm64-v8a/libgodot_android.so: ARM64, V7-style compressed and extractable, 16 KiB ELF segments
+PASS original release signature, Android 16 target, landscape, permission allowlist, renderer routes, ETC2 texture and 142 city scenes
+SHA256 c66c3b1d6b690bc18409b2081b3a9472d90912d7483fa519a873abf03845f1d7
+unzip -tq: pass
+aapt2 dump badging: pass
+apkanalyzer manifest print: pass
+zipalign -c -P 16 -v 4: pass
+Desktop Godot validation only for game behavior.
+List of devices attached
+Connected Android devices: 0
+GitHub public download full SHA256 matches: c66c3b1d6b690bc18409b2081b3a9472d90912d7483fa519a873abf03845f1d7

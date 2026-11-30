@@ -1,0 +1,441 @@
+{
+  "baseline": "ce4218ee259b8f3e928b32a129da8d6e26c437d9",
+  "branch": "v10/blueprint-rework",
+  "counts": {
+    "formal_vehicle_acceptance": 0,
+    "city_integrated_new_vehicles": 1,
+    "target_vehicles": 12,
+    "a_candidate_buildings": 0,
+    "shanghai_3dgs_km2": 0,
+    "implemented_playable_street_entrances": 7,
+    "in_game_open_street_entrances": 7
+  },
+  "state_values": [
+    "NOT_STARTED",
+    "RESEARCHED",
+    "MODELLED",
+    "INTEGRATED",
+    "ENGINE_VERIFIED",
+    "A_CANDIDATE",
+    "USER_ACCEPTED",
+    "BLOCKED"
+  ],
+  "assets": [
+    {
+      "asset_id": "A001",
+      "task": "金茂西裙楼、幕墙、入口",
+      "owner": "建筑队列 A",
+      "status": "ENGINE_VERIFIED",
+      "last_commit": "e934cf3891757d967ba33cc9bf334356717a63bb",
+      "dependencies": [
+        "WGS84 与西侧附属结构控制"
+      ],
+      "evidence": [
+        "assets/source_dossiers/A001-jinmao"
+      ],
+      "next_action": "配准真实相机后复验入口、幕墙与分层轮廓",
+      "failure_reason": "真实入口的可审计相机位姿、宽度及主要控制点仍不齐全",
+      "sources": [
+        "https://www.som.com/projects/jin-mao-tower/"
+      ],
+      "test_status": "已执行 Godot 运行与部件检查，A级未通过"
+    },
+    {
+      "asset_id": "A002",
+      "task": "环球金融中心曲面、贯通开口与裙楼",
+      "owner": "建筑队列 A",
+      "status": "ENGINE_VERIFIED",
+      "last_commit": "e934cf3891757d967ba33cc9bf334356717a63bb",
+      "dependencies": [
+        "建成方案立面与楼层截面"
+      ],
+      "evidence": [
+        "assets/source_dossiers/A002-swfc"
+      ],
+      "next_action": "完成地面入口实拍配准及幕墙近景校准",
+      "failure_reason": "真实裙楼入口、横向测量和同机位像素验收仍不足",
+      "sources": [
+        "https://www.kpf.com/project/shanghai-world-financial-center"
+      ],
+      "test_status": "GLB 射线与 Godot 绑定已验，A级未通过"
+    },
+    {
+      "asset_id": "A003",
+      "task": "上海中心",
+      "owner": "建筑队列 A",
+      "status": "RESEARCHED",
+      "last_commit": "ce4218ee259b8f3e928b32a129da8d6e26c437d9",
+      "dependencies": [],
+      "evidence": [],
+      "next_action": "从已获取的 Gensler 幕墙报告取关键高度截面后重建外壳",
+      "failure_reason": null,
+      "sources": [
+        "https://www.gensler.com/projects/shanghai-tower"
+      ],
+      "test_status": "未运行"
+    },
+    {
+      "asset_id": "A004",
+      "task": "东方明珠",
+      "owner": "建筑队列 A",
+      "status": "NOT_STARTED",
+      "last_commit": null,
+      "dependencies": [],
+      "evidence": [],
+      "next_action": "核实球体与支柱尺寸及观光层",
+      "failure_reason": null,
+      "sources": [],
+      "test_status": "未运行"
+    },
+    {
+      "asset_id": "A005",
+      "task": "震旦大厦",
+      "owner": "建筑队列 A",
+      "status": "NOT_STARTED",
+      "last_commit": null,
+      "dependencies": [],
+      "evidence": [],
+      "next_action": "记录实拍方位、玻璃材质与媒体立面",
+      "failure_reason": null,
+      "sources": [],
+      "test_status": "未运行"
+    },
+    {
+      "asset_id": "B001",
+      "task": "和平饭店相邻连续街段",
+      "owner": "城市队列 B",
+      "status": "RESEARCHED",
+      "last_commit": "ce4218ee259b8f3e928b32a129da8d6e26c437d9",
+      "dependencies": [],
+      "evidence": [],
+      "next_action": "从逐门牌资料确认相邻出入口和屋面",
+      "failure_reason": null,
+      "sources": [
+        "https://www.virtualshanghai.net/"
+      ],
+      "test_status": "未运行"
+    },
+    {
+      "asset_id": "B002",
+      "task": "外滩其他历史建筑",
+      "owner": "城市队列 B",
+      "status": "RESEARCHED",
+      "last_commit": "ce4218ee259b8f3e928b32a129da8d6e26c437d9",
+      "dependencies": [],
+      "evidence": [],
+      "next_action": "阅读门牌档案并建立各栋校准立面",
+      "failure_reason": null,
+      "sources": [
+        "https://www.virtualshanghai.net/"
+      ],
+      "test_status": "未运行"
+    },
+    {
+      "asset_id": "B003",
+      "task": "两岸普通街区、明珠环与道路",
+      "owner": "城市队列 B",
+      "status": "NOT_STARTED",
+      "last_commit": null,
+      "dependencies": [],
+      "evidence": [],
+      "next_action": "校核已建的人行连廊和道路交叉口",
+      "failure_reason": null,
+      "sources": [],
+      "test_status": "未运行"
+    },
+    {
+      "asset_id": "S005",
+      "task": "天潼路 3 号口",
+      "owner": "地铁队列 C",
+      "status": "ENGINE_VERIFIED",
+      "last_commit": "47cc892e1aaf7c3fe8762cf8ebfec4aac7982348",
+      "dependencies": [
+        "OSM 与公开乘客区域参考"
+      ],
+      "evidence": [
+        "tests/metro_hard_reset.gd"
+      ],
+      "next_action": "验证双向实体站台和连续乘坐，并进行真机检查",
+      "failure_reason": "地下公共路径含游戏化近似",
+      "sources": [
+        "maps/transport_v9.json"
+      ],
+      "test_status": "地面—站厅双向往返通过，视觉待审"
+    },
+    {
+      "asset_id": "S006",
+      "task": "浦东南路 14 号线 2 号口",
+      "owner": "地铁队列 C",
+      "status": "ENGINE_VERIFIED",
+      "last_commit": "47cc892e1aaf7c3fe8762cf8ebfec4aac7982348",
+      "dependencies": [
+        "OSM 与公开乘客区域参考"
+      ],
+      "evidence": [
+        "tests/metro_hard_reset.gd"
+      ],
+      "next_action": "验证双向实体站台和连续乘坐，并进行真机检查",
+      "failure_reason": "地下公共路径含游戏化近似",
+      "sources": [
+        "maps/transport_v9.json"
+      ],
+      "test_status": "地面—站厅双向往返通过，视觉待审"
+    },
+    {
+      "asset_id": "C001",
+      "task": "Hyundai IONIQ 5 常规城市车与车流",
+      "owner": "车辆队列 D",
+      "status": "ENGINE_VERIFIED",
+      "last_commit": "4cf7a946424aeb9f83a205d67d768b23dd97da4b",
+      "dependencies": [
+        "Blender 5 母版"
+      ],
+      "evidence": [
+        "assets/source_dossiers/C001-ioniq5/sources.csv",
+        "docs/v10/ioniq-city-runtime.jpg",
+        "docs/v10/ioniq-city-runtime.txt"
+      ],
+      "next_action": "改善座舱近景、追加其余门动画和 Android 驾驶",
+      "failure_reason": "参考照片机位与车内造型未达到正式验收",
+      "sources": [
+        "https://www.hyundai.news/eu/models/electrified/ioniq-5/press-kit.html"
+      ],
+      "test_status": "普通游戏购买、仪表、驾驶、存档及车流通过"
+    },
+    {
+      "asset_id": "C002",
+      "task": "Tesla Model 3 2017",
+      "owner": "车辆队列 D",
+      "status": "RESEARCHED",
+      "last_commit": "82bafc4522bb8a35c294d4c896c73e0394ebbf3f",
+      "dependencies": [
+        "厂家轴距与版本核实"
+      ],
+      "evidence": [
+        "assets/source_dossiers/C002-model3/import-audit.json"
+      ],
+      "next_action": "按 Tesla 已公布 2.875 米轴距移动轮轴与修正轮拱，再接驾驶",
+      "failure_reason": null,
+      "sources": [
+        "assets/source_dossiers/C002-model3/README.md"
+      ],
+      "test_status": "Blender 5 实际打开并导出检查模型"
+    },
+    {
+      "asset_id": "C003",
+      "task": "Model Y",
+      "owner": "车辆队列 D",
+      "status": "NOT_STARTED",
+      "last_commit": null,
+      "dependencies": [],
+      "evidence": [],
+      "next_action": "核查具体年款、厂家技术尺寸和单模型再分发许可",
+      "failure_reason": null,
+      "sources": [],
+      "test_status": "未运行"
+    },
+    {
+      "asset_id": "C004",
+      "task": "小米 SU7",
+      "owner": "车辆队列 D",
+      "status": "NOT_STARTED",
+      "last_commit": null,
+      "dependencies": [],
+      "evidence": [],
+      "next_action": "核查具体年款、厂家技术尺寸和单模型再分发许可",
+      "failure_reason": null,
+      "sources": [],
+      "test_status": "未运行"
+    },
+    {
+      "asset_id": "C005",
+      "task": "比亚迪汉",
+      "owner": "车辆队列 D",
+      "status": "NOT_STARTED",
+      "last_commit": null,
+      "dependencies": [],
+      "evidence": [],
+      "next_action": "核查具体年款、厂家技术尺寸和单模型再分发许可",
+      "failure_reason": null,
+      "sources": [],
+      "test_status": "未运行"
+    },
+    {
+      "asset_id": "C006",
+      "task": "保时捷 911",
+      "owner": "车辆队列 D",
+      "status": "NOT_STARTED",
+      "last_commit": null,
+      "dependencies": [],
+      "evidence": [],
+      "next_action": "核查具体年款、厂家技术尺寸和单模型再分发许可",
+      "failure_reason": null,
+      "sources": [],
+      "test_status": "未运行"
+    },
+    {
+      "asset_id": "C007",
+      "task": "奔驰 S 级",
+      "owner": "车辆队列 D",
+      "status": "NOT_STARTED",
+      "last_commit": null,
+      "dependencies": [],
+      "evidence": [],
+      "next_action": "核查具体年款、厂家技术尺寸和单模型再分发许可",
+      "failure_reason": null,
+      "sources": [],
+      "test_status": "未运行"
+    },
+    {
+      "asset_id": "C008",
+      "task": "宝马 7 系",
+      "owner": "车辆队列 D",
+      "status": "NOT_STARTED",
+      "last_commit": null,
+      "dependencies": [],
+      "evidence": [],
+      "next_action": "核查具体年款、厂家技术尺寸和单模型再分发许可",
+      "failure_reason": null,
+      "sources": [],
+      "test_status": "未运行"
+    },
+    {
+      "asset_id": "C009",
+      "task": "奥迪 A8",
+      "owner": "车辆队列 D",
+      "status": "NOT_STARTED",
+      "last_commit": null,
+      "dependencies": [],
+      "evidence": [],
+      "next_action": "核查具体年款、厂家技术尺寸和单模型再分发许可",
+      "failure_reason": null,
+      "sources": [],
+      "test_status": "未运行"
+    },
+    {
+      "asset_id": "C010",
+      "task": "揽胜",
+      "owner": "车辆队列 D",
+      "status": "NOT_STARTED",
+      "last_commit": null,
+      "dependencies": [],
+      "evidence": [],
+      "next_action": "核查具体年款、厂家技术尺寸和单模型再分发许可",
+      "failure_reason": null,
+      "sources": [],
+      "test_status": "未运行"
+    },
+    {
+      "asset_id": "C011",
+      "task": "埃尔法",
+      "owner": "车辆队列 D",
+      "status": "NOT_STARTED",
+      "last_commit": null,
+      "dependencies": [],
+      "evidence": [],
+      "next_action": "核查具体年款、厂家技术尺寸和单模型再分发许可",
+      "failure_reason": null,
+      "sources": [],
+      "test_status": "未运行"
+    },
+    {
+      "asset_id": "C012",
+      "task": "上海出租车",
+      "owner": "车辆队列 D",
+      "status": "NOT_STARTED",
+      "last_commit": null,
+      "dependencies": [],
+      "evidence": [],
+      "next_action": "核查具体年款、厂家技术尺寸和单模型再分发许可",
+      "failure_reason": null,
+      "sources": [],
+      "test_status": "未运行"
+    },
+    {
+      "asset_id": "E001",
+      "task": "真实上海摄影测量与 3DGS",
+      "owner": "实景队列 E",
+      "status": "BLOCKED",
+      "last_commit": "ce4218ee259b8f3e928b32a129da8d6e26c437d9",
+      "dependencies": [
+        "合法重叠多视角影像和 GPU"
+      ],
+      "evidence": [
+        "docs/production_queue.md"
+      ],
+      "next_action": "取得附地理控制和可重发授权的采集资料后执行 SfM、训练和配准",
+      "failure_reason": "未取得同时满足地理目标与可离线重发的多视角数据",
+      "sources": [
+        "https://city-super.github.io/horizon-gs/",
+        "https://huggingface.co/datasets/jwwangchn/BONAI"
+      ],
+      "test_status": "上海实景覆盖 0 km²"
+    },
+    {
+      "asset_id": "F001",
+      "task": "ARM64 Android 开发预览",
+      "owner": "构建队列 F",
+      "status": "INTEGRATED",
+      "last_commit": "47cc892e1aaf7c3fe8762cf8ebfec4aac7982348",
+      "dependencies": [
+        "原签名",
+        "Godot 4.7.2"
+      ],
+      "evidence": [
+        "tools/build_v10_preview.sh"
+      ],
+      "next_action": "用原签名既有安装做覆盖升级与离线冷启动",
+      "failure_reason": "当前无 Android ADB 真机",
+      "sources": [],
+      "test_status": "桌面包结构检查通过，真机未测"
+    },
+    {
+      "asset_id": "F002",
+      "task": "高清资源分区",
+      "owner": "构建队列 F",
+      "status": "INTEGRATED",
+      "last_commit": "ce4218ee259b8f3e928b32a129da8d6e26c437d9",
+      "dependencies": [
+        "独立命名空间与签名"
+      ],
+      "evidence": [
+        "tests/offline_regions.gd"
+      ],
+      "next_action": "发布两份跨区高质量实物分卷并做 Android 导入和运行",
+      "failure_reason": "真实高清内容及 Android 存储导入未完成",
+      "sources": [],
+      "test_status": "桌面签名、损坏、回滚流程通过"
+    },
+    {
+      "asset_id": "F003",
+      "task": "Godot 全程运行录像",
+      "owner": "证据队列 F",
+      "status": "INTEGRATED",
+      "last_commit": "ce4218ee259b8f3e928b32a129da8d6e26c437d9",
+      "dependencies": [],
+      "evidence": [],
+      "next_action": "补拍新入口和换乘，保留原视频并标记对应旧提交",
+      "failure_reason": null,
+      "sources": [],
+      "test_status": "V10 新资产影片未全部验证"
+    },
+    {
+      "asset_id": "F004",
+      "task": "V10 正式交付",
+      "owner": "发行队列 F",
+      "status": "BLOCKED",
+      "last_commit": "ce4218ee259b8f3e928b32a129da8d6e26c437d9",
+      "dependencies": [
+        "A级城市视觉",
+        "设备覆盖升级",
+        "真实数据",
+        "连续玩法验收"
+      ],
+      "evidence": [],
+      "next_action": "待前置资产、安装、用户视觉门槛验证完成",
+      "failure_reason": "核心视觉及安装门槛未完成",
+      "sources": [],
+      "test_status": "未运行"
+    }
+  ]
+}

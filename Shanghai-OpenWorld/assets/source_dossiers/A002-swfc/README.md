@@ -19,3 +19,9 @@ Blender 重新导入三档，回测记录 39,135、3,261、717 三角面和双�
 - [结构工程师 LERA](https://www.lera.com/shanghai-world-financial-center) · [OSM 塔体](https://www.openstreetmap.org/way/10691100) · [OSM 屋脊](https://www.openstreetmap.org/way/279942892) · [OSM 裙楼](https://www.openstreetmap.org/way/165591946)
 
 [来源、文档页码与参考文件校验值](sources.json) 随母版保留。原始剖面、节点及 KPF 照片只作参考。CTBUH 专文直下载返回 404，期刊预览返回 503，改用供应方可读取的原图。审阅的 SketchUp 候选模型为 521 面，授权和细节未满足本轮采用要求。[CAD 候选页](https://3dwarehouse.sketchup.com/model/4096102d-96d0-4097-8838-b23c58114d4c/Shanghai-World-Financial-Center)
+
+[Godot 桌面 Compatibility 实际冠部两面与屋面截图](../../../docs/v10/swfc-crown-runtime.jpg)。本机为 llvmpipe 软件绘制，截图不能用于手机帧率验收。
+
+[Godot 桌面城际、裙楼、黄昏与夜间对照](../../../docs/v10/swfc-city-runtime.jpg) · [实际相机参数](../../../docs/v10/swfc-cameras.json)。附近街景原资产仍有灰白块状体，裙楼近景还有单调幕墙段。照片级对照、专用夜景灯光和入口结构均待后续校验。
+
+[实际 Godot 同机位旧新对照](../../../docs/v10/swfc-godot-before-after.jpg) · [两帧的摄影参数](../../../docs/v10/swfc-comparison-camera.json)。在同一场景内替换成 `ce4218e` 的 SWFC GLB 和旧朝向，其他资产沿用当前开发构建。场景保持相同世界坐标、朝向目标、FOV、光照时间和渲染方式；对照仅针对单栋新旧模型。

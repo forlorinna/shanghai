@@ -18,3 +18,7 @@ blender --background --python tools/build_metro_hard_reset.py -- <isolated-outpu
 godot --headless --fixed-fps 60 --script res://tests/metro_hard_reset.gd -- return-approach tiantong street-recording street-seam
 godot --headless --fixed-fps 60 --script res://tests/metro_hard_reset.gd -- return-approach pudong14 street-recording
 ```
+
+## 游戏证据
+
+对照图每排左侧是 Kmchang28 现场照片，右侧是 Godot 4.7.2 Compatibility 软件绘制。从上到下为天潼路街口、天潼路站台、浦东南路 14 号线街口及站台。对照图中的参考照片经缩放，沿用 CC BY-SA 4.0。仅以相近取景作定性评估。地板光泽、屏蔽门饰面、字体、路面细节和街口尺度仍与实物有可见差异，目标画质未通过。测试实际走通两条新通道，天潼路还从原世界跨过分块接缝。不剪辑的整段录像仍待交付。[照片与游戏对照](../../../docs/v10/metro-street-and-platform-review.jpg) · [Godot 日志](../../../docs/v10/metro-access-runtime.txt)
