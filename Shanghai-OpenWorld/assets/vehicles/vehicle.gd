@@ -53,6 +53,11 @@ var door: Node3D
 var door_timer := 0.0
 var light: SpotLight3D
 var plate_light: OmniLight3D
+var range_rover_middle: Node3D
+var range_rover_mid_door: Node3D
+var range_rover_mid_steering: Node3D
+var range_rover_mid_hubs: Array[Node3D] = []
+var range_rover_mid_wheels: Array[Node3D] = []
 var cooldown := 0.0
 var surface_clock := 0.0
 var engine: AudioStreamPlayer3D
@@ -64,7 +69,7 @@ func create(context, model: int, color: Color, is_traffic := false, stripped := 
 	variant = clampi(model, 0, TYPES.size() - 1)
 	paint = RangeRover.FINISH if variant == RANGE_ROVER_SPORT else color
 	if variant == RANGE_ROVER_SPORT:
-		plate_text = RangeRover.NUMBER
+		plate_text = context.next_ordinary_plate(0) if is_traffic else RangeRover.NUMBER
 	size = SIZES[variant]
 	collision_layer = 4 if not is_traffic else 8
 	collision_mask = 1 | 4 | 8
@@ -116,6 +121,10 @@ func create(context, model: int, color: Color, is_traffic := false, stripped := 
 		engine.bus = &"Effects"
 		engine.volume_db = -16
 		add_child(engine)
+
+func _process(_delta: float) -> void:
+	if is_instance_valid(range_rover_middle):
+		RangeRover.update_visible_lod(self)
 
 func expected_model_path() -> String:
 	var suffix := "_traffic.glb" if collision_layer == 8 else "_near.glb"

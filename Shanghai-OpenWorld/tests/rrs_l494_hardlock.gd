@@ -34,7 +34,7 @@ func _run() -> void:
 		quit(1)
 		return
 	check(car.wheels.size()==4 and absf(absf(car.wheel_rest[0].z-car.wheel_rest[2].z)-2.92354)<.02,"wheel pivots and measured wheelbase")
-	var plates: Array[Node] = car.shell.find_children("*0F016*","MeshInstance3D",true,false)
+	var plates: Array[Node] = car.shell.get_node("ImportedBody").find_children("*0F016*","MeshInstance3D",true,false)
 	check(plates.size()==2 and car.plate_text=="沪B0F016","both vehicle meshes bear the exact scripted fictional plate")
 	for ev in game.cars:
 		if ev.variant in [Car.IONIQ_5,Car.MODEL_3]:

@@ -121,7 +121,7 @@
       "collision": "vehicle shared bevel collision hull",
       "scene_prefix": "/root/Shanghai/*/ImportedBody",
       "resource_pack": "base",
-      "player_acceptance": "FAIL_PENDING_REVIEW",
+      "player_acceptance": "FAIL",
       "stable_id": "RRS_L494_2015_BLACK"
     },
     "S004-tiantong-exit3": {
@@ -205,6 +205,33 @@
       "resource_pack": "base",
       "player_acceptance": "APPROVED_GEOMETRY_ONLY",
       "stable_id": "A003"
+    }
+  },
+  "l494_exterior_rebuild_candidate": {
+    "stable_id": "RRS_L494_2015_BLACK",
+    "status": "FAIL",
+    "public_apk_build": 24,
+    "public_apk_asset_revision": "R24 legacy exterior",
+    "exterior_in_public_apk": false,
+    "new_master": "assets/models/source_blend/vehicles/rrs_l494_exterior.blend",
+    "new_master_sha256": "882e56f6051c15a3f128d92bd420a8ab4c665a34ca4f75ecef4b8be5c621a33a",
+    "evidence": "docs/v10/l494-exterior/README.md",
+    "lods": {
+      "near": {
+        "path": "assets/vehicles/models/rrs_l494_v10_near.glb",
+        "sha256": "948e6df093facba6da9acdc5ed125f4976ff8c2c7a87f2a62813dfa62bc3fed5",
+        "triangle_total": 134017
+      },
+      "middle": {
+        "path": "assets/vehicles/models/rrs_l494_v10_middle.glb",
+        "sha256": "5d0f98e23f2f2ba1a1f60dd29b52a66674169a7f95180f80acdfd3edf06bdecc",
+        "triangle_total": 99340
+      },
+      "traffic": {
+        "path": "assets/vehicles/models/rrs_l494_v10_traffic.glb",
+        "sha256": "b6110e75eecf46666a1da54c7e23e35dfdb00924992dfd16eaab76e9bc646096",
+        "triangle_total": 60359
+      }
     }
   }
 }

@@ -26,6 +26,10 @@ static func mount_body(car, packed: PackedScene, traffic: bool, longitudinal_sca
 		car.door_closed = car.driver_door.basis
 	if is_instance_valid(car.cabin_wheel):
 		car.cabin_wheel_rest = car.cabin_wheel.basis
+	bind_finishes(car,body,traffic)
+	return body
+
+static func bind_finishes(car, body: Node3D, traffic: bool) -> void:
 	for mesh: MeshInstance3D in body.find_children("*","MeshInstance3D",true,false):
 		if traffic:
 			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -49,7 +53,6 @@ static func mount_body(car, packed: PackedScene, traffic: bool, longitudinal_sca
 				var signal_mat := original.duplicate() as BaseMaterial3D
 				mesh.set_surface_override_material(i,signal_mat)
 				car.indicator_materials.append([signal_mat,tag.contains("left")])
-	return body
 
 static func position_in(part: Node3D, container: Node3D) -> Vector3:
 	var at := Vector3.ZERO

@@ -81,12 +81,13 @@ static func mount(car, traffic: bool) -> bool:
 static func repaint(car) -> void:
 	if car.sedan_paint == null:
 		car.sedan_paint = StandardMaterial3D.new()
-		car.sedan_paint.metallic = .61
+		var rover: bool = car.variant == car.RANGE_ROVER_SPORT
+		car.sedan_paint.metallic = .43 if rover else .61
 		car.sedan_paint.clearcoat_enabled = true
 		car.sedan_paint.clearcoat = .83
-		car.sedan_paint.clearcoat_roughness = .16
+		car.sedan_paint.clearcoat_roughness = .11 if rover else .16
 	car.sedan_paint.albedo_color = car.paint
-	car.sedan_paint.roughness = lerpf(.3, .53, (100.0-car.integrity)*.01)
+	car.sedan_paint.roughness = lerpf(.21 if car.variant == car.RANGE_ROVER_SPORT else .30, .53, (100.0-car.integrity)*.01)
 	for panel in car.body_panels:
 		panel.material_override = car.sedan_paint
 	for binding: Array in car.paint_surfaces:

@@ -1,0 +1,72 @@
+
+l494_exterior_runtime
+EXTERIOR PASS normal start binds a new high LOD
+EXTERIOR PASS driving LOD is a separate packed scene
+EXTERIOR PASS appearance scene is populated: res://assets/vehicles/models/rrs_l494_v10_near.glb
+EXTERIOR PASS two physical owner plates: res://assets/vehicles/models/rrs_l494_v10_near.glb
+EXTERIOR PASS appearance scene is populated: res://assets/vehicles/models/rrs_l494_v10_middle.glb
+EXTERIOR PASS two physical owner plates: res://assets/vehicles/models/rrs_l494_v10_middle.glb
+EXTERIOR PASS third-person renders middle
+EXTERIOR PASS middle wheel rotation follows driving rig
+EXTERIOR PASS diagnostics reports actual visible LOD
+EXTERIOR PASS first-person restores high LOD
+EXTERIOR PASS low traffic model avoids reusing owner's plate
+EXTERIOR PASS traffic hides fixed number on Front game plate 沪B0F016
+EXTERIOR PASS traffic hides fixed number on Rear game plate 沪B0F016
+L494_EXTERIOR_RESULT 0
+
+r24_game_diagnostics
+R24 PASS diagnostic page accessible before a save
+R24 PASS title routes through normal starting vehicle selection
+R24 PASS normal new game selects the black L494
+R24 PASS game parked the selected vehicle before driving
+R24 PASS actual game vehicle scene and visible mesh paths correspond to the stable model ID
+R24 PASS build, map and pack diagnostics surfaced
+R24 PASS normal phone opens My Vehicles
+R24 PASS normal garage offers recovery without clearing save
+R24 PASS unique new local L494 keeps fixed number
+R24 PASS new save stores ID and compatible legacy numeric value
+R24 PASS writes isolated legacy save fixture
+R24 PASS Continue restores old numeric ID without deleting the save
+R24 PASS diagnostic export uses the ordinary settings screen action
+R24 PASS export contains actual selected model, stable ID and path
+R24 PASS class 0 has its physical plate count
+R24 PASS class 4 has its physical plate count
+R24 PASS bus uses larger rear plate
+R24 PASS class 5 has its physical plate count
+R24 PASS class 6 has its physical plate count
+R24 PASS class 7 has its physical plate count
+R24 PASS class 8 has its physical plate count
+R24_DIAGNOSTICS_RESULT 0
+
+rrs_l494_hardlock
+PASS unlocked in the standard starting garage
+PASS fixed fictional plate has one car even after repeated garage requests
+PASS normal garage references independent early L494 GLB
+PASS wheel pivots and measured wheelbase
+PASS both vehicle meshes bear the exact scripted fictional plate
+PASS two fictional green EV plates
+PASS two fictional green EV plates
+PASS walk to door and enter with normal vehicle action
+PASS left driver door physical hinge
+PASS ordinary first-person driver camera
+PASS surface driving moves functional speed display
+PASS save and continue retain vehicle and exact plate string
+L494_RESULT 0
+
+waibaidu_street_drive
+PASS bridge road-to-road model 9 reverse false trial 0 frames 1513
+PASS bridge road-to-road model 9 reverse false trial 1 frames 1514
+PASS stopped on approach then resumed model 9 reverse false
+PASS bridge road-to-road model 9 reverse false trial 2 frames 1513
+PASS bridge road-to-road model 9 reverse true trial 0 frames 1513
+PASS bridge road-to-road model 9 reverse true trial 1 frames 1513
+PASS stopped on approach then resumed model 9 reverse true
+PASS bridge road-to-road model 9 reverse true trial 2 frames 1512
+WAIBAIDU_DRIVE_RESULT failures 0 attempts 6
+
+Actual record positions and speed
+L494_RECORD_READY ring
+L494_CAPTURE_MOVING ring (-176.6306, -0.013058, -507.9231) speed 6.37197742471236
+L494_RECORD_READY bridge
+L494_CAPTURE_MOVING bridge (-1177.001, 3.705578, -992.7712) speed 6.25478853797894

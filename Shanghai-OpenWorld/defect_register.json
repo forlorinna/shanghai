@@ -133,6 +133,16 @@
       "player_acceptance": "OPEN",
       "evidence": "docs/v10/l494-city-runtime.txt",
       "next_step": "玩家外观复核、实体隧道及 Android 实测"
+    },
+    {
+      "id": "RRS-L494-EXTERIOR-REBUILD",
+      "priority": "P0",
+      "reported": "玩家再次否决黑色 L494 外观，要求依据实际图纸 1:1 复刻。",
+      "current_evidence": "原厂尺寸页、厂方救援线图、维修手册公开尺寸页、官方通报及实拍已经核对。试制新外壳保持未验收，量产外表面 CAD 尚未取得。",
+      "engineering_status": "PARTIAL",
+      "player_acceptance": "FAIL",
+      "evidence": "docs/v10/l494-exterior/README.md",
+      "next_step": "找到可合法使用的同年款量产外表面 CAD 或经标定整车扫描后，按表面公差重新验收。"
     }
   ],
   "r24_player_acceptance": {
@@ -146,7 +156,8 @@
     "IFC-MALL": "FAIL",
     "CITY-PALETTE": "FAIL",
     "RUNTIME-PACK": "FAIL",
-    "RRS-DISCOVERY": "NOT_TESTED"
+    "RRS-DISCOVERY": "NOT_TESTED",
+    "RRS-L494-EXTERIOR-REBUILD": "FAIL"
   },
   "r24_player_notes": {
     "RRS": "玩家已找到车辆，外观验收已撤销。",

@@ -55,6 +55,9 @@ static func inspect(game) -> Dictionary:
 
 static func _vehicle(car) -> Dictionary:
 	var body := car.shell.get_node_or_null("ImportedBody") as Node3D
+	var actual := body
+	if is_instance_valid(car.range_rover_middle) and car.range_rover_middle.visible:
+		actual = car.range_rover_middle
 	var mesh_paths := {}
 	var surfaces := {}
 	for item: MeshInstance3D in car.shell.find_children("*", "MeshInstance3D", true, false):
@@ -75,7 +78,9 @@ static func _vehicle(car) -> Dictionary:
 			surfaces[str(info)] = info
 	var expected: bool = car.variant != Car.TYPES.find("motorcycle")
 	var traffic = car.collision_layer == 8
-	return {"id":Car.TYPES[car.variant], "legacy_index":car.variant, "lod":"traffic" if traffic else "near",
+	var selected_lod := "traffic" if traffic else ("middle" if actual != body else "near")
+	return {"id":Car.TYPES[car.variant], "legacy_index":car.variant, "lod":selected_lod,
+		"visible_scene":actual.scene_file_path if actual else "",
 		"expected_mesh":car.expected_model_path(), "scene":body.scene_file_path if body else "",
 		"fallback":expected and (body == null or body.scene_file_path != car.expected_model_path()),
 		"mesh_paths":mesh_paths.keys(), "materials":surfaces.values()}

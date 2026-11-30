@@ -1,0 +1,74 @@
+{
+  "sources": [
+    {
+      "kind": "OEM visual geometry and production dimensions",
+      "url": "https://cdn.dealereprocess.org/cdn/brochures/landrover/2015-range-rover-sport.pdf",
+      "locator": "Printed pg 60, PDF pg 62; HSE shown separately on pp 24–25",
+      "access": "Public manufacturer brochure via dealer mirror",
+      "constraint": "Global dimensions, axle cross-check, front/rear/side/top projections. Page imagery is not full production CAD."
+    },
+    {
+      "kind": "OEM press references",
+      "url": "https://media.jlr.com/range-rover/image-packs/2015-model-year-range-rover-and-range-rover-sport",
+      "access": "Public JLR newsroom",
+      "constraint": "Model year identification and styling."
+    },
+    {
+      "kind": "OEM early-generation line art",
+      "url": "https://www.landrover.be/content/dam/lrdx/pdfs/be/be-nl/LR-RR-Sport-Hybrid.pdf",
+      "sha256": "07344cd55fb03206667ea23f99c77467f3bae6cbabd711723b80b5e8712c6ec6",
+      "constraint": "Use the early outer silhouette and rear door seam only; the published rescue sheet is for the 2014 hybrid version."
+    },
+    {
+      "kind": "Workshop drawing sample",
+      "url": "https://www.epcatalogs.com/?ACT=32&uq=6185_34_5492&ut=land-rower-range-rover-sport-l494-set-of-manuals-and-diagrams-pdf.pdf",
+      "sha256": "bc942da951e4f4123252765f3a767b05d277d17e18ad52dd7c77774462d617de",
+      "locator": "Front End Body Dimensions E142496",
+      "constraint": "Fender front fixing span 1692.60 mm; middle fixing span 1765.80 mm. The published values are body-engineering mounting points, not width of the exterior panels. No exterior XYZ surfaces were supplied."
+    },
+    {
+      "kind": "JLR service bulletin with tailgate imagery",
+      "url": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10116935-9999.pdf",
+      "sha256": "bd6e13f8f33340823e642d690e2231a47c53b07badf2a1af27abbb6d80a55b78",
+      "constraint": "Applicable early L494 tailgate and D-pillar trim relation. The bulletin defers the full alignment specification to TOPIx."
+    },
+    {
+      "kind": "Independent daylight front photo",
+      "url": "https://commons.wikimedia.org/wiki/File:2015_Land_Rover_Range_Rover_Sport_HSE_3.0_Front.jpg",
+      "credit": "Vauxford",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "kind": "Independent daylight rear photo",
+      "url": "https://commons.wikimedia.org/wiki/File:2015_Land_Rover_Range_Rover_Sport_HSE_3.0_Rear.jpg",
+      "credit": "Vauxford",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "kind": "Public walkaround",
+      "url": "https://vimeo.com/1036514829",
+      "credit": "Mecum Auctions",
+      "access": "Public Vimeo playback; nine stills sampled locally",
+      "constraint": "Confirm stance and pullback around the corners. Source stills are not distributed."
+    },
+    {
+      "kind": "Chinese small vehicle plate standard",
+      "url": "https://ywtb.mps.gov.cn/gabzh/portal/stdDetail/315218",
+      "constraint": "GA 36-2018 440×140 mm blue and white, physical plate retained with fictional internal identifier only."
+    }
+  ],
+  "vehicle": {
+    "year": 2015,
+    "generation": "L494",
+    "trim": "North America HSE LHD, 20in Style 520",
+    "wheelbase_m": 2.92354,
+    "front_track_m": 1.6891,
+    "rear_track_m": 1.68402,
+    "outside_mirrors_width_m": 2.21996,
+    "brochure_length_m": 4.8514,
+    "height_rails_m": 1.78054,
+    "height_antenna_m": 1.80086
+  },
+  "evaluation": "FAIL. Available drawings rule out arbitrary overall dimensions and establish some feature locations. Full production exterior CAD or calibrated 3D scans are unavailable.",
+  "photo_and_video_notes": "OEM imagery and playback stills used internally only. Photos on public board are credited with the source license. Camera pairing is approximate."
+}
