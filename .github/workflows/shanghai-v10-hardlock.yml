@@ -1,0 +1,31 @@
+name: Attach signed Shanghai Hard Lock preview
+on:
+  push:
+    branches: [delivery/v10-r24-development-preview-build24]
+    paths: [.github/workflows/shanghai-v10-hardlock.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify and publish development preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=v10-r24-development-preview-build24
+          apk=Shanghai-Skyline-V10-R24-ARM64-Development-Preview.apk
+          base="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA"
+          curl -fL --retry 3 --max-time 300 -o "$apk" "https://media.githubusercontent.com/media/$GITHUB_REPOSITORY/$GITHUB_SHA/$apk"
+          for path in SHA256SUMS pudong-a003.shpak bund-b018.shpak RELEASE_NOTES.md; do
+            curl -fL --retry 3 --max-time 120 -o "$path" "$base/$path"
+          done
+          sha256sum --check SHA256SUMS
+          unzip -tq "$apk"
+          if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target be7889f302b2e0edc6dedca07b11589d9a325dcc --title 'V10 R24 · ARM64 开发预览 24' --notes-file RELEASE_NOTES.md --prerelease
+          fi
+          gh release upload "$tag" "$apk" SHA256SUMS pudong-a003.shpak bund-b018.shpak --repo "$GITHUB_REPOSITORY"
