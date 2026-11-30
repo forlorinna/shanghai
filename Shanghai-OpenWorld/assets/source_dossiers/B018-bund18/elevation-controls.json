@@ -1,0 +1,30 @@
+{
+  "asset_id": "B018",
+  "address": "中山东一路18号",
+  "orientation": "黄浦江侧立面朝东，OSM端点法线指向 (0.99684, -0.07936) in Godot XZ",
+  "source_outline_id": "1196704498",
+  "facade_width_basis": "OSM line segment, approximately 29.96 m; not a survey",
+  "height_basis": "current game atlas 25.00 m roof apex; unconfirmed real height",
+  "photographic_control": "ScareCriterion12 2021 near-frontal (x 256–940, ground y 793, pediment apex y 129 in 1200x856 review image), Livelikerw 2014 and historic perspective elevation to corroborate feature layout",
+  "light_reference": "Kokaistudios completed 2004 design credits; warm wash placement is an authored approximation",
+  "river_façade_approximate_m": {
+    "ground_cornice_top": 4.75,
+    "ionic_base": 4.95,
+    "ionic_cap_top": 14.96,
+    "main_reveal_top": 15.12,
+    "upper_sill": 16.70,
+    "main_dentil_course": 19.81,
+    "main_cornice_top": 21.04,
+    "pediment_spring": 23.43,
+    "pediment_apex": 25.00
+  },
+  "river_façade_normalized_centerlines": {
+    "five_ground_openings": [0.127, 0.337, 0.500, 0.663, 0.873],
+    "two_ionic_shafts": [0.418, 0.582],
+    "three_central_window_stacks": [0.336, 0.500, 0.664],
+    "gallery_edges": [0.275, 0.725],
+    "shoulder_pediment_windows": [0.127, 0.873],
+    "top_pediment_edges": [0.225, 0.775]
+  },
+  "depth_status": "Entrance and colonnade depth inferred from shadows and oblique source. Rear/roof service layout not fully documented; does not represent real access."
+}

@@ -1,0 +1,10 @@
+asset_id,source_id,title,author,url,reference,download_sha256,license_or_status
+B018,archive,《上海外滩建筑群》八期,上海市城市建设档案馆,https://www.thepaper.cn/newsDetail_forward_25836221,建筑识别、五层山花、三段立面,,仅参考
+B018,history,Building Shanghai,Edward Denison、Guang Yu Ren,https://www.virtualshanghai.net/Asset/Source/bnBook_ID-1963_No-01.pdf,设计方、古典巨柱、粗石基座与山花,,仅参考
+B018,rehab,Bund 18 UNESCO awarded heritage renovation,Kokaistudios,https://www.kokaistudios.com/portfolio/bund-18.html,当代用途、照明及导视责任,,仅参考
+B018,owner,久事置业社会责任报告,上海久事置业有限公司,https://www.jiushizy.com.cn/images/2024%E5%B9%B4%E4%B9%85%E4%BA%8B%E7%BD%AE%E4%B8%9A%E7%A4%BE%E4%BC%9A%E8%B4%A3%E4%BB%BB%E6%8A%A5%E5%91%8A.pdf,PDF第22页，印刷15页，立面线描与照片,849b05a55166a2cd6a369d743c83436716cc12d3eb716a103dc3c59b16aa1ed6,仅参考
+B018,historic,渣打银行外观图纸,原作作者未核实，文章转载,https://www.sohu.com/a/622288756_672680,历史透视图校核山花、门洞、角窗和柱身,15b8d320020282dc7b56dcd0cf339242043449b692c160905419b92f46185c6a,仅参考
+B018,facade-2021,上海外滩麦加利银行旧址2021,ScareCriterion12,https://commons.wikimedia.org/wiki/File:上海外滩麦加利银行旧址2021.jpg,2021-06-18 近正面参考,3af726a49838806e5f02f6ccafa2d7dcafa9a3eadfa4d3bf5c03dec536155372,CC BY-SA 4.0，未引入照片
+B018,facade-2014,Chartered Bank Building The Bund,Livelikerw,https://commons.wikimedia.org/wiki/File:Chartered_Bank_Building_The_Bund.JPG,2014-01-14 斜视立面，檐口、座基和后退窗,6df559c24d7198abf95ddfb75e49aa34942d923b121678491162a29ff5aa6b50,CC BY-SA 3.0，未引入照片
+B018,map,OSM way 1196704498,OpenStreetMap contributors,https://www.openstreetmap.org/way/1196704498,地块轮廓及立面定位,,ODbL 1.0
+B018,warehouse,"Chartered Bank Building (No. 18, The Bund)",3D Warehouse 条目上传者,https://embed-3dwarehouse-classic.sketchup.com/model/6bcd752316f38d838c61fccf2b6e9b0/Chartered-Bank-Building-No-18-The-Bund-%E5%A4%96%E6%BB%A918%E5%8F%B7,再发行权未明确,,未采用

@@ -8,7 +8,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"tools"))
 from blender_landmarks import PALETTE, save_landmark
 
-from bund_v5_geometry import bank23, bund18
+from bund_v5_geometry import bank23
 from reality_v7_architecture import news17, bank24, office
 
 PALETTE.update({"BalconyPlaster":("b0a596",0.0,.8),"CitiMedia":("23395e",0.0,.62),"BlueTile":("4b595b",.02,.56),"AshlarEdge":("afa18d",0.0,.77),"GoldGlazing":("b5a16b",0.05,.18),"AuroraMedia":("413322",0.0,.43)})
@@ -233,6 +233,10 @@ def build():
         key=spec["key"]
         if selected and key not in selected:
             continue
+        if key == "bund18":
+            from build_v10_bund18 import build as build_bund18
+            build_bund18(assets)
+            continue
         def model(mesh):
             if key in ("asia_bund1","shanghai_club_bund2"):
                 from build_v92_bund_pair import asia, club
@@ -241,8 +245,8 @@ def build():
                 {"news17":news17,"bank24":bank24}[key](mesh,ring,spec["height"])
             elif key in ("citigroup","taiping"):
                 office(mesh,ring,spec["height"],key)
-            elif key in ("bank23","bund18"):
-                {"bank23":bank23,"bund18":bund18}[key](mesh,ring,spec["height"])
+            elif key == "bank23":
+                bank23(mesh,ring,spec["height"])
             elif key in ("ifc_south","ifc_north"):
                 tower(mesh,ring,spec["height"],0 if key=="ifc_south" else 4,key)
             elif key=="palace":

@@ -1,0 +1,23 @@
+Blender MCP 1.30.0 / Blender 4.3.2: baseline and material/relief corrective builds
+Godot 4.7.2 desktop Compatibility / Mesa llvmpipe / 830x560 / Reality map
+PASS street camera loaded Bund 18 near scene
+PASS baked public facade Plinth
+PASS baked public facade Limestone
+PASS baked public facade AshlarEdge
+PASS baked public facade GlassDark
+PASS baked public facade BronzeGate
+PASS baked public facade Bund18Relief
+PASS baked public facade DressedGranite
+PASS baked public facade NightWarm
+PASS baked public facade Roof
+PASS correct independent asset binding
+PASS modeled roof collision for player and flight
+PASS independent far scene is present in the loaded city
+BUND18_RESULT 0
+4ac60aa95400745de34a212ee7133adf197a286134ad0c7bfbee3efe7fbd13b9  assets/models/reality/bund18_near.glb
+40a3c35af9aca0e7af2ad5edf1843f1a17e056c8dfeab414b26e370410067f22  assets/models/reality/bund18_far.glb
+77f15daa85727a4356052e20151ab1ae0804494bcbead43173446e3c1c36159a  assets/models/source_blend/bund18.blend
+baseline bund18-street [-1166.46948242188, 1.75, -494.418762207031] [-1207.33996582031, 10.1999998092651, -491.165008544922] fov 57.0 hour 10.5
+final bund18-street [-1166.46948242188, 1.75, -494.418762207031] [-1207.33996582031, 10.1999998092651, -491.165008544922] fov 57.0 hour 10.5
+final bund18-entrance [-1198.86682128906, 1.75, -491.839569091797] [-1207.33996582031, 4.15000009536743, -491.165008544922] fov 57.0 hour 10.5
+final bund18-night [-1166.46948242188, 1.75, -494.418762207031] [-1207.33996582031, 10.1999998092651, -491.165008544922] fov 57.0 hour 20.0
