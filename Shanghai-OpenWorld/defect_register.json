@@ -1,0 +1,138 @@
+{
+  "repository": "forlorinna/shanghai",
+  "branch": "v10/blueprint-rework",
+  "baseline": "fb410aa1206d02bdc70911da1d44387700cfa93a",
+  "player_feedback_overrides_regressions": true,
+  "tickets": [
+    {
+      "id": "BRIDGE-DRIVE",
+      "priority": "P0",
+      "reported": "外白渡桥车上不去",
+      "current_evidence": "复现两侧引道接主桥处卡车，车道改为连续同网格呈现与碰撞。",
+      "engineering_status": "ENGINE_VERIFIED",
+      "player_acceptance": "OPEN",
+      "evidence": "docs/v10/waibaidu-bridge-test.txt",
+      "next_step": "手柄或触屏真机及人工路线验收"
+    },
+    {
+      "id": "ROAD-TREE",
+      "priority": "P0",
+      "reported": "道路被树阻断",
+      "current_evidence": "桥头回归范围外仍待实际碰撞审计。",
+      "engineering_status": "REPORTED",
+      "player_acceptance": "OPEN",
+      "evidence": "",
+      "next_step": "对已开放道路逐段扫掠并定位树干"
+    },
+    {
+      "id": "ROAD-BUILDING",
+      "priority": "P0",
+      "reported": "建筑侵入车道",
+      "current_evidence": "全图未通过玩家验收。",
+      "engineering_status": "REPORTED",
+      "player_acceptance": "OPEN",
+      "evidence": "",
+      "next_step": "落实首批树木和建筑净空定位"
+    },
+    {
+      "id": "RIVER-TUNNEL",
+      "priority": "P0",
+      "reported": "缺少连续驾驶的延安东路隧道",
+      "current_evidence": "当前交互过渡仍走世界坐标瞬移。",
+      "engineering_status": "REPRODUCED",
+      "player_acceptance": "OPEN",
+      "evidence": "scripts/main.gd",
+      "next_step": "按公开入口和现有 OSM 线形铺设实体所需坡道"
+    },
+    {
+      "id": "INTERIOR-LOCKED",
+      "priority": "P0",
+      "reported": "高层建筑未开放大厅",
+      "current_evidence": "核心楼入口和办公室内尚未连通。",
+      "engineering_status": "REPORTED",
+      "player_acceptance": "OPEN",
+      "evidence": "",
+      "next_step": "给首栋资产打通门洞及可返回的公共大厅"
+    },
+    {
+      "id": "LIFT-MISSING",
+      "priority": "P1",
+      "reported": "高层缺少可用电梯",
+      "current_evidence": "尚未交付完整实体移动平台和上层。",
+      "engineering_status": "REPORTED",
+      "player_acceptance": "OPEN",
+      "evidence": "",
+      "next_step": "实现连续轿厢参考系及楼层门联动"
+    },
+    {
+      "id": "BUND-BOX",
+      "priority": "P1",
+      "reported": "外滩背景多处方块楼",
+      "current_evidence": "外滩18号重做其独立入口、窗柱和屋顶，其他门牌继续逐栋。",
+      "engineering_status": "PARTIAL",
+      "player_acceptance": "OPEN",
+      "evidence": "assets/source_dossiers/B018-bund18/README.md",
+      "next_step": "复核全线清册及新地面录像"
+    },
+    {
+      "id": "BUND-COLOR",
+      "priority": "P1",
+      "reported": "外滩白模及颜色不符",
+      "current_evidence": "外滩18号更换石材和铜门，整条外滩未验。",
+      "engineering_status": "PARTIAL",
+      "player_acceptance": "OPEN",
+      "evidence": "docs/v10/bund18-runtime-comparison.jpg",
+      "next_step": "逐栋核对半径和LOD材质"
+    },
+    {
+      "id": "JINMAO-COLOR",
+      "priority": "P1",
+      "reported": "金茂材质及颜色不符合实物",
+      "current_evidence": "用户认可原几何，颜色单独验收。",
+      "engineering_status": "PARTIAL",
+      "player_acceptance": "OPEN",
+      "evidence": "assets/source_dossiers/A001-jinmao/README.md",
+      "next_step": "校准空气透视下冷银饰面，补实际真机角度"
+    },
+    {
+      "id": "MONUMENT-MISSING",
+      "priority": "P1",
+      "reported": "黄浦公园缺人民英雄纪念塔",
+      "current_evidence": "按现有公园定位建塔与广场，待现场背景区验收。",
+      "engineering_status": "ENGINE_VERIFIED",
+      "player_acceptance": "OPEN",
+      "evidence": "assets/source_dossiers/BH01-huangpu-memorial/README.md",
+      "next_step": "步道及真机视觉复核"
+    },
+    {
+      "id": "METRO-ENTRY",
+      "priority": "P1",
+      "reported": "街口外观封闭或不符实照",
+      "current_evidence": "浦东南路 L14 2 号口有独立新 BLEND，其他入口继续逐处。",
+      "engineering_status": "PARTIAL",
+      "player_acceptance": "OPEN",
+      "evidence": "docs/v10/pudong14-exit2/README.md",
+      "next_step": "补剩余六处照片重建及连续录像"
+    },
+    {
+      "id": "PLATE-WRONG",
+      "priority": "P1",
+      "reported": "车辆牌照类别及外观错误",
+      "current_evidence": "优先绑定两辆纯电车型和固定蓝牌路虎，其他车辆待校准。",
+      "engineering_status": "PARTIAL",
+      "player_acceptance": "OPEN",
+      "evidence": "assets/vehicles/plates_cn.gd",
+      "next_step": "检查全车池的类别和可读性"
+    },
+    {
+      "id": "RRS-2015",
+      "priority": "P1",
+      "reported": "缺少指定早期 L494",
+      "current_evidence": "正常车库和城市用车、内饰、固定蓝牌、驾驶、存档及双向桥梁已过桌面回归。",
+      "engineering_status": "ENGINE_VERIFIED",
+      "player_acceptance": "OPEN",
+      "evidence": "docs/v10/l494-city-runtime.txt",
+      "next_step": "玩家外观复核、实体隧道及 Android 实测"
+    }
+  ]
+}

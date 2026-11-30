@@ -80,7 +80,18 @@ with ZipFile(apk) as pack:
         transport = json.loads(pack.read("assets/maps/transport_v9.json"))
         assert transport["stations"]["tiantong"]["exit"]["ref"] == "3"
         assert transport["stations"]["pudong14"]["exit"]["ref"] == "2"
-        for model in ("ioniq5_v10", "ioniq5_v10_traffic", "swfc_mid"):
+        models = ["ioniq5_v10", "ioniq5_v10_traffic", "swfc_mid"]
+        if int(code) >= 22:
+            models += [
+                "model3_v10_near", "model3_v10_traffic",
+                "rrs_l494_v10_near", "rrs_l494_v10_traffic",
+                "huangpu_memorial_near", "huangpu_memorial_far",
+                "pudong14_exit2_near", "pudong14_exit2_far", "shanghai_mid",
+            ]
+            for script in ("assets/landmarks/waibaidu_road", "systems/huangpu_memorial",
+                           "assets/vehicles/rrs_l494_vehicle"):
+                assert any(name.startswith(f"assets/{script}.") for name in names), script
+        for model in models:
             assert any(f"/{model}.glb-" in name and name.endswith(".scn") for name in names), model
     for tile in reality["tiles"] + ["skyline"]:
         assert f"assets/maps/reality/{tile}.scn" in names, tile

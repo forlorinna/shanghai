@@ -20,12 +20,20 @@ version_code="$(sed -n 's/^version\/code=//p' "$root/export_presets.cfg" | head 
 [[ -f "$project/project.godot" && ! -f "$project/override.cfg" ]]
 mkdir -p "$(dirname "$output")"
 work="$(mktemp -d "$(dirname "$output")/.preview-build-XXXXXX")"
-trap 'rm -f "$work/export.apk" "$work/compat.apk" "$work/aligned.apk"; rmdir "$work"' EXIT
-export TMPDIR="$work"
+scratch="$work/export-scratch"
+mkdir "$scratch"
+trap 'rm -f "$work/export.apk" "$work/compat.apk" "$work/aligned.apk"; rmdir "$scratch" "$work"' EXIT
+export TMPDIR="$scratch"
 godot_version="$("$project/tools/godot.sh" --version | cut -d. -f1-4)"
 template="$project/tools/local/xdg/data/godot/export_templates/$godot_version/android_release.apk"
 "$project/tools/godot.sh" --headless --editor --import
-"$project/tools/godot.sh" --headless --export-release Android "$work/export.apk"
+# Godot Android 4.7 also creates hardcoded /tmp APKs. Keep that process on
+# the chosen build filesystem when an unprivileged mount namespace is available.
+if command -v bwrap >/dev/null && bwrap --bind / / --bind "$scratch" /tmp -- true 2>/dev/null; then
+    bwrap --bind / / --bind "$scratch" /tmp -- "$project/tools/godot.sh" --headless --export-release Android "$work/export.apk"
+else
+    "$project/tools/godot.sh" --headless --export-release Android "$work/export.apk"
+fi
 python3 "$root/tools/repack_android_compat.py" "$shell" "$work/export.apk" "$work/compat.apk" --version-code "$version_code" --template "$template"
 rm "$work/export.apk"
 "$ANDROID_BUILD_TOOLS/zipalign" -f -P 16 4 "$work/compat.apk" "$work/aligned.apk"

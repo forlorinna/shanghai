@@ -1,0 +1,50 @@
+{
+  "version_code": 22,
+  "version_name": "9.2.4",
+  "package": "com.shanghai.openworld",
+  "target_sdk": 36,
+  "abis": [
+    "arm64-v8a"
+  ],
+  "release_certificate_sha256": "f36fe2af0248aa4de1e7166b801a836632ed31a74eaa68c639565b11e018feea",
+  "android_device_test": "NOT_RUN_NO_ADB_DEVICE",
+  "apk": {
+    "file": "Shanghai-Skyline-V10-ARM64-HardLock-Preview.apk",
+    "bytes": 472647739,
+    "sha256": "c8d5d63ae556407b3311905e23bbbd6a94300fb058bf447822b9a0bbe4470c01"
+  },
+  "offline_preview_regions": [
+    {
+      "file": "bund-b018.shpak",
+      "bytes": 6060473,
+      "sha256": "c9229630f3e91e695d43bd934259162f38facbaf5b7c86fc191cf6bbe68bdc38"
+    },
+    {
+      "file": "pudong-a003.shpak",
+      "bytes": 1456025,
+      "sha256": "f691aaa0b56f50dcca574e0dd0beff215d56560df75f0bb9e186dcf01dca1e69"
+    }
+  ],
+  "runtime_asset_checks": {
+    "maps/chunks/-5_-4.scn": {
+      "sha256": "07b64b2e033f683edce2e091684d5cafa976da9e80310b0de6657cf6a1e1ff68",
+      "matches_source_tile": true
+    },
+    "maps/chunks/skyline.scn": {
+      "sha256": "fbbaf4785a93db420b7d46c94ba08ca77ff5bd97983cac66562c4229307a09e3",
+      "matches_source_tile": true
+    },
+    "maps/reality/skyline.scn": {
+      "sha256": "bbfc1d7a44afb77d630b10de53ef3b2198d6f6771b4870a5fba90ba3673fdcdf",
+      "matches_source_tile": true
+    },
+    "maps/reality/0_0.scn": {
+      "sha256": "bdfd91691d81b6422c77aebfbdbe57ecaa8041ce1974359a416d4e20b5fea8dd",
+      "matches_source_tile": true
+    },
+    "maps/reality/-5_-2.scn": {
+      "sha256": "9b2ce1da46ddec9909889a06695d9ee357cd77c70e4489bd3ce413310450c700",
+      "matches_source_tile": true
+    }
+  }
+}
