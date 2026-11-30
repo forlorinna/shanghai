@@ -1,5 +1,5 @@
 {
-  "version_code": 22,
+  "version_code": 23,
   "version_name": "9.2.4",
   "package": "com.shanghai.openworld",
   "target_sdk": 36,
@@ -11,7 +11,7 @@
   "apk": {
     "file": "Shanghai-Skyline-V10-ARM64-HardLock-Preview.apk",
     "bytes": 472647739,
-    "sha256": "c8d5d63ae556407b3311905e23bbbd6a94300fb058bf447822b9a0bbe4470c01"
+    "sha256": "f217eb0a188a697705ec7c23782cc1f03e958af098cd53f54d8d688bf0a5d8a7"
   },
   "offline_preview_regions": [
     {
@@ -46,5 +46,10 @@
       "sha256": "9b2ce1da46ddec9909889a06695d9ee357cd77c70e4489bd3ce413310450c700",
       "matches_source_tile": true
     }
+  },
+  "compiled_runtime_changes": {
+    "assets/assets/landmarks/landmarks.gdc": "96aba11f0a4a3d008a9d9c91188c80055dd157b02e18004219fdd5e71316f499",
+    "assets/assets/vehicles/vehicle.gdc": "874ab49737083eb42c10419305597d378f7d95addef634aa75840efa1ae9f4fc",
+    "assets/assets/landmarks/waibaidu_road.gdc": "adc03c577972d8c5e8ca2f4e81ce59b8666099259c7c685b8bc013135eb01512"
   }
 }

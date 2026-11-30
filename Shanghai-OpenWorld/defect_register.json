@@ -8,30 +8,30 @@
       "id": "BRIDGE-DRIVE",
       "priority": "P0",
       "reported": "外白渡桥车上不去",
-      "current_evidence": "预览 22 对应工程复测 36 趟出现 4 次外滩侧引道卡车。",
-      "engineering_status": "PARTIAL",
+      "current_evidence": "预览 22 的 4 次外滩侧卡车回归已复现并加底部碰撞倒角。两种桌面帧率加 L494 共 78 趟全过。",
+      "engineering_status": "ENGINE_VERIFIED",
       "player_acceptance": "OPEN",
-      "evidence": "docs/v10/waibaidu-preview22-repeat.txt",
-      "next_step": "修复坡道碰撞后重跑全部车型及真机验证"
+      "evidence": "docs/v10/waibaidu-preview23-regression.txt",
+      "next_step": "人工驾驶全程录像与 Android 真机验证"
     },
     {
       "id": "ROAD-TREE",
       "priority": "P0",
       "reported": "道路被树阻断",
-      "current_evidence": "桥头回归范围外仍待实际碰撞审计。",
-      "engineering_status": "REPORTED",
+      "current_evidence": "146 个树木与地面车道源图重叠候选，尚待运行时核验。",
+      "engineering_status": "SOURCE_AUDITED",
       "player_acceptance": "OPEN",
-      "evidence": "",
+      "evidence": "road_obstacles.csv",
       "next_step": "对已开放道路逐段扫掠并定位树干"
     },
     {
       "id": "ROAD-BUILDING",
       "priority": "P0",
       "reported": "建筑侵入车道",
-      "current_evidence": "全图未通过玩家验收。",
-      "engineering_status": "REPORTED",
+      "current_evidence": "235 个建筑与地面车道源图重叠候选，尚待运行时核验。",
+      "engineering_status": "SOURCE_AUDITED",
       "player_acceptance": "OPEN",
-      "evidence": "",
+      "evidence": "road_obstacles.csv",
       "next_step": "落实首批树木和建筑净空定位"
     },
     {

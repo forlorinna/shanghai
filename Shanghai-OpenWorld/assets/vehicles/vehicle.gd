@@ -70,10 +70,20 @@ func create(context, model: int, color: Color, is_traffic := false, stripped := 
 	floor_snap_length = 0.58
 	floor_max_angle = deg_to_rad(47)
 	var hit := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(size.x * 0.94, size.y * 0.74, size.z * 0.96)
+	# The lower bumper corners need clearance as the front of the car climbs a ramp.
+	# A sharp box corner can wedge against its first steep triangle.
+	var half := Vector3(size.x * .47, size.y * .37, size.z * .48)
+	var bevel := minf(.16, half.y * .33)
+	var points := PackedVector3Array()
+	for x in [-1.0, 1.0]:
+		for z in [-1.0, 1.0]:
+			points.append(Vector3(x * half.x, half.y, z * half.z))
+			points.append(Vector3(x * half.x, -half.y + bevel, z * half.z))
+			points.append(Vector3(x * (half.x - bevel), -half.y, z * (half.z - bevel)))
+	var shape := ConvexPolygonShape3D.new()
+	shape.points = points
 	hit.shape = shape
-	hit.position.y = shape.size.y * 0.5 + 0.014
+	hit.position.y = half.y + .014
 	add_child(hit)
 	add_child(shell)
 	match variant:
