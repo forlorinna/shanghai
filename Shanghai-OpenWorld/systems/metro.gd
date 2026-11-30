@@ -38,6 +38,9 @@ var underground_environment: Environment
 var rail_sound: AudioStreamWAV
 var stone_material: StandardMaterial3D
 var polished_granite: StandardMaterial3D
+var pudong14_floor: StandardMaterial3D
+var pudong14_glass: StandardMaterial3D
+var pudong14_mullions: StandardMaterial3D
 var nearby_passengers: Array[Node3D] = []
 var population_stop := ""
 var passenger_time := 0.0
@@ -62,6 +65,16 @@ func configure(owner_game: Node3D) -> void:
 	polished_granite.roughness_texture = preload("res://assets/runtime/textures/v7_granite_news_arm.jpg")
 	polished_granite.roughness = .30
 	polished_granite.normal_scale = .16
+	pudong14_floor = polished_granite.duplicate()
+	pudong14_floor.roughness = .21
+	pudong14_floor.metallic = 0.0
+	pudong14_floor.metallic_specular = .63
+	pudong14_floor.clearcoat_enabled = true
+	pudong14_floor.clearcoat = .25
+	pudong14_floor.clearcoat_roughness = .18
+	pudong14_glass = A.material(Color("#263338a6"),.02,.20)
+	pudong14_glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	pudong14_mullions = A.material(Color("#2f3536"),.48,.32)
 	network = game.world.transport
 	underground_environment = Environment.new()
 	underground_environment.background_mode = Environment.BG_COLOR
@@ -500,12 +513,18 @@ func _solid(parent: Node3D, at: Vector3, size: Vector3, layer := STATION_COLLISI
 	return body
 
 func _make_doors(parent: Node3D, asset: String, x: float, z: float, leaves: Array,
-		permit: bool) -> void:
+		permit: bool, pudong_glazing := false) -> void:
 	var opening := Node3D.new()
 	opening.position = Vector3(x, 0, z)
 	parent.add_child(opening)
 	for side in [-1.0, 1.0]:
 		var leaf := _prefab(opening, asset, Vector3(.482*side,0,0))
+		if pudong_glazing:
+			for pane: MeshInstance3D in leaf.find_children("*","MeshInstance3D",true,false):
+				if str(pane.name).ends_with("_glass"):
+					pane.set_surface_override_material(0,pudong14_glass)
+				elif str(pane.name).ends_with("_alloy"):
+					pane.set_surface_override_material(0,pudong14_mullions)
 		leaves.append([leaf, side, permit])
 	var barrier := _solid(opening, Vector3(0,1.08,0), Vector3(2.04,2.16,.11),
 		TRAIN_COLLISION if asset.begins_with("door") else STATION_COLLISION)
@@ -566,7 +585,7 @@ func _build_station(key: String, line: String) -> void:
 		if str(mesh.name).ends_with("_stone"):
 			mesh.set_surface_override_material(0, stone_material)
 		elif str(mesh.name).ends_with("_granite"):
-			mesh.set_surface_override_material(0, polished_granite)
+			mesh.set_surface_override_material(0, pudong14_floor if key == "pudong14" else polished_granite)
 	if key in ["tiantong","pudong14"]:
 		_platform_name_boards(root_node,key)
 	var end := _train_half(line)+2.5
@@ -609,7 +628,7 @@ func _build_station(key: String, line: String) -> void:
 	var screens := []
 	var door_end := int(_train_half(line))
 	for x in range(-door_end,door_end+1,5):
-		_make_doors(root_node,"screen"+line, x, -1.18, screens, true)
+		_make_doors(root_node,"screen"+line, x, -1.18, screens, true, key == "pudong14")
 	for x in range(-door_end-3,door_end+3,5):
 		_solid(root_node, Vector3(x+.5,1.25,-1.18), Vector3(2.92,2.5,.1))
 	for x in [-25,-15,-6,6,15,25]:

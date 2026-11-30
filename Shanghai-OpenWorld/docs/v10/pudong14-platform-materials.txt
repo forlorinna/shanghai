@@ -1,0 +1,2 @@
+METRO_ROUNDTRIP pudong14 frames 5358 failures 0
+METRO_VISUAL pudong14-platform 0 gl_compatibility (1007.98, -31.32, -506.71) (985.23, -31.41, -507.33)
