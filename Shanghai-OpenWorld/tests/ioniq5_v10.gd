@@ -29,6 +29,13 @@ func _shot(name: String) -> void:
 	_check(status==OK,"Godot captured " + name)
 
 func _run() -> void:
+	var model3 := "model3" in OS.get_cmdline_user_args()
+	var model_id := Car.MODEL_3 if model3 else Car.IONIQ_5
+	var model_name := "Model 3" if model3 else "IONIQ 5"
+	var price := 950 if model3 else 730
+	var axle := 2.875 if model3 else 3.0
+	var driver_eye := Car.Model3.DRIVER_EYE if model3 else Car.Ioniq.DRIVER_EYE
+	var prefix := "model3" if model3 else "ioniq"
 	seed(621052)
 	var game := Game.instantiate()
 	root.add_child(game)
@@ -37,22 +44,26 @@ func _run() -> void:
 	game.settings.traffic = false
 	game.apply_settings()
 	game.begin("free")
-	var car = game.cars[0]
-	_check(not game.sandbox and car.variant==Car.IONIQ_5, "regular city start parks an IONIQ 5")
-	game.money = 900
+	var parked: Array = game.cars.filter(func(candidate): return candidate.variant == model_id)
+	_check(not game.sandbox and parked.size()==1, "regular city start parks the " + model_name)
+	if parked.is_empty():
+		quit(1)
+		return
+	var car = parked[0]
+	game.money = 1200
 	game.ui.open("garage")
-	var purchase := _garage_button(game,"IONIQ 5")
-	_check(purchase!=null and purchase.text.contains("730"),"regular garage offers the IONIQ 5")
+	var purchase := _garage_button(game,model_name)
+	_check(purchase!=null and purchase.text.contains(str(price)),"regular garage offers the " + model_name)
 	if purchase != null:
 		purchase.pressed.emit()
-	_check(game.owned.has(Car.IONIQ_5) and game.money==170,"garage purchase stores the same vehicle index")
+	_check(game.owned.has(model_id) and game.money==1200-price,"garage purchase stores the same vehicle index")
 	game.ui.open("game")
 	var asset: Node = car.shell.get_node_or_null("ImportedBody")
-	_check(car.variant==7 and car.imported and asset!=null,"distinct IONIQ GLB instantiated by normal car spawning")
+	_check(car.variant==model_id and car.imported and asset!=null,"distinct licensed GLB instantiated by normal car spawning")
 	_check(car.wheels.size()==4 and car.wheel_spinning.size()==4,"four steering and rotation bindings")
 	if car.wheels.size()==4:
-		_check(absf(car.wheel_rest[0].z-car.wheel_rest[2].z) > 2.99 and absf(car.wheel_rest[0].z-car.wheel_rest[2].z) < 3.01,
-			"three-metre wheelbase in game space")
+		_check(absf(absf(car.wheel_rest[0].z-car.wheel_rest[2].z) - axle) < .01,
+			"calibrated wheelbase in game space")
 	if failed:
 		quit(1)
 		return
@@ -67,7 +78,7 @@ func _run() -> void:
 	game.still_photo = true
 	game.camera.global_position = car.to_global(Vector3(-4,1.85,3.9))
 	game.camera.look_at(car.global_position + Vector3.UP*.8)
-	await _shot("ioniq-open")
+	await _shot(prefix+"-open")
 	game.still_photo = false
 	car.steering = .5
 	car.animate_wheels(.1,2)
@@ -79,14 +90,14 @@ func _run() -> void:
 	game.camera_mode = 1
 	game.pitch = -.11
 	game._camera(0.1,true)
-	_check(game.camera.position.distance_to(car.shell.to_global(Car.Ioniq.DRIVER_EYE))<.15,
+	_check(game.camera.position.distance_to(car.shell.to_global(driver_eye))<.15,
 		"first person sits at the driver eye point")
 	game.still_photo = true
 	game.set_physics_process(false)
-	await _shot("ioniq-cockpit")
+	await _shot(prefix+"-cockpit")
 	game.camera.global_position = car.to_global(Vector3(0,1.37,.94))
 	game.camera.look_at(car.to_global(Vector3(0,1.01,-.72)))
-	await _shot("ioniq-cabin-center")
+	await _shot(prefix+"-cabin-center")
 	game.set_physics_process(true)
 	game.still_photo = false
 	game.ui.show()
@@ -114,7 +125,7 @@ func _run() -> void:
 	Input.action_release("handbrake")
 	game.save_game(false)
 	game.begin("continue")
-	_check(game.driving!=null and game.driving.variant==Car.IONIQ_5 and game.owned.has(Car.IONIQ_5),
+	_check(game.driving!=null and game.driving.variant==model_id and game.owned.has(model_id),
 		"continue restores the purchased and currently driven city car")
 	game.press_action("vehicle")
 	_check(game.driving==null,"exits via normal vehicle action")
@@ -126,9 +137,9 @@ func _run() -> void:
 		game.streets._spawn(game.focus(),24,false)
 		for entry: Dictionary in game.streets.traffic:
 			var actor = entry.node
-			if actor.variant == Car.IONIQ_5:
+			if actor.variant == model_id:
 				var model: Node = actor.shell.get_node_or_null("ImportedBody")
-				traffic_lod_found = model != null and model.scene_file_path.ends_with("ioniq5_v10_traffic.glb")
+				traffic_lod_found = model != null and model.scene_file_path.ends_with(("model3" if model3 else "ioniq5")+"_v10_traffic.glb")
 				break
 		if traffic_lod_found:
 			break
@@ -136,5 +147,5 @@ func _run() -> void:
 			entry.node.queue_free()
 		game.streets.traffic.clear()
 	_check(traffic_lod_found,"normal city AI generation mounts the independent traffic GLB")
-	print("IONIQ_RESULT ",failed)
+	print("VEHICLE_RESULT ",model_name," ",failed)
 	quit(1 if failed else 0)

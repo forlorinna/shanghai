@@ -10,9 +10,9 @@ const MUTED := Color("#a6bdc3")
 const HONEY := Color("#efba87")
 const AQUA := Color("#a0dfd7")
 const DARK := Color("#101923")
-const MODEL_ZH := ["轿车", "SUV", "跑车", "出租车", "公交车", "摩托车", "警车", "IONIQ 5"]
-const MODEL_EN := ["Sedan", "SUV", "Sports car", "Taxi", "Bus", "Motorcycle", "Police", "IONIQ 5"]
-const PRICE := [0, 320, 740, 210, 650, 235, 999, 730]
+const MODEL_ZH := ["轿车", "SUV", "跑车", "出租车", "公交车", "摩托车", "警车", "IONIQ 5", "Model 3"]
+const MODEL_EN := ["Sedan", "SUV", "Sports car", "Taxi", "Bus", "Motorcycle", "Police", "IONIQ 5", "Model 3"]
+const PRICE := [0, 320, 740, 210, 650, 235, 999, 730, 950]
 var game
 var screen := ""
 var layer_root: Control
@@ -863,7 +863,7 @@ func _garage() -> void:
 	var col := _card(t("车库与收藏", "Garage & collection"), func(): open("phone"))
 	col.add_child(_label(t("余额  ", "Balance  ") + "¥%s" % game.money, 16, AQUA))
 	var list := _scroll(col)
-	for i: int in [0,1,2,3,4,5,Car.IONIQ_5]:
+	for i: int in [0,1,2,3,4,5,Car.IONIQ_5,Car.MODEL_3]:
 		var name := t(MODEL_ZH[i], MODEL_EN[i])
 		var owned: bool = game.owned.has(i) or game.sandbox
 		var text := name + t("   召唤", "   Summon") if owned else name + "   ¥%s" % PRICE[i]

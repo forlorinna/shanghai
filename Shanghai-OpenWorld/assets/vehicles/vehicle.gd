@@ -4,14 +4,16 @@ const A = preload("res://scripts/art.gd")
 const Imported = preload("res://assets/vehicles/imported_vehicle.gd")
 const Art = preload("res://assets/vehicles/vehicle_art.gd")
 const Ioniq = preload("res://assets/vehicles/ioniq5_vehicle.gd")
+const Model3 = preload("res://assets/vehicles/model3_vehicle.gd")
 const IONIQ_5 := 7
-const TYPES := ["sedan", "suv", "sports", "taxi", "bus", "motorcycle", "police", "ioniq5"]
+const MODEL_3 := 8
+const TYPES := ["sedan", "suv", "sports", "taxi", "bus", "motorcycle", "police", "ioniq5", "model3"]
 const SIZES := [
 	Vector3(1.82, 1.46, 4.40), Vector3(2.02, 1.92, 4.64), Vector3(1.98, 1.25, 4.30),
 	Vector3(1.84, 1.53, 4.43), Vector3(2.62, 3.18, 9.2), Vector3(0.67, 1.26, 2.18),
-	Vector3(1.86, 1.54, 4.58), Vector3(1.89,1.6277,4.623),
+	Vector3(1.86, 1.54, 4.58), Vector3(1.89,1.6277,4.623), Vector3(1.85,1.4545,4.692),
 ]
-const TOP_SPEED := [38.0, 35.0, 54.0, 36.0, 25.0, 45.0, 44.0, 51.4]
+const TOP_SPEED := [38.0, 35.0, 54.0, 36.0, 25.0, 45.0, 44.0, 51.4, 62.2]
 var game
 var variant := 0
 var paint := Color("#458b9d")
@@ -67,8 +69,8 @@ func create(context, model: int, color: Color, is_traffic := false, stripped := 
 	hit.position.y = shape.size.y * 0.5 + 0.014
 	add_child(hit)
 	add_child(shell)
-	if variant == IONIQ_5:
-		imported = Ioniq.mount(self,stripped)
+	if variant == IONIQ_5 or variant == MODEL_3:
+		imported = Ioniq.mount(self,stripped) if variant == IONIQ_5 else Model3.mount(self,stripped)
 		if imported:
 			Imported.repaint(self)
 			if not stripped:
@@ -207,6 +209,8 @@ func animate_wheels(delta: float, value: float) -> void:
 	if imported:
 		if variant == IONIQ_5:
 			Ioniq.movement(self,delta,value)
+		elif variant == MODEL_3:
+			Model3.movement(self,delta,value)
 		else:
 			Imported.roll(self, delta, value)
 		return
@@ -227,7 +231,11 @@ func _physics_process(delta: float) -> void:
 	var throttle := -controls.y
 	var old_speed := speed
 	cooldown = maxf(0.0, cooldown - delta)
-	var drive := 12.8 if variant == 2 or variant == 5 else (10.3 if variant == IONIQ_5 else 9.6)
+	var drive := 12.8 if variant == 2 or variant == 5 else 9.6
+	if variant == IONIQ_5:
+		drive = 10.3
+	elif variant == MODEL_3:
+		drive = 11.7
 	if integrity < 30.0:
 		drive *= 0.62
 	var reversing := throttle * speed < -0.4

@@ -260,6 +260,9 @@ func begin(mode: String) -> void:
 			player.reset_at(parking)
 		var taxi_spot: Dictionary = streets.spawn_space(road.pos + Vector3(19, 0, 14))
 		spawn_car(3, taxi_spot.pos, taxi_spot.yaw, Color("#deb650"))
+		var electric_spot: Dictionary = streets.spawn_space(road.pos + Vector3(-28,0,25))
+		if electric_spot.pos.distance_to(road.pos)>7.0 and electric_spot.pos.distance_to(taxi_spot.pos)>7.0:
+			spawn_car(Car.MODEL_3,electric_spot.pos,electric_spot.yaw,Color("#7f3334"))
 	started = true
 	ui.open("game")
 	_camera(1.0, true)
@@ -473,8 +476,11 @@ func _camera(delta: float, snap := false) -> void:
 		camera.rotation = Vector3(pitch, yaw, 0)
 		if car_view:
 			desired = driving.to_global(Vector3(0, driving.size.y * (0.87 if camera_mode == 1 else 0.65), -driving.size.z * (0.20 if camera_mode == 1 else 0.57)))
-			if camera_mode == 1 and driving.variant == Car.IONIQ_5 and driving.imported:
-				desired = driving.shell.to_global(Car.Ioniq.DRIVER_EYE)
+			if camera_mode == 1 and driving.imported:
+				if driving.variant == Car.IONIQ_5:
+					desired = driving.shell.to_global(Car.Ioniq.DRIVER_EYE)
+				elif driving.variant == Car.MODEL_3:
+					desired = driving.shell.to_global(Car.Model3.DRIVER_EYE)
 	else:
 		var params := PhysicsRayQueryParameters3D.create(target, desired, Metro.PUBLIC_COLLISION if metro.active() else (1 | 16))
 		var ray := get_world_3d().direct_space_state.intersect_ray(params)

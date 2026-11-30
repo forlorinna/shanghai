@@ -1,0 +1,28 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+PASS regular city start parks the Model 3
+PASS regular garage offers the Model 3
+PASS garage purchase stores the same vehicle index
+PASS distinct licensed GLB instantiated by normal car spawning
+PASS four steering and rotation bindings
+PASS calibrated wheelbase in game space
+PASS entry via normal vehicle action
+PASS driver door moves on its physical hinge
+PASS Godot captured model3-open
+PASS front steering and interior wheel respond
+PASS meshes bind independent headlights, brake lights and indicators
+PASS first person sits at the driver eye point
+PASS Godot captured model3-cockpit
+PASS Godot captured model3-cabin-center
+PASS accelerates on the existing playable road
+PASS physical instrument panel displays speed and drive
+PASS brakes and remains on the road
+PASS hinge returns to closed pose
+PASS physical selector responds to reversing
+PASS continue restores the purchased and currently driven city car
+PASS exits via normal vehicle action
+PASS normal city AI generation mounts the independent traffic GLB
+VEHICLE_RESULT Model 3 0
+MODEL3_WHEELBASE before=2.954037 calibrated=2.875000
+TIANTONG_FLIGHT_BOUNDARY PASS
+VEHICLE_RESULT IONIQ 5 0
