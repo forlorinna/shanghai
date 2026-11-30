@@ -1,0 +1,30 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+PASS world integration and OSM anchor
+PASS monument on dry land at the south bank
+PASS Suzhou opposite-bank view on dry land
+PASS runtime binding near
+PASS runtime binding far
+ERROR: Parameter "material" is null.
+   at: material_casts_shadows (drivers/gles3/storage/material_storage.cpp:2592)
+ERROR: Parameter "material" is null.
+   at: material_is_animated (drivers/gles3/storage/material_storage.cpp:2579)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (drivers/gles3/storage/material_storage.cpp:2618)
+ERROR: Parameter "material" is null.
+   at: material_update_dependency (drivers/gles3/storage/material_storage.cpp:2630)
+PASS legacy OSM monument boxes omitted from active tile
+PASS walkable west profile at 14.5 m from centre
+PASS walkable west profile at 34.5 m from centre
+PASS walkable west profile at 24.5 m from centre
+PASS walkable west profile at 42.0 m from centre
+CAPTURE {"clock":11.0,"date":{"day":23,"month":9,"weekday":3,"year":2026},"draws":1424.0,"eye":[-1171.0,4.80000019073486,-1030.0],"far":3100.0,"fov":57.0,"id":"from-waibaidu","map":"Reality","mount_ms":0.052,"near":0.200000002980232,"quality":2,"renderer":"gl_compatibility","sample_frame_ms":{"max_of_5":23973.271,"median":1073.441},"static_mib":160.440755844116,"target":[-1050.7099609375,25.0,-921.206970214844],"tiles":["-2_-4","-2_-3","-2_-2","-5_-4","-5_-3","-5_-2","-4_-4","-4_-3","-4_-2","-3_-4","-3_-3","-3_-2","-6_-5","-6_-4","-6_-3","-5_-5","-4_-5","-7_-5","-7_-4","-7_-3","-3_-5"],"triangles":487492.0,"version":"9.2.3","weather":0}
+CAPTURE {"clock":11.0,"date":{"day":23,"month":9,"weekday":3,"year":2026},"draws":110.0,"eye":[-1106.7099609375,2.04999995231628,-883.206970214844],"far":3100.0,"fov":57.0,"id":"from-bund-path","map":"Reality","mount_ms":1.6,"near":0.200000002980232,"quality":2,"renderer":"gl_compatibility","sample_frame_ms":{"max_of_5":1057.901,"median":490.922},"static_mib":161.311952590942,"target":[-1050.7099609375,25.0,-921.206970214844],"tiles":["-2_-4","-2_-3","-2_-2","-5_-4","-5_-3","-5_-2","-4_-4","-4_-3","-4_-2","-3_-4","-3_-3","-3_-2","-6_-5","-6_-4","-6_-3","-5_-5","-4_-5","-7_-5","-7_-4","-7_-3","-3_-5","-7_-2","-6_-2"],"triangles":214732.0,"version":"9.2.3","weather":0}
+CAPTURE {"clock":11.0,"date":{"day":23,"month":9,"weekday":3,"year":2026},"draws":684.0,"eye":[-1084.0,3.79999995231628,-1066.0],"far":3100.0,"fov":57.0,"id":"from-suzhou-bank","map":"Reality","mount_ms":1.6,"near":0.200000002980232,"quality":2,"renderer":"gl_compatibility","sample_frame_ms":{"max_of_5":1454.009,"median":1215.773},"static_mib":161.433511734009,"target":[-1050.7099609375,24.0,-921.206970214844],"tiles":["-2_-4","-2_-3","-2_-2","-5_-4","-5_-3","-5_-2","-4_-4","-4_-3","-4_-2","-3_-4","-3_-3","-3_-2","-6_-5","-6_-4","-6_-3","-5_-5","-4_-5","-7_-5","-7_-4","-7_-3","-3_-5","-7_-2","-6_-2"],"triangles":498072.0,"version":"9.2.3","weather":0}
+CAPTURE {"clock":11.0,"date":{"day":23,"month":9,"weekday":3,"year":2026},"draws":111.0,"eye":[-1073.7099609375,5.30000019073486,-903.206970214844],"far":3100.0,"fov":57.0,"id":"public-plaza","map":"Reality","mount_ms":1.6,"near":0.200000002980232,"quality":2,"renderer":"gl_compatibility","sample_frame_ms":{"max_of_5":1144.094,"median":738.716},"static_mib":161.483312606812,"target":[-1050.7099609375,9.0,-921.206970214844],"tiles":["-2_-4","-2_-3","-2_-2","-5_-4","-5_-3","-5_-2","-4_-4","-4_-3","-4_-2","-3_-4","-3_-3","-3_-2","-6_-5","-6_-4","-6_-3","-5_-5","-4_-5","-7_-5","-7_-4","-7_-3","-3_-5","-7_-2","-6_-2"],"triangles":270107.0,"version":"9.2.3","weather":0}
+CAPTURE {"clock":11.0,"date":{"day":23,"month":9,"weekday":3,"year":2026},"draws":422.0,"eye":[-930.7099609375,94.0,-801.206970214844],"far":3100.0,"fov":57.0,"id":"from-air","map":"Reality","mount_ms":0.157,"near":0.269053936004639,"quality":2,"renderer":"gl_compatibility","sample_frame_ms":{"max_of_5":1994.844,"median":575.51},"static_mib":161.652601242065,"target":[-1050.7099609375,14.0,-921.206970214844],"tiles":["-2_-4","-2_-3","-2_-2","-5_-4","-5_-3","-5_-2","-4_-4","-4_-3","-4_-2","-3_-4","-3_-3","-3_-2","-6_-5","-6_-4","-6_-3","-5_-5","-4_-5","-7_-5","-7_-4","-7_-3","-3_-5","-7_-2","-6_-2","-2_-5"],"triangles":229790.0,"version":"9.2.3","weather":0}
+CAPTURE {"clock":20.0,"date":{"day":23,"month":9,"weekday":3,"year":2026},"draws":90.0,"eye":[-1106.7099609375,2.04999995231628,-883.206970214844],"far":3100.0,"fov":57.0,"id":"park-evening","map":"Reality","mount_ms":0.157,"near":0.200000002980232,"quality":2,"renderer":"gl_compatibility","sample_frame_ms":{"max_of_5":7199.563,"median":317.525},"static_mib":161.663701057434,"target":[-1050.7099609375,25.0,-921.206970214844],"tiles":["-2_-4","-2_-3","-2_-2","-5_-4","-5_-3","-5_-2","-4_-4","-4_-3","-4_-2","-3_-4","-3_-3","-3_-2","-6_-5","-6_-4","-6_-3","-5_-5","-4_-5","-7_-5","-7_-4","-7_-3","-3_-5","-7_-2","-6_-2","-2_-5"],"triangles":105080.0,"version":"9.2.3","weather":0}
+HUANGPU_MEMORIAL_RESULT 0

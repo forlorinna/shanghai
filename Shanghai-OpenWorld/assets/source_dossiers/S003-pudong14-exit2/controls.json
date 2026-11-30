@@ -1,0 +1,11 @@
+{
+  "id": "S003-pudong14-exit2",
+  "wgs84_approx": [121.509158, 31.240602],
+  "street_heading_approx_deg": 158.0,
+  "front_width_m": 8.36,
+  "front_height_m": 3.49,
+  "opening_width_m": 3.92,
+  "opening_height_m": 2.77,
+  "initial_ramp_drop_per_m": 0.42691,
+  "geometry_basis": "2023 and 2025 frontal public photographs, approximate ratios referenced to an entrance-scale opening, no surveyed widths; underground ramp follows the established compact game space"
+}

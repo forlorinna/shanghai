@@ -1,0 +1,13 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+L494_ASSET near cockpit four pivots, 2.92354 m axle, front and rear 沪B0F016
+L494_ASSET traffic four pivots, 2.92354 m axle, front and rear 沪B0F016
+L494_ASSET_SHOT front-three-quarter (1920, 1080)
+L494_ASSET_SHOT rear-three-quarter (1920, 1080)
+L494_ASSET_SHOT front-plate (1920, 1080)
+L494_ASSET_SHOT rear-plate (1920, 1080)
+L494_ASSET_SHOT driver-eye (1920, 1080)
+
+Asset review scene, desktop Godot. City driving and phone acceptance have separate checks.
+L494_MCP_SCENE_BEFORE [TextContent(type='text', text="Scene 'Scene' | 1 camera, 1 light, 1 mesh | active Cube | selected Cube | mode OBJECT\n\nShowing 3 of 3 (name | type | location | size | hidden | children):\nCube | mesh | at (0.0, 0.0, 0.0) | size 2.0x2.0x2.
+L494_MCP_EXPORT cting primitive: Wraparound tail lamp Left.001\n07:15:51 | INFO: Primitives created: 1\n07:15:51 | INFO: Extracting primitive: Wraparound tail lamp Right.001\n07:15:51 | INFO: Primitives created: 1\n07:15:51 | INFO: Finished glTF 2.0 export in 0.30405402183532715 s\n\nL494_MODEL-WRITTEN wheelbase=2.923540 length=4.851400 plate=沪B0F016\n', annotations=None, meta=None)]

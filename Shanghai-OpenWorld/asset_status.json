@@ -3,7 +3,7 @@
   "branch": "v10/blueprint-rework",
   "counts": {
     "formal_vehicle_acceptance": 0,
-    "city_integrated_new_vehicles": 1,
+    "city_integrated_new_vehicles": 3,
     "target_vehicles": 12,
     "a_candidate_buildings": 0,
     "shanghai_3dgs_km2": 0,
@@ -206,20 +206,21 @@
       "asset_id": "C002",
       "task": "Tesla Model 3 2017",
       "owner": "车辆队列 D",
-      "status": "RESEARCHED",
-      "last_commit": "82bafc4522bb8a35c294d4c896c73e0394ebbf3f",
+      "status": "ENGINE_VERIFIED",
+      "last_commit": "4271633583e783256fb98ef62feda9d8dfeae620",
       "dependencies": [
         "厂家轴距与版本核实"
       ],
       "evidence": [
-        "assets/source_dossiers/C002-model3/import-audit.json"
+        "docs/v10/model3-city-runtime.jpg",
+        "docs/v10/model3-city-test.txt"
       ],
-      "next_action": "按 Tesla 已公布 2.875 米轴距移动轮轴与修正轮拱，再接驾驶",
+      "next_action": "真机驾驶与照片外观复核",
       "failure_reason": null,
       "sources": [
         "assets/source_dossiers/C002-model3/README.md"
       ],
-      "test_status": "Blender 5 实际打开并导出检查模型"
+      "test_status": "正常城市驾驶、车流及存档通过桌面回归"
     },
     {
       "asset_id": "C003",
@@ -436,6 +437,57 @@
       "failure_reason": "核心视觉及安装门槛未完成",
       "sources": [],
       "test_status": "未运行"
+    },
+    {
+      "asset_id": "BH01",
+      "task": "黄浦公园纪念塔",
+      "owner": "HARD LOCK",
+      "status": "ENGINE_VERIFIED",
+      "last_commit": null,
+      "dependencies": [],
+      "evidence": [
+        "assets/source_dossiers/BH01-huangpu-memorial/README.md"
+      ],
+      "next_action": "Android 与玩家视觉验收",
+      "failure_reason": null,
+      "sources": [
+        "assets/source_dossiers/BH01-huangpu-memorial/sources.csv"
+      ],
+      "test_status": "桌面 Godot 独立回归有记录"
+    },
+    {
+      "asset_id": "S003-EXIT2",
+      "task": "浦东南路站 2 号口",
+      "owner": "HARD LOCK",
+      "status": "ENGINE_VERIFIED",
+      "last_commit": null,
+      "dependencies": [],
+      "evidence": [
+        "assets/source_dossiers/S003-pudong14-exit2/README.md"
+      ],
+      "next_action": "Android 与玩家视觉验收",
+      "failure_reason": null,
+      "sources": [
+        "assets/source_dossiers/S003-pudong14-exit2/sources.csv"
+      ],
+      "test_status": "桌面 Godot 独立回归有记录"
+    },
+    {
+      "asset_id": "RRS-2015",
+      "task": "2015 Range Rover Sport L494",
+      "owner": "HARD LOCK",
+      "status": "ENGINE_VERIFIED",
+      "last_commit": null,
+      "dependencies": [],
+      "evidence": [
+        "assets/source_dossiers/C003-rrs-l494-2015/README.md"
+      ],
+      "next_action": "Android 与玩家视觉验收",
+      "failure_reason": null,
+      "sources": [
+        "assets/source_dossiers/C003-rrs-l494-2015/sources.csv"
+      ],
+      "test_status": "桌面 Godot 独立回归有记录"
     }
   ]
 }

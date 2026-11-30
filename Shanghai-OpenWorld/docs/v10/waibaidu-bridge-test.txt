@@ -1,0 +1,89 @@
+Godot 4.7.2 automated road-to-road tests. Manually driven Android video still pending.
+
+v10-next/bridge-before.log
+ERROR: Parameter "material" is null.
+FAIL bridge model 0 reverse false last (-1179.673, 3.682063, -981.4861) target 2 speed 6.50907362569701
+FAIL bridge model 0 reverse true last (-1154.988, 3.662838, -1091.973) target 2 speed 6.38990546297258
+WAIBAIDU_DRIVE_RESULT failures 2 attempts 2
+WARNING: 1 RID of type "CanvasItem" was leaked.
+WARNING: 70 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+ERROR: 15 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 4 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+
+v10-next/bridge-full.log
+ERROR: Parameter "material" is null.
+PASS bridge road-to-road model 0 reverse false trial 0 frames 1549
+PASS bridge road-to-road model 0 reverse false trial 1 frames 1519
+PASS stopped on approach then resumed model 0 reverse false
+PASS bridge road-to-road model 0 reverse false trial 2 frames 1518
+PASS bridge road-to-road model 0 reverse true trial 0 frames 1516
+PASS bridge road-to-road model 0 reverse true trial 1 frames 1539
+PASS stopped on approach then resumed model 0 reverse true
+PASS bridge road-to-road model 0 reverse true trial 2 frames 1525
+PASS bridge road-to-road model 2 reverse false trial 0 frames 1506
+PASS bridge road-to-road model 2 reverse false trial 1 frames 1527
+PASS stopped on approach then resumed model 2 reverse false
+PASS bridge road-to-road model 2 reverse false trial 2 frames 1500
+PASS bridge road-to-road model 2 reverse true trial 0 frames 1504
+PASS bridge road-to-road model 2 reverse true trial 1 frames 1515
+PASS stopped on approach then resumed model 2 reverse true
+PASS bridge road-to-road model 2 reverse true trial 2 frames 1498
+PASS bridge road-to-road model 3 reverse false trial 0 frames 1518
+PASS bridge road-to-road model 3 reverse false trial 1 frames 1519
+PASS stopped on approach then resumed model 3 reverse false
+PASS bridge road-to-road model 3 reverse false trial 2 frames 1519
+PASS bridge road-to-road model 3 reverse true trial 0 frames 1527
+PASS bridge road-to-road model 3 reverse true trial 1 frames 1517
+PASS stopped on approach then resumed model 3 reverse true
+PASS bridge road-to-road model 3 reverse true trial 2 frames 1516
+PASS bridge road-to-road model 4 reverse false trial 0 frames 1529
+PASS bridge road-to-road model 4 reverse false trial 1 frames 1530
+PASS stopped on approach then resumed model 4 reverse false
+PASS bridge road-to-road model 4 reverse false trial 2 frames 1518
+PASS bridge road-to-road model 4 reverse true trial 0 frames 1527
+PASS bridge road-to-road model 4 reverse true trial 1 frames 1517
+PASS stopped on approach then resumed model 4 reverse true
+PASS bridge road-to-road model 4 reverse true trial 2 frames 1516
+PASS bridge road-to-road model 7 reverse false trial 0 frames 1515
+PASS bridge road-to-road model 7 reverse false trial 1 frames 1570
+PASS stopped on approach then resumed model 7 reverse false
+PASS bridge road-to-road model 7 reverse false trial 2 frames 1524
+PASS bridge road-to-road model 7 reverse true trial 0 frames 1513
+PASS bridge road-to-road model 7 reverse true trial 1 frames 1514
+PASS stopped on approach then resumed model 7 reverse true
+PASS bridge road-to-road model 7 reverse true trial 2 frames 1522
+PASS bridge road-to-road model 8 reverse false trial 0 frames 1519
+PASS bridge road-to-road model 8 reverse false trial 1 frames 1521
+PASS stopped on approach then resumed model 8 reverse false
+PASS bridge road-to-road model 8 reverse false trial 2 frames 1515
+PASS bridge road-to-road model 8 reverse true trial 0 frames 1508
+PASS bridge road-to-road model 8 reverse true trial 1 frames 1508
+PASS stopped on approach then resumed model 8 reverse true
+PASS bridge road-to-road model 8 reverse true trial 2 frames 1503
+WAIBAIDU_DRIVE_RESULT failures 0 attempts 36
+WARNING: 1 RID of type "CanvasItem" was leaked.
+WARNING: 70 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+ERROR: 15 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 4 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+
+rover-r2/bridge.log
+ERROR: Parameter "material" is null.
+PASS bridge road-to-road model 9 reverse false trial 0 frames 1514
+PASS bridge road-to-road model 9 reverse false trial 1 frames 1514
+PASS stopped on approach then resumed model 9 reverse false
+PASS bridge road-to-road model 9 reverse false trial 2 frames 1524
+PASS bridge road-to-road model 9 reverse true trial 0 frames 1512
+PASS bridge road-to-road model 9 reverse true trial 1 frames 1513
+PASS stopped on approach then resumed model 9 reverse true
+PASS bridge road-to-road model 9 reverse true trial 2 frames 1512
+WAIBAIDU_DRIVE_RESULT failures 0 attempts 6
+WARNING: 1 RID of type "CanvasItem" was leaked.
+WARNING: 73 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+ERROR: 16 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 4 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

@@ -76,6 +76,7 @@ func start() -> void:
 	landmarks.name = "Landmarks"
 	add_child(landmarks)
 	landmarks.build(data.landmarks, data.bridge, transport)
+	add_child(preload("res://systems/huangpu_memorial.gd").new())
 	landmarks.set_reality_materials(reality_world)
 	add_child(skywalk)
 	skywalk.build()

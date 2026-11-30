@@ -1,0 +1,47 @@
+{
+  "asset_id": "RRS_L494_2015_BLACK",
+  "engineering_status": "Godot model review only; see separate city tests",
+  "variant": "2015 HSE, 20-inch Style 520, LHD, ebony game interior",
+  "dimensions_m": {
+    "length": 4.8514,
+    "wheelbase": 2.92354,
+    "height_including_rails": 1.78054,
+    "folded_mirror_width": 2.07264,
+    "front_track": 1.6891,
+    "rear_track": 1.68402,
+    "plate_width": 0.44,
+    "plate_height": 0.14
+  },
+  "runtime_plate_text": "沪B0F016",
+  "vehicle_width_measurement_note": "2.073 m platform width target includes folded mirrors; actual mesh mirror shape and extent are model interpretations",
+  "game_reference_only": [
+    "powertrain and gear values",
+    "seat shape and pedals",
+    "taillight curvature",
+    "public lettering styling"
+  ],
+  "near": {
+    "file": "assets/vehicles/models/rrs_l494_v10_near.glb",
+    "sha256": "7ea6f10390a821a5f5f5b1ca5a90e845a3d03ca598a90ced68b3baca052ba2e9",
+    "triangles": 23476,
+    "nodes": 694,
+    "steering_pivots": [
+      "Grp_Wheel_Steering_Rotating_0_0",
+      "Grp_Wheel_Steering_Rotating_0_1",
+      "Grp_Wheel_Steering_Rotating_1_0",
+      "Grp_Wheel_Steering_Rotating_1_1"
+    ]
+  },
+  "traffic": {
+    "file": "assets/vehicles/models/rrs_l494_v10_traffic.glb",
+    "sha256": "6d08fb5fb2e4910a375d949add262bdea229dedfbfe7b1bc3c93f059c91fa0fc",
+    "triangles": 12682,
+    "nodes": 160,
+    "steering_pivots": [
+      "Grp_Wheel_Steering_Rotating_0_0",
+      "Grp_Wheel_Steering_Rotating_0_1",
+      "Grp_Wheel_Steering_Rotating_1_0",
+      "Grp_Wheel_Steering_Rotating_1_1"
+    ]
+  }
+}

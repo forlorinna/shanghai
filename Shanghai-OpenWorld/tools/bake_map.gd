@@ -3,6 +3,8 @@ extends SceneTree
 # OSM outlines retained as light collision proxies. Landmark GLBs own the
 # visible walls and roofs in both map modes and at skyline distance.
 const HAND_MODELLED_BUILDINGS := {"167061959": 19.67, "165591946": 22.0, "967281057": 6.80}
+# The memorial's complete Blender mesh owns both visible surfaces and collision.
+const HUANGPU_MEMORIAL_WAYS := ["524424597", "524424600", "524424604"]
 
 const CITY_SHADER = preload("res://shaders/city.gdshader")
 const TREE_SHADER = preload("res://shaders/tree.gdshader")
@@ -240,7 +242,7 @@ func _center(key: String) -> Vector3:
 func _attach_distant(root: Node3D, buildings: Array) -> void:
 	var related := []
 	for building in buildings:
-		if HAND_MODELLED_BUILDINGS.has(building[0]):
+		if HAND_MODELLED_BUILDINGS.has(building[0]) or building[0] in HUANGPU_MEMORIAL_WAYS:
 			continue
 		if not baking_reality or not reality.buildings.has(building[0]):
 			_building(building, "HLOD", false)
@@ -852,6 +854,8 @@ func _bake(key: String, data: Dictionary) -> void:
 		distant[building[0]] = true
 	var related := []
 	for building in data.get("buildings", []):
+		if building[0] in HUANGPU_MEMORIAL_WAYS:
+			continue
 		if HAND_MODELLED_BUILDINGS.has(building[0]):
 			_replacement_collision(building, HAND_MODELLED_BUILDINGS[building[0]])
 			continue

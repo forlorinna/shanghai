@@ -2,6 +2,7 @@ extends Node3D
 
 const A = preload("res://scripts/art.gd")
 const PBR = preload("res://systems/pbr_materials.gd")
+const BridgeRoad = preload("res://assets/landmarks/waibaidu_road.gd")
 const MODEL_KEYS := ["pearl", "shanghai", "jinmao", "swfc", "convention", "peace", "customs", "bridge", "hsbc"]
 const PALETTE := {
 	"TowerSkinFrit": ["#8c9da2", 2, 0.08, .32], "TowerJoint": ["#81929b", 1, .42, .43],
@@ -262,7 +263,6 @@ func _bridge_approaches(root: Node3D, half_span: float, ways: Array) -> void:
 	var asphalt := A.textured("asphalt", Color("#888b88"), .82, 13.0)
 	var paving := A.textured("paving", Color("#9c9d96"), .71, 13.0)
 	var paint := A.material(Color("#e9dfc3"), 0.0, .78)
-	_bridge_surface(root, Vector3(0,0,-half_span), Vector3(0,0,half_span), 11.2, asphalt)
 	for offset in [-7.4,7.4]:
 		_bridge_surface(root, Vector3(offset,.15,-half_span), Vector3(offset,.15,half_span), 3.6, paving)
 		A.collider(root,Vector3(signf(offset)*9.2,.63,0), Vector3(.13,1.08,2.0*half_span))
@@ -271,16 +271,20 @@ func _bridge_approaches(root: Node3D, half_span: float, ways: Array) -> void:
 	for z in range(-floori(half_span)+3, floori(half_span)-2, 5):
 		for offset in [-1.86, 1.86]:
 			A.box(root,Vector3(offset,.015,z),Vector3(.12,.025,2.7),paint)
+	var connectors: Array[Vector3] = []
 	for index in 2:
 		var side := -1.0 if index == 0 else 1.0
 		var edge := Vector3(0,0,side*half_span)
 		var way: Dictionary = ways[index+1]
 		var ground: Array = way.local_xz[1] if way.node_ids[0] == ways[0].node_ids[index] else way.local_xz[0]
 		var road := root.to_local(Vector3(ground[0],.035,ground[1]))
-		_bridge_surface(root, edge, road, 11.2, asphalt)
+		connectors.append(road)
 		for offset in [-7.4,7.4]:
 			var delta := Vector3(offset,.15,0)
 			_bridge_surface(root, edge + delta, road + delta, 3.6, paving)
+	var road_controls: Array[Vector3] = [connectors[0],Vector3(0,0,-half_span),
+		Vector3(0,0,half_span),connectors[1]]
+	BridgeRoad.build(root,road_controls,11.2,asphalt)
 
 func _bridge_surface(root: Node3D, a: Vector3, b: Vector3, width: float, material: Material) -> void:
 	var axes := Basis.looking_at(a.direction_to(b), Vector3.UP)

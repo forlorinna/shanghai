@@ -55,6 +55,7 @@ var camera_distance := 4.85
 var camera_mode := 0
 var money := 250
 var owned := [0]
+var electric_plate_serial := 0
 var unlocks := []
 var outfit := 0
 var wanted := 0
@@ -204,7 +205,7 @@ func begin(mode: String) -> void:
 	apply_settings()
 	money = 250
 	wanted = 0
-	owned = [0]
+	owned = [0,Car.RANGE_ROVER_SPORT]
 	unlocks = []
 	outfit = 0
 	clear_destination()
@@ -212,6 +213,7 @@ func begin(mode: String) -> void:
 	missions.completed.clear()
 	climate.restore({}, {})
 	free_explore = mode == "free"
+	electric_plate_serial = 0
 	sandbox = false
 	flight_ghost = false
 	var saved := save_cache if mode == "continue" else {}
@@ -222,9 +224,12 @@ func begin(mode: String) -> void:
 		if world.in_bounds(restored) and not world.is_water(restored):
 			pos = restored
 		money = maxi(0, int(saved.get("money", 250)))
+		electric_plate_serial = maxi(0,int(saved.get("electric_plate_serial",0)))
 		climate.restore(saved.get("environment"),saved)
 		if saved.get("owned") is Array:
 			owned = saved.owned.duplicate()
+			if not owned.has(Car.RANGE_ROVER_SPORT):
+				owned.append(Car.RANGE_ROVER_SPORT)
 		if saved.get("unlocks") is Array:
 			unlocks = saved.unlocks.duplicate()
 		outfit = clampi(int(saved.get("outfit", 0)), 0, 2)
@@ -250,6 +255,7 @@ func begin(mode: String) -> void:
 		var color := Color.from_string(str(saved.vehicle.get("paint", "")), Color("#458b9d"))
 		var vehicle := spawn_car(int(saved.vehicle.model), road.pos, road.yaw, color)
 		vehicle.integrity = clampf(float(saved.vehicle.get("integrity", 100)), 0, 100)
+		vehicle.restore_electric_plate(str(saved.vehicle.get("plate_text","")))
 		enter_vehicle(vehicle)
 	else:
 		var road: Dictionary = streets.spawn_space(pos)
@@ -276,6 +282,10 @@ func apply_settings() -> void:
 	audio.levels(settings)
 	RenderingServer.global_shader_parameter_set("diagnostic_plain", not settings.custom_surface)
 
+func next_electric_plate() -> String:
+	electric_plate_serial += 1
+	return "沪AD%05d" % (electric_plate_serial % 100000)
+
 func spawn_car(model: int, at: Vector3, direction: float, color := Color("#458b9d")) -> CharacterBody3D:
 	var car := Car.new()
 	car.create(self, model, color)
@@ -297,6 +307,12 @@ func summon(model: int) -> void:
 		return
 	if not owned.has(model) and not sandbox and model != 3:
 		return
+	if model == Car.RANGE_ROVER_SPORT:
+		for parked in cars:
+			if parked.variant == Car.RANGE_ROVER_SPORT:
+				set_destination(parked.position)
+				notice(bi("已标记现有路虎的位置", "Marked your parked Range Rover"))
+				return
 	var near: Dictionary = streets.spawn_space(focus() + Vector3(6, 0, 7))
 	var car := spawn_car(model, near.pos, near.yaw, Color("#5d6671") if model != 3 else Color("#deb650"))
 	notice(bi("车辆已停在附近道路", "Vehicle parked on a nearby street"))
@@ -481,6 +497,8 @@ func _camera(delta: float, snap := false) -> void:
 					desired = driving.shell.to_global(Car.Ioniq.DRIVER_EYE)
 				elif driving.variant == Car.MODEL_3:
 					desired = driving.shell.to_global(Car.Model3.DRIVER_EYE)
+				elif driving.variant == Car.RANGE_ROVER_SPORT:
+					desired = driving.shell.to_global(Car.RangeRover.DRIVER_EYE)
 	else:
 		var params := PhysicsRayQueryParameters3D.create(target, desired, Metro.PUBLIC_COLLISION if metro.active() else (1 | 16))
 		var ray := get_world_3d().direct_space_state.intersect_ray(params)
@@ -892,11 +910,13 @@ func save_game(show := true) -> void:
 	var saved := {
 		"position":[p.x,p.y,p.z], "hour":climate.previous_weather.x if climate.noonday_theme else climate.hour,
 		"weather":int(climate.previous_weather.y) if climate.noonday_theme else climate.weather, "solar_day":climate.day_index,
-		"environment":climate.snapshot(), "settings":settings.duplicate(true), "money":money, "mission":missions.current.duplicate(true),
+		"environment":climate.snapshot(), "settings":settings.duplicate(true), "money":money, "electric_plate_serial":electric_plate_serial, "mission":missions.current.duplicate(true),
 		"completed":missions.completed.duplicate(), "owned":owned.duplicate(), "unlocks":unlocks.duplicate(), "outfit":outfit,
 	}
 	if driving != null:
 		saved.vehicle = {"model":driving.variant, "paint":driving.paint.to_html(), "integrity":driving.integrity}
+		if not driving.plate_text.is_empty():
+			saved.vehicle.plate_text = driving.plate_text
 	if Storage.write(saved) == OK:
 		save_cache = saved
 		if show:

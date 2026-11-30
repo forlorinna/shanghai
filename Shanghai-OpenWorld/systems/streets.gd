@@ -16,6 +16,7 @@ var traffic: Array[Dictionary] = []
 var people: Array[Dictionary] = []
 var detectives: Array[Dictionary] = []
 var game
+var bridge: Node3D
 var build_clock := 0.0
 var light_clock := 0.0
 var signals: Array = []
@@ -74,8 +75,17 @@ func build(context, rows: Array, walking: Array) -> void:
 				graph.connect_points(a, b, not bool(row[2]))
 		if not str(row[4]).ends_with("_link") and row[4] not in ["service", "motorway"]:
 			_add_track(tracks, points, minf(2.5, float(row[1]) * 0.24), bool(row[2]))
-	var bridge_points := _coords(game.world.transport.bridge_ways[0].local_xz)
-	graph.connect_points(_graph_point(bridge_points[0]), _graph_point(bridge_points[1]), true)
+	var ways: Array = game.world.transport.bridge_ways
+	bridge = game.world.landmarks.get_node_or_null("bridge")
+	var bridge_points := _coords(ways[0].local_xz)
+	var south := _coords(ways[1].local_xz)
+	var north := _coords(ways[2].local_xz)
+	_add_track(tracks,PackedVector2Array([south[0],bridge_points[0],bridge_points[1],north[1]]),2.4,false)
+	for link in [[south[0],bridge_points[0]],[bridge_points[0],bridge_points[1]],[bridge_points[1],north[1]]]:
+		var start := _graph_point(link[0])
+		var finish := _graph_point(link[1])
+		if not graph.are_points_connected(start,finish):
+			graph.connect_points(start,finish,true)
 	for row in walking:
 		_add_track(sidewalks, _coords(row[3]), 0.0, false)
 
@@ -268,7 +278,7 @@ func _spawn(at: Vector3, limit: int, walk: bool) -> void:
 		var models := [0, 0, 1, 2, 3, 3, 4, 5, Car.IONIQ_5, Car.MODEL_3]
 		node.create(game, models.pick_random(), PAINT.pick_random(), true, true)
 	add_child(node)
-	node.position = Vector3(p.x, 0.04, p.y)
+	node.position = Vector3(p.x, 0.04 if walk else _vehicle_ground(p), p.y)
 	entry.node = node
 	entry.speed = 0.0
 	entry.pace = randf_range(0.88, 1.18)
@@ -318,7 +328,7 @@ func _move(entry: Dictionary, delta: float, player: Vector3, walking: bool) -> v
 		if randf() < delta*(.045 if visitors else .012)*(1.0-climate.precipitation.y*.60):
 			entry.pause = randf_range(1.5,5.2 if visitors else 3.0)
 	entry.speed = move_toward(entry.speed, target, delta * (3.1 if walking else 6.5))
-	node.position = Vector3(p.x, 0.018, p.y)
+	node.position = Vector3(p.x, 0.018 if walking else _vehicle_ground(p), p.y)
 	node.rotation.y = lerp_angle(node.rotation.y, atan2(-look.x, -look.y), 1.0 - exp(-delta * 8.0))
 	if walking:
 		node.animate(delta, entry.speed, "ground")
@@ -335,6 +345,20 @@ func _move(entry: Dictionary, delta: float, player: Vector3, walking: bool) -> v
 		else:
 			entry.distance = clampf(entry.distance, 0.0, feature.length)
 			entry.heading *= -1
+
+func _vehicle_ground(point: Vector2) -> float:
+	var default_height := .018
+	if not is_instance_valid(bridge):
+		return default_height
+	var local := bridge.to_local(Vector3(point.x,0,point.y))
+	if absf(local.x)>9.0 or absf(local.z)>85.0:
+		return default_height
+	var query := PhysicsRayQueryParameters3D.create(Vector3(point.x,12,point.y),
+		Vector3(point.x,-1,point.y),1)
+	var hit := bridge.get_world_3d().direct_space_state.intersect_ray(query)
+	if not hit.is_empty() and hit.collider.name == "ContinuousDeck":
+		return float(hit.position.y)+default_height
+	return default_height
 
 func _advance(entry: Dictionary, p: Vector2, previous: Vector2) -> bool:
 	var tile := Vector2i(floori(p.x / 256), floori(p.y / 256))

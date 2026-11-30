@@ -5,17 +5,22 @@ const Imported = preload("res://assets/vehicles/imported_vehicle.gd")
 const Art = preload("res://assets/vehicles/vehicle_art.gd")
 const Ioniq = preload("res://assets/vehicles/ioniq5_vehicle.gd")
 const Model3 = preload("res://assets/vehicles/model3_vehicle.gd")
+const Plates = preload("res://assets/vehicles/plates_cn.gd")
+const RangeRover = preload("res://assets/vehicles/rrs_l494_vehicle.gd")
 const IONIQ_5 := 7
 const MODEL_3 := 8
-const TYPES := ["sedan", "suv", "sports", "taxi", "bus", "motorcycle", "police", "ioniq5", "model3"]
+const RANGE_ROVER_SPORT := 9
+const TYPES := ["sedan", "suv", "sports", "taxi", "bus", "motorcycle", "police", "ioniq5", "model3", "RRS_L494_2015_BLACK"]
 const SIZES := [
 	Vector3(1.82, 1.46, 4.40), Vector3(2.02, 1.92, 4.64), Vector3(1.98, 1.25, 4.30),
 	Vector3(1.84, 1.53, 4.43), Vector3(2.62, 3.18, 9.2), Vector3(0.67, 1.26, 2.18),
-	Vector3(1.86, 1.54, 4.58), Vector3(1.89,1.6277,4.623), Vector3(1.85,1.4545,4.692),
+	Vector3(1.86, 1.54, 4.58), Vector3(1.89,1.6277,4.623), Vector3(1.85,1.4545,4.692), Vector3(2.073,1.781,4.8514),
 ]
-const TOP_SPEED := [38.0, 35.0, 54.0, 36.0, 25.0, 45.0, 44.0, 51.4, 62.2]
+const TOP_SPEED := [38.0, 35.0, 54.0, 36.0, 25.0, 45.0, 44.0, 51.4, 62.2, 58.3]
 var game
 var variant := 0
+var plate_text := ""
+var plate_letters: Array[Label3D] = []
 var paint := Color("#458b9d")
 var size := Vector3.ONE
 var active := false
@@ -56,7 +61,9 @@ var blades: Array[Node3D] = []
 func create(context, model: int, color: Color, is_traffic := false, stripped := false) -> void:
 	game = context
 	variant = clampi(model, 0, TYPES.size() - 1)
-	paint = color
+	paint = RangeRover.FINISH if variant == RANGE_ROVER_SPORT else color
+	if variant == RANGE_ROVER_SPORT:
+		plate_text = RangeRover.NUMBER
 	size = SIZES[variant]
 	collision_layer = 4 if not is_traffic else 8
 	collision_mask = 1 | 4 | 8
@@ -69,14 +76,22 @@ func create(context, model: int, color: Color, is_traffic := false, stripped := 
 	hit.position.y = shape.size.y * 0.5 + 0.014
 	add_child(hit)
 	add_child(shell)
-	if variant == IONIQ_5 or variant == MODEL_3:
-		imported = Ioniq.mount(self,stripped) if variant == IONIQ_5 else Model3.mount(self,stripped)
-		if imported:
-			Imported.repaint(self)
-			if not stripped:
-				Art.contact(self,Vector2(size.x*1.46,size.z*1.09))
-	else:
-		imported = Imported.mount(self,stripped)
+	match variant:
+		IONIQ_5:
+			imported = Ioniq.mount(self,stripped)
+		MODEL_3:
+			imported = Model3.mount(self,stripped)
+		RANGE_ROVER_SPORT:
+			imported = RangeRover.mount(self,stripped)
+		_:
+			imported = Imported.mount(self,stripped)
+	if imported and variant >= IONIQ_5:
+		Imported.repaint(self)
+		if variant == IONIQ_5 or variant == MODEL_3:
+			plate_text = context.next_electric_plate()
+			Plates.mount_ev(self,shell.get_node("ImportedBody"),plate_text)
+		if not stripped:
+			Art.contact(self,Vector2(size.x*1.46,size.z*1.09))
 	if not imported:
 		_build(stripped)
 	if not is_traffic:
@@ -87,6 +102,13 @@ func create(context, model: int, color: Color, is_traffic := false, stripped := 
 		engine.bus = &"Effects"
 		engine.volume_db = -16
 		add_child(engine)
+
+func restore_electric_plate(value: String) -> void:
+	if plate_letters.is_empty() or value.length()!=8 or not value.begins_with("沪AD") or not value.substr(3).is_valid_int():
+		return
+	plate_text = value
+	for label in plate_letters:
+		label.text = plate_text
 
 func _panel(at: Vector3, extent: Vector3, mat: Material, contoured := false) -> MeshInstance3D:
 	var part := A.coachwork(shell, at, extent, mat) if contoured else A.box(shell, at, extent, mat)
@@ -175,6 +197,8 @@ func _build(stripped: bool) -> void:
 			signals.append(A.box(shell, Vector3(w * side * 0.467, h * 0.47, l * 0.499), Vector3(0.087, 0.11, 0.071), A.material(Color("#a65d29"))))
 
 func repaint(color: Color) -> void:
+	if variant == RANGE_ROVER_SPORT:
+		return
 	paint = color
 	if imported:
 		Imported.repaint(self)
@@ -211,6 +235,8 @@ func animate_wheels(delta: float, value: float) -> void:
 			Ioniq.movement(self,delta,value)
 		elif variant == MODEL_3:
 			Model3.movement(self,delta,value)
+		elif variant == RANGE_ROVER_SPORT:
+			RangeRover.movement(self,delta,value)
 		else:
 			Imported.roll(self, delta, value)
 		return
@@ -236,6 +262,8 @@ func _physics_process(delta: float) -> void:
 		drive = 10.3
 	elif variant == MODEL_3:
 		drive = 11.7
+	elif variant == RANGE_ROVER_SPORT:
+		drive = 8.8
 	if integrity < 30.0:
 		drive *= 0.62
 	var reversing := throttle * speed < -0.4
@@ -257,7 +285,12 @@ func _physics_process(delta: float) -> void:
 	var response := 1.0 - exp(-delta * (2.6 if brake else 11.0) * grip)
 	velocity.x = lerpf(velocity.x, aim.x, response)
 	velocity.z = lerpf(velocity.z, aim.z, response)
-	velocity.y = -1.6 if is_on_floor() else velocity.y - 17.4 * delta
+	if is_on_floor():
+		var support := get_last_slide_collision()
+		var surface := support.get_collider() as Node if support else null
+		velocity.y = 0.0 if surface != null and surface.name == "ContinuousDeck" else -1.6
+	else:
+		velocity.y -= 17.4 * delta
 	var before_velocity := velocity
 	move_and_slide()
 	var impact := Vector2(velocity.x - before_velocity.x, velocity.z - before_velocity.z).length()

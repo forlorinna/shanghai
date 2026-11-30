@@ -4,6 +4,8 @@ const A = preload("res://scripts/art.gd")
 const Passenger = preload("res://assets/characters/protagonist.gd")
 const FONT = preload("res://assets/textures/city-font.otf")
 const TransferTile = preload("res://assets/models/metro/transfer.glb")
+const PudongExitNear = preload("res://assets/models/metro/pudong14_exit2_near.glb")
+const PudongExitFar = preload("res://assets/models/metro/pudong14_exit2_far.glb")
 const TICKET_PRICE := 3
 const STREET_STATIONS := ["lujiazui", "nanjing", "yuyuan", "pudong", "tiantong", "pudong14"]
 const STREET_LINES := {"lujiazui":"2", "nanjing":"2", "yuyuan":"14", "pudong":"2", "tiantong":"10", "pudong14":"14"}
@@ -139,7 +141,9 @@ func _build_access(id: String, key: String, line: String, source: Dictionary) ->
 	var route := {"station":key,"line":line,"ref":source.ref,"mouth":mouth,
 		"ramp":ramp,"landing":landing,"turn":turn,"doorway":doorway,"drop":drop,"ramp_length":ramp_length,
 		"junction":junction}
-	if has_street_heading:
+	if id == "pudong14":
+		_build_pudong14_exit2(ramp)
+	elif has_street_heading:
 		_build_referenced_entrance(ramp,route)
 	else:
 		var red := A.material(Color("#9c293b"),.16,.55)
@@ -166,6 +170,28 @@ func _build_access_gallery(id: String, start: Vector3, direction: Vector3, turne
 		var opening := 3.4 if turned and section==0 else 0.0
 		var landing_opening := 3.2 if section==sections-1 else 0.0
 		_corridor_segment(gallery,span,0.0,false,opening,landing_opening,5.8,0.0,opening+1.4 if opening > 0.0 else 0.0)
+
+func _build_pudong14_exit2(ramp: Node3D) -> void:
+	for is_near in [true,false]:
+		var scene: PackedScene = PudongExitNear if is_near else PudongExitFar
+		var model := scene.instantiate() as Node3D
+		model.name = "JimoRoadExit2Near" if is_near else "JimoRoadExit2Far"
+		ramp.add_child(model)
+		for part: MeshInstance3D in model.find_children("*","MeshInstance3D",true,false):
+			part.visibility_range_begin = 0.0 if is_near else 86.0
+			part.visibility_range_end = 86.0 if is_near else 285.0
+	var name_color := Color("#e5e4de")
+	_sign(ramp,"14号线",Vector3(1.44,2.99,-.112),.007,Color("#dfc080"),PI)
+	_sign(ramp,"浦东南路站",Vector3(0,3.02,-.112),.0078,name_color,PI)
+	_sign(ramp,"South Pudong Road",Vector3(0,2.90,-.112),.0040,name_color,PI)
+	_sign(ramp,"2号口",Vector3(-1.46,2.99,-.112),.0078,name_color,PI)
+	# The protected central approach never crosses a wing or a bollard.
+	for side in [-1.0,1.0]:
+		_solid(ramp,Vector3(side*3.07,1.745,.30),Vector3(2.22,3.49,.55),STATION_COLLISION|1)
+		for x in [.89,1.65]:
+			_solid(ramp,Vector3(side*x,.42,-.34),Vector3(.13,.84,.13),STATION_COLLISION|1)
+	for depth in [1.6,4.4,6.8]:
+		_light(ramp,Vector3(0,2.38-depth*.428,depth),Color("#e6eff9"),.57,5.3)
 
 func _build_referenced_entrance(ramp: Node3D, route: Dictionary) -> void:
 	var tiantong: bool = route.station == "tiantong"

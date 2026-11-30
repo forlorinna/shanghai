@@ -36,6 +36,11 @@ async def run(server, home, port, destination, asset):
                               for name in ("asia_bund1","shanghai_club_bund2")
                               for folder, suffix in (("reality","_near.glb"),("reality","_far.glb"),
                                                      ("source_blend",".blend")))
+            elif asset == "v10-huangpu-memorial":
+                worker = f"from build_v10_huangpu_memorial import build\nbuild(Path({str(destination)!r}), reset_scene=False)"
+                files = (destination/"landmarks/huangpu_memorial_near.glb",
+                         destination/"landmarks/huangpu_memorial_far.glb",
+                         destination/"source_blend/huangpu_memorial.blend")
             elif asset == "v10-bund18":
                 worker = f"from build_v10_bund18 import build\nbuild(Path({str(destination)!r}), reset_scene=False)"
                 files = (destination/"reality/bund18_near.glb", destination/"reality/bund18_far.glb",
@@ -80,6 +85,6 @@ if __name__ == "__main__":
     parser.add_argument("home",type=Path)
     parser.add_argument("destination",type=Path)
     parser.add_argument("--port",type=int,default=19876)
-    parser.add_argument("--asset", choices=("swfc","metro","bund","trinity","trinity-jinmao","trinity-shanghai","trinity-swfc","v10-bund18","v10-jinmao","v10-swfc","v10-shanghai"), default="swfc")
+    parser.add_argument("--asset", choices=("swfc","metro","bund","trinity","trinity-jinmao","trinity-shanghai","trinity-swfc","v10-huangpu-memorial","v10-bund18","v10-jinmao","v10-swfc","v10-shanghai"), default="swfc")
     args = parser.parse_args()
     asyncio.run(run(args.server,args.home,args.port,args.destination,args.asset))

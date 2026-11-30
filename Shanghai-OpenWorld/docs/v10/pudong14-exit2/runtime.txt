@@ -1,0 +1,19 @@
+Blender MCP 1.30.0 reached Blender over a local-only socket. execute_blender_code returned S003_COMPLETE. Export statistics and checksums follow.
+LANDMARK pudong14_exit2 near 1735
+LANDMARK pudong14_exit2 far 473
+pudong14_exit2_far.glb 13bd6b1476b1c92d5c7df9bd19cccf10bcec9e33dfde1f22216a0e17a07919f1 77672
+pudong14_exit2_near.glb 28ca8936605b094dc66b6d0da02fecf8c4db827cc898be09c6edc537a9b0634a 272892
+pudong14_exit2.blend 399c6cd6829b6f2fe4eebdc4034253f8d91e57a6424c5debb765264e4abc3f39 167294
+
+Godot 4.7.2 desktop Compatibility (llvmpipe) 1920 x 1080, actual scene viewport captures.
+ACTUAL_PUDONG14_EXIT2_NEAR res://assets/models/metro/pudong14_exit2_near.glb
+ACTUAL_PUDONG14_EXIT2_FAR res://assets/models/metro/pudong14_exit2_far.glb
+PUDONG14_EXIT2_VISUAL pudong14-exit2-front 0 gl_compatibility eye=(1060.014, 1.78, -518.2361) target=(1062.265, 1.42, -511.7037) fov=64.0
+PUDONG14_EXIT2_VISUAL pudong14-exit2-side 0 gl_compatibility eye=(1063.781, 1.85, -518.8954) target=(1062.451, 1.67, -511.5632) fov=64.0
+PUDONG14_EXIT2_VISUAL pudong14-exit2-down 0 gl_compatibility eye=(1061.86, 1.77, -512.7051) target=(1064.887, -1.74, -505.2134) fov=64.0
+PUDONG14_EXIT2_VISUAL pudong14-exit2-up 0 gl_compatibility eye=(1064.258, -0.84, -506.7711) target=(1061.909, 1.89, -512.5845) fov=64.0
+
+Godot 4.7.2 headless at fixed 60 physics ticks per second. Player moved through the normal character controller.
+PASS walk up onto the street
+PASS restored outdoor state on foot
+METRO_ROUNDTRIP pudong14 frames 5358 failures 0
