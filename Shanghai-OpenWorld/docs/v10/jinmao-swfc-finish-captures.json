@@ -1,0 +1,934 @@
+{
+  "before": {
+    "captures": [
+      {
+        "clock": 12.0,
+        "date": {
+          "day": 23,
+          "month": 9,
+          "weekday": 3,
+          "year": 2026
+        },
+        "draws": 452.0,
+        "eye": [
+          206.179992675781,
+          19.6000003814697,
+          -99.8500061035156
+        ],
+        "far": 3100.0,
+        "fov": 57.0,
+        "id": "jinmao-podium",
+        "map": "Reality",
+        "near": 0.200000002980232,
+        "quality": 2,
+        "renderer": "gl_compatibility",
+        "static_mib": 166.626884460449,
+        "target": [
+          265.179992675781,
+          11.5,
+          -147.350006103516
+        ],
+        "tiles": [
+          "-2_-4",
+          "-2_-3",
+          "-2_-2",
+          "-1_-4",
+          "-1_-3",
+          "-1_-2",
+          "0_-4",
+          "0_-3",
+          "0_-2",
+          "-3_-4",
+          "-3_-3",
+          "-3_-2",
+          "-1_-1",
+          "-1_0",
+          "0_-1",
+          "0_0",
+          "1_-2",
+          "1_-1",
+          "1_0",
+          "-2_0",
+          "-2_1",
+          "-2_-1",
+          "-1_1",
+          "0_1",
+          "1_-3",
+          "1_1",
+          "2_-3",
+          "2_-1",
+          "2_0",
+          "2_-2",
+          "2_1"
+        ],
+        "triangles": 1039834.0,
+        "version": "9.2.3",
+        "weather": 0
+      },
+      {
+        "clock": 12.0,
+        "date": {
+          "day": 23,
+          "month": 9,
+          "weekday": 3,
+          "year": 2026
+        },
+        "draws": 165.0,
+        "eye": [
+          260.179992675781,
+          375.0,
+          -54.3500061035156
+        ],
+        "far": 3775.0,
+        "fov": 57.0,
+        "id": "jinmao-crown",
+        "map": "Reality",
+        "near": 1.49014365673065,
+        "quality": 2,
+        "renderer": "gl_compatibility",
+        "static_mib": 167.494579315186,
+        "target": [
+          323.179992675781,
+          382.0,
+          -139.350006103516
+        ],
+        "tiles": [
+          "-2_-4",
+          "-2_-3",
+          "-2_-2",
+          "-1_-4",
+          "-1_-3",
+          "-1_-2",
+          "0_-4",
+          "0_-3",
+          "0_-2",
+          "-1_-1",
+          "-1_0",
+          "0_-1",
+          "0_0",
+          "1_-2",
+          "1_-1",
+          "1_0",
+          "-2_0",
+          "-2_1",
+          "-2_-1",
+          "-1_1",
+          "0_1",
+          "1_-3",
+          "1_1",
+          "2_-3",
+          "2_-1",
+          "2_0",
+          "2_-2",
+          "2_1",
+          "3_-3",
+          "3_-2",
+          "3_-1",
+          "3_0",
+          "3_1"
+        ],
+        "triangles": 916227.0,
+        "version": "9.2.3",
+        "weather": 0
+      },
+      {
+        "clock": 12.0,
+        "date": {
+          "day": 23,
+          "month": 9,
+          "weekday": 3,
+          "year": 2026
+        },
+        "draws": 592.0,
+        "eye": [
+          593.12841796875,
+          421.0,
+          -42.145092010498
+        ],
+        "far": 3821.0,
+        "fov": 57.0,
+        "id": "swfc-portal",
+        "map": "Reality",
+        "near": 1.72496676445007,
+        "quality": 2,
+        "renderer": "gl_compatibility",
+        "static_mib": 166.054798126221,
+        "target": [
+          479.769989013672,
+          455.0,
+          -64.2099990844727
+        ],
+        "tiles": [
+          "-1_-4",
+          "-1_-3",
+          "-1_-2",
+          "0_-4",
+          "0_-3",
+          "0_-2",
+          "-1_-1",
+          "-1_0",
+          "0_-1",
+          "0_0",
+          "1_-2",
+          "1_-1",
+          "1_0",
+          "-1_1",
+          "0_1",
+          "1_-3",
+          "1_1",
+          "2_-3",
+          "2_-1",
+          "2_0",
+          "2_-2",
+          "2_1",
+          "3_-3",
+          "3_-2",
+          "3_-1",
+          "3_0",
+          "3_1",
+          "4_-3",
+          "4_-2",
+          "4_-1",
+          "4_0",
+          "4_1"
+        ],
+        "triangles": 303290.0,
+        "version": "9.2.3",
+        "weather": 0
+      }
+    ],
+    "surface_bindings": {
+      "jinmao/far/GlassDark": {
+        "finish": "(0.4034, 0.4353, 0.4237, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.355
+      },
+      "jinmao/far/Glazing": {
+        "finish": "(0.5451, 0.5882, 0.5725, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.26
+      },
+      "jinmao/far/JinMaoBronze": {
+        "finish": "(0.549, 0.4196, 0.2667, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.4
+      },
+      "jinmao/far/JinMaoCanopy": {
+        "finish": "(0.4549, 0.4941, 0.4784, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.37
+      },
+      "jinmao/far/JinMaoGranite": {
+        "finish": "(0.5451, 0.5451, 0.498, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.68
+      },
+      "jinmao/far/JinMaoGroundGlazing": {
+        "finish": "(0.3137, 0.3922, 0.4196, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.33
+      },
+      "jinmao/far/JinMaoPaving": {
+        "finish": "(0.6353, 0.6275, 0.5922, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.78
+      },
+      "jinmao/far/JinMaoShadow": {
+        "finish": "(0.1255, 0.1529, 0.1451, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.72
+      },
+      "jinmao/far/JinMaoTrim": {
+        "finish": "(0.6549, 0.6627, 0.6314, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.52
+      },
+      "jinmao/far/Plinth": {
+        "finish": "(0.5176, 0.5098, 0.4784, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.78
+      },
+      "jinmao/far/Roof": {
+        "finish": "(0.6, 0.5922, 0.5569, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.76
+      },
+      "jinmao/far/Silver": {
+        "finish": "(0.6039, 0.6627, 0.6745, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.42
+      },
+      "jinmao/far/Steel": {
+        "finish": "(0.3961, 0.4549, 0.4627, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.48
+      },
+      "jinmao/near/GlassDark": {
+        "finish": "(0.4034, 0.4353, 0.4237, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.355
+      },
+      "jinmao/near/Glazing": {
+        "finish": "(0.5451, 0.5882, 0.5725, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.26
+      },
+      "jinmao/near/JinMaoBronze": {
+        "finish": "(0.549, 0.4196, 0.2667, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.4
+      },
+      "jinmao/near/JinMaoCanopy": {
+        "finish": "(0.4549, 0.4941, 0.4784, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.37
+      },
+      "jinmao/near/JinMaoGranite": {
+        "finish": "(0.5451, 0.5451, 0.498, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.68
+      },
+      "jinmao/near/JinMaoGroundGlazing": {
+        "finish": "(0.3137, 0.3922, 0.4196, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.33
+      },
+      "jinmao/near/JinMaoPaving": {
+        "finish": "(0.6353, 0.6275, 0.5922, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.78
+      },
+      "jinmao/near/JinMaoShadow": {
+        "finish": "(0.1255, 0.1529, 0.1451, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.72
+      },
+      "jinmao/near/JinMaoTrim": {
+        "finish": "(0.6549, 0.6627, 0.6314, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.52
+      },
+      "jinmao/near/NightWarm": {
+        "finish": "(0.9412, 0.6863, 0.4078, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.44
+      },
+      "jinmao/near/Plinth": {
+        "finish": "(0.5176, 0.5098, 0.4784, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.78
+      },
+      "jinmao/near/PortalAluminum": {
+        "finish": "(0.702, 0.7529, 0.7686, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.48
+      },
+      "jinmao/near/Roof": {
+        "finish": "(0.6, 0.5922, 0.5569, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.76
+      },
+      "jinmao/near/Silver": {
+        "finish": "(0.6039, 0.6627, 0.6745, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.42
+      },
+      "jinmao/near/Steel": {
+        "finish": "(0.3961, 0.4549, 0.4627, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.48
+      },
+      "swfc/far/GlassDark": {
+        "finish": "(0.2612, 0.3802, 0.4411, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.285
+      },
+      "swfc/far/Glazing": {
+        "finish": "(0.3529, 0.5137, 0.5961, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.19
+      },
+      "swfc/far/PortalAluminum": {
+        "finish": "(0.702, 0.7529, 0.7686, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.48
+      },
+      "swfc/far/Roof": {
+        "finish": "(0.6, 0.5922, 0.5569, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.76
+      },
+      "swfc/far/SWFCPodiumGlass": {
+        "finish": "(0.3608, 0.4314, 0.451, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.26
+      },
+      "swfc/far/SWFCPodiumRoof": {
+        "finish": "(0.3412, 0.3608, 0.3608, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.78
+      },
+      "swfc/far/SWFCPodiumStone": {
+        "finish": "(0.4667, 0.4902, 0.4941, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.75
+      },
+      "swfc/mid/GlassDark": {
+        "finish": "(0.2612, 0.3802, 0.4411, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.285
+      },
+      "swfc/mid/Glazing": {
+        "finish": "(0.3529, 0.5137, 0.5961, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.19
+      },
+      "swfc/mid/PortalAluminum": {
+        "finish": "(0.702, 0.7529, 0.7686, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.48
+      },
+      "swfc/mid/Roof": {
+        "finish": "(0.6, 0.5922, 0.5569, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.76
+      },
+      "swfc/mid/SWFCPodiumGlass": {
+        "finish": "(0.3608, 0.4314, 0.451, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.26
+      },
+      "swfc/mid/SWFCPodiumMetal": {
+        "finish": "(0.6431, 0.6745, 0.6745, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.41
+      },
+      "swfc/mid/SWFCPodiumRoof": {
+        "finish": "(0.3412, 0.3608, 0.3608, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.78
+      },
+      "swfc/mid/SWFCPodiumStone": {
+        "finish": "(0.4667, 0.4902, 0.4941, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.75
+      },
+      "swfc/mid/Silver": {
+        "finish": "(0.6039, 0.6627, 0.6745, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.42
+      },
+      "swfc/near/GlassDark": {
+        "finish": "(0.2612, 0.3802, 0.4411, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.285
+      },
+      "swfc/near/Glazing": {
+        "finish": "(0.3529, 0.5137, 0.5961, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.19
+      },
+      "swfc/near/PortalAluminum": {
+        "finish": "(0.702, 0.7529, 0.7686, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.48
+      },
+      "swfc/near/Roof": {
+        "finish": "(0.6, 0.5922, 0.5569, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.76
+      },
+      "swfc/near/SWFCPodiumGlass": {
+        "finish": "(0.3608, 0.4314, 0.451, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.26
+      },
+      "swfc/near/SWFCPodiumMetal": {
+        "finish": "(0.6431, 0.6745, 0.6745, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.41
+      },
+      "swfc/near/SWFCPodiumRoof": {
+        "finish": "(0.3412, 0.3608, 0.3608, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.78
+      },
+      "swfc/near/SWFCPodiumStone": {
+        "finish": "(0.4667, 0.4902, 0.4941, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.75
+      },
+      "swfc/near/Silver": {
+        "finish": "(0.6039, 0.6627, 0.6745, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.42
+      }
+    }
+  },
+  "after": {
+    "captures": [
+      {
+        "clock": 12.0,
+        "date": {
+          "day": 23,
+          "month": 9,
+          "weekday": 3,
+          "year": 2026
+        },
+        "draws": 452.0,
+        "eye": [
+          206.179992675781,
+          19.6000003814697,
+          -99.8500061035156
+        ],
+        "far": 3100.0,
+        "fov": 57.0,
+        "id": "jinmao-podium",
+        "map": "Reality",
+        "near": 0.200000002980232,
+        "quality": 2,
+        "renderer": "gl_compatibility",
+        "static_mib": 166.290691375732,
+        "target": [
+          265.179992675781,
+          11.5,
+          -147.350006103516
+        ],
+        "tiles": [
+          "-2_-4",
+          "-2_-3",
+          "-2_-2",
+          "-1_-4",
+          "-1_-3",
+          "-1_-2",
+          "0_-4",
+          "0_-3",
+          "0_-2",
+          "-3_-4",
+          "-3_-3",
+          "-3_-2",
+          "-1_-1",
+          "-1_0",
+          "0_-1",
+          "0_0",
+          "1_-2",
+          "1_-1",
+          "1_0",
+          "-2_-1",
+          "-2_0",
+          "-2_1",
+          "-1_1",
+          "0_1",
+          "1_-3",
+          "1_1",
+          "2_-3",
+          "2_-2",
+          "2_-1",
+          "2_0",
+          "2_1"
+        ],
+        "triangles": 1039834.0,
+        "version": "9.2.3",
+        "weather": 0
+      },
+      {
+        "clock": 12.0,
+        "date": {
+          "day": 23,
+          "month": 9,
+          "weekday": 3,
+          "year": 2026
+        },
+        "draws": 165.0,
+        "eye": [
+          260.179992675781,
+          375.0,
+          -54.3500061035156
+        ],
+        "far": 3775.0,
+        "fov": 57.0,
+        "id": "jinmao-crown",
+        "map": "Reality",
+        "near": 1.49014365673065,
+        "quality": 2,
+        "renderer": "gl_compatibility",
+        "static_mib": 167.221565246582,
+        "target": [
+          323.179992675781,
+          382.0,
+          -139.350006103516
+        ],
+        "tiles": [
+          "-2_-4",
+          "-2_-3",
+          "-2_-2",
+          "-1_-4",
+          "-1_-3",
+          "-1_-2",
+          "0_-4",
+          "0_-3",
+          "0_-2",
+          "-1_-1",
+          "-1_0",
+          "0_-1",
+          "0_0",
+          "1_-2",
+          "1_-1",
+          "1_0",
+          "-2_-1",
+          "-2_0",
+          "-2_1",
+          "-1_1",
+          "0_1",
+          "1_-3",
+          "1_1",
+          "2_-3",
+          "2_-2",
+          "2_-1",
+          "2_0",
+          "2_1",
+          "3_-3",
+          "3_-2",
+          "3_-1",
+          "3_0",
+          "3_1"
+        ],
+        "triangles": 916227.0,
+        "version": "9.2.3",
+        "weather": 0
+      },
+      {
+        "clock": 12.0,
+        "date": {
+          "day": 23,
+          "month": 9,
+          "weekday": 3,
+          "year": 2026
+        },
+        "draws": 592.0,
+        "eye": [
+          593.12841796875,
+          421.0,
+          -42.145092010498
+        ],
+        "far": 3821.0,
+        "fov": 57.0,
+        "id": "swfc-portal",
+        "map": "Reality",
+        "near": 1.72496676445007,
+        "quality": 2,
+        "renderer": "gl_compatibility",
+        "static_mib": 165.779216766357,
+        "target": [
+          479.769989013672,
+          455.0,
+          -64.2099990844727
+        ],
+        "tiles": [
+          "-1_-4",
+          "-1_-3",
+          "-1_-2",
+          "0_-4",
+          "0_-3",
+          "0_-2",
+          "-1_-1",
+          "-1_0",
+          "0_-1",
+          "0_0",
+          "1_-2",
+          "1_-1",
+          "1_0",
+          "-1_1",
+          "0_1",
+          "1_-3",
+          "1_1",
+          "2_-3",
+          "2_-2",
+          "2_-1",
+          "2_0",
+          "2_1",
+          "3_-3",
+          "3_-2",
+          "3_-1",
+          "3_0",
+          "3_1",
+          "4_-3",
+          "4_-2",
+          "4_-1",
+          "4_0",
+          "4_1"
+        ],
+        "triangles": 303290.0,
+        "version": "9.2.3",
+        "weather": 0
+      }
+    ],
+    "surface_bindings": {
+      "jinmao/far/GlassDark": {
+        "finish": "(0.3216, 0.3765, 0.3882, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.32
+      },
+      "jinmao/far/Glazing": {
+        "finish": "(0.4667, 0.5176, 0.5333, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.25
+      },
+      "jinmao/far/JinMaoBronze": {
+        "finish": "(0.549, 0.4196, 0.2667, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.4
+      },
+      "jinmao/far/JinMaoCanopy": {
+        "finish": "(0.5137, 0.5059, 0.4824, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.39
+      },
+      "jinmao/far/JinMaoGranite": {
+        "finish": "(0.6, 0.5765, 0.5412, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.72
+      },
+      "jinmao/far/JinMaoGroundGlazing": {
+        "finish": "(0.349, 0.3882, 0.4039, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.3
+      },
+      "jinmao/far/JinMaoPaving": {
+        "finish": "(0.6353, 0.6275, 0.5922, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.78
+      },
+      "jinmao/far/JinMaoShadow": {
+        "finish": "(0.1255, 0.1529, 0.1451, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.72
+      },
+      "jinmao/far/JinMaoTrim": {
+        "finish": "(0.6863, 0.6784, 0.651, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.39
+      },
+      "jinmao/far/Plinth": {
+        "finish": "(0.5176, 0.5098, 0.4784, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.78
+      },
+      "jinmao/far/Roof": {
+        "finish": "(0.6, 0.5922, 0.5569, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.76
+      },
+      "jinmao/far/Silver": {
+        "finish": "(0.651, 0.651, 0.6314, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.37
+      },
+      "jinmao/far/Steel": {
+        "finish": "(0.4353, 0.4549, 0.4588, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.43
+      },
+      "jinmao/near/GlassDark": {
+        "finish": "(0.3216, 0.3765, 0.3882, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.32
+      },
+      "jinmao/near/Glazing": {
+        "finish": "(0.4667, 0.5176, 0.5333, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.25
+      },
+      "jinmao/near/JinMaoBronze": {
+        "finish": "(0.549, 0.4196, 0.2667, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.4
+      },
+      "jinmao/near/JinMaoCanopy": {
+        "finish": "(0.5137, 0.5059, 0.4824, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.39
+      },
+      "jinmao/near/JinMaoGranite": {
+        "finish": "(0.6, 0.5765, 0.5412, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.72
+      },
+      "jinmao/near/JinMaoGroundGlazing": {
+        "finish": "(0.349, 0.3882, 0.4039, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.3
+      },
+      "jinmao/near/JinMaoPaving": {
+        "finish": "(0.6353, 0.6275, 0.5922, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.78
+      },
+      "jinmao/near/JinMaoShadow": {
+        "finish": "(0.1255, 0.1529, 0.1451, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.72
+      },
+      "jinmao/near/JinMaoTrim": {
+        "finish": "(0.6863, 0.6784, 0.651, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.39
+      },
+      "jinmao/near/NightWarm": {
+        "finish": "(0.9412, 0.6863, 0.4078, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.44
+      },
+      "jinmao/near/Plinth": {
+        "finish": "(0.5176, 0.5098, 0.4784, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.78
+      },
+      "jinmao/near/PortalAluminum": {
+        "finish": "(0.6863, 0.6627, 0.6275, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.4
+      },
+      "jinmao/near/Roof": {
+        "finish": "(0.6, 0.5922, 0.5569, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.76
+      },
+      "jinmao/near/Silver": {
+        "finish": "(0.651, 0.651, 0.6314, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.37
+      },
+      "jinmao/near/Steel": {
+        "finish": "(0.4353, 0.4549, 0.4588, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.43
+      },
+      "swfc/far/GlassDark": {
+        "finish": "(0.2392, 0.3529, 0.4392, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.27
+      },
+      "swfc/far/Glazing": {
+        "finish": "(0.3333, 0.4863, 0.5961, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.2
+      },
+      "swfc/far/PortalAluminum": {
+        "finish": "(0.6039, 0.6588, 0.7059, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.43
+      },
+      "swfc/far/Roof": {
+        "finish": "(0.6, 0.5922, 0.5569, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.76
+      },
+      "swfc/far/SWFCPodiumGlass": {
+        "finish": "(0.349, 0.4275, 0.4706, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.28
+      },
+      "swfc/far/SWFCPodiumRoof": {
+        "finish": "(0.3412, 0.3608, 0.3608, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.78
+      },
+      "swfc/far/SWFCPodiumStone": {
+        "finish": "(0.4667, 0.4902, 0.4941, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.75
+      },
+      "swfc/mid/GlassDark": {
+        "finish": "(0.2392, 0.3529, 0.4392, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.27
+      },
+      "swfc/mid/Glazing": {
+        "finish": "(0.3333, 0.4863, 0.5961, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.2
+      },
+      "swfc/mid/PortalAluminum": {
+        "finish": "(0.6039, 0.6588, 0.7059, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.43
+      },
+      "swfc/mid/Roof": {
+        "finish": "(0.6, 0.5922, 0.5569, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.76
+      },
+      "swfc/mid/SWFCPodiumGlass": {
+        "finish": "(0.349, 0.4275, 0.4706, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.28
+      },
+      "swfc/mid/SWFCPodiumMetal": {
+        "finish": "(0.5569, 0.5882, 0.6078, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.43
+      },
+      "swfc/mid/SWFCPodiumRoof": {
+        "finish": "(0.3412, 0.3608, 0.3608, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.78
+      },
+      "swfc/mid/SWFCPodiumStone": {
+        "finish": "(0.4667, 0.4902, 0.4941, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.75
+      },
+      "swfc/mid/Silver": {
+        "finish": "(0.549, 0.6078, 0.6471, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.43
+      },
+      "swfc/near/GlassDark": {
+        "finish": "(0.2392, 0.3529, 0.4392, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.27
+      },
+      "swfc/near/Glazing": {
+        "finish": "(0.3333, 0.4863, 0.5961, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.2
+      },
+      "swfc/near/PortalAluminum": {
+        "finish": "(0.6039, 0.6588, 0.7059, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.43
+      },
+      "swfc/near/Roof": {
+        "finish": "(0.6, 0.5922, 0.5569, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.76
+      },
+      "swfc/near/SWFCPodiumGlass": {
+        "finish": "(0.349, 0.4275, 0.4706, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.28
+      },
+      "swfc/near/SWFCPodiumMetal": {
+        "finish": "(0.5569, 0.5882, 0.6078, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.43
+      },
+      "swfc/near/SWFCPodiumRoof": {
+        "finish": "(0.3412, 0.3608, 0.3608, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.78
+      },
+      "swfc/near/SWFCPodiumStone": {
+        "finish": "(0.4667, 0.4902, 0.4941, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.75
+      },
+      "swfc/near/Silver": {
+        "finish": "(0.549, 0.6078, 0.6471, 1.0)",
+        "has_color_scan": true,
+        "rough": 0.43
+      }
+    }
+  }
+}

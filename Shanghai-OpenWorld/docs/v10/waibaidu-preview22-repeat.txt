@@ -1,0 +1,66 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+PASS bridge road-to-road model 0 reverse false trial 0 frames 1519
+PASS bridge road-to-road model 0 reverse false trial 1 frames 1521
+PASS stopped on approach then resumed model 0 reverse false
+PASS bridge road-to-road model 0 reverse false trial 2 frames 1507
+PASS bridge road-to-road model 0 reverse true trial 0 frames 1508
+PASS bridge road-to-road model 0 reverse true trial 1 frames 1509
+PASS stopped on approach then resumed model 0 reverse true
+PASS bridge road-to-road model 0 reverse true trial 2 frames 1514
+PASS bridge road-to-road model 2 reverse false trial 0 frames 1498
+FAIL bridge model 2 reverse false last (-1183.484, 0.847358, -962.0698) target 1 speed 6.53667559296217
+BRIDGE_BLOCKER /root/Shanghai/@Node3D@19/Landmarks/bridge/ContinuousDeck at (-1182.178, 0.861351, -963.9252) normal (-0.335082, 0.0, 0.942189)
+PASS stopped on approach then resumed model 2 reverse false
+PASS bridge road-to-road model 2 reverse false trial 2 frames 1489
+PASS bridge road-to-road model 2 reverse true trial 0 frames 1496
+PASS bridge road-to-road model 2 reverse true trial 1 frames 1497
+PASS stopped on approach then resumed model 2 reverse true
+PASS bridge road-to-road model 2 reverse true trial 2 frames 1488
+PASS bridge road-to-road model 3 reverse false trial 0 frames 1510
+PASS bridge road-to-road model 3 reverse false trial 1 frames 1521
+PASS stopped on approach then resumed model 3 reverse false
+FAIL bridge model 3 reverse false last (-1181.549, 2.711854, -972.0456) target 1 speed 6.5107970773993
+BRIDGE_BLOCKER /root/Shanghai/@Node3D@19/Landmarks/bridge/ContinuousDeck at (-1180.296, 2.725859, -973.9749) normal (-0.031233, 0.986348, 0.161686)
+PASS bridge road-to-road model 3 reverse true trial 0 frames 1508
+PASS bridge road-to-road model 3 reverse true trial 1 frames 1520
+PASS stopped on approach then resumed model 3 reverse true
+PASS bridge road-to-road model 3 reverse true trial 2 frames 1506
+PASS bridge road-to-road model 4 reverse false trial 0 frames 1520
+FAIL bridge model 4 reverse false last (-1182.967, 1.758021, -964.7303) target 1 speed 6.48968540816689
+BRIDGE_BLOCKER /root/Shanghai/@Node3D@19/Landmarks/bridge/ContinuousDeck at (-1180.92, 1.772046, -968.8376) normal (-0.035537, 0.98229, 0.183966)
+PASS stopped on approach then resumed model 4 reverse false
+PASS bridge road-to-road model 4 reverse false trial 2 frames 1516
+PASS bridge road-to-road model 4 reverse true trial 0 frames 1508
+PASS bridge road-to-road model 4 reverse true trial 1 frames 1509
+PASS stopped on approach then resumed model 4 reverse true
+PASS bridge road-to-road model 4 reverse true trial 2 frames 1505
+PASS bridge road-to-road model 7 reverse false trial 0 frames 1516
+PASS bridge road-to-road model 7 reverse false trial 1 frames 1507
+PASS stopped on approach then resumed model 7 reverse false
+PASS bridge road-to-road model 7 reverse false trial 2 frames 1512
+PASS bridge road-to-road model 7 reverse true trial 0 frames 1505
+PASS bridge road-to-road model 7 reverse true trial 1 frames 1506
+PASS stopped on approach then resumed model 7 reverse true
+PASS bridge road-to-road model 7 reverse true trial 2 frames 1501
+PASS bridge road-to-road model 8 reverse false trial 0 frames 1501
+PASS bridge road-to-road model 8 reverse false trial 1 frames 1502
+PASS stopped on approach then resumed model 8 reverse false
+FAIL bridge model 8 reverse false last (-1182.219, 2.092178, -968.579) target 1 speed 6.46062126809257
+BRIDGE_BLOCKER /root/Shanghai/@Node3D@19/Landmarks/bridge/ContinuousDeck at (-1180.938, 2.106189, -970.6302) normal (-0.035059, 0.982766, 0.181497)
+PASS bridge road-to-road model 8 reverse true trial 0 frames 1500
+PASS bridge road-to-road model 8 reverse true trial 1 frames 1500
+PASS stopped on approach then resumed model 8 reverse true
+PASS bridge road-to-road model 8 reverse true trial 2 frames 1493
+WAIBAIDU_DRIVE_RESULT failures 4 attempts 36
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 73 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: 16 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 4 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

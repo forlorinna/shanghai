@@ -27,6 +27,29 @@ const PALETTE := {
 	"NightWarm": ["#f0af68", 3, 0.05, 0.44], "NightRose": ["#ed3868", 4, 0.12, 0.41],
 	"NightCool": ["#70bbdf", 5, 0.12, 0.42], "Clock": ["#e5d4a1", 0, 0.0, 0.57],
 }
+# Separate the warm neutral metal of Jin Mao from the blue-gray SWFC glazing.
+# These are photo-calibrated game values, not measured surface reflectance.
+const TOWER_FINISH := {
+	"jinmao": {
+		"Glazing": ["#778488", 2, 0.0, .25],
+		"GlassDark": ["#526063", 2, 0.0, .32],
+		"Silver": ["#a6a6a1", 1, .62, .37],
+		"Steel": ["#6f7475", 1, .60, .43],
+		"JinMaoTrim": ["#afada6", 1, .62, .39],
+		"JinMaoGranite": ["#99938a", 0, 0.0, .72],
+		"JinMaoCanopy": ["#83817b", 1, .46, .39],
+		"JinMaoGroundGlazing": ["#596367", 2, 0.0, .30],
+		"PortalAluminum": ["#afa9a0", 1, .56, .40],
+	},
+	"swfc": {
+		"Glazing": ["#557c98", 2, 0.0, .20],
+		"GlassDark": ["#3d5a70", 2, 0.0, .27],
+		"PortalAluminum": ["#9aa8b4", 1, .62, .43],
+		"Silver": ["#8c9ba5", 1, .60, .43],
+		"SWFCPodiumGlass": ["#596d78", 2, 0.0, .28],
+		"SWFCPodiumMetal": ["#8e969b", 1, .58, .43],
+	},
+}
 var models: Array[Dictionary] = []
 var materials: Dictionary = {}
 var lod_clock := 0.0
@@ -118,7 +141,8 @@ func _material(mat_name: String, key := "") -> Material:
 		lobby_glass.metallic = .10
 		materials[id] = lobby_glass
 		return lobby_glass
-	var spec: Array = PALETTE.get(mat_name, PALETTE.Limestone)
+	var finish: Dictionary = TOWER_FINISH.get(key, {})
+	var spec: Array = finish.get(mat_name, PALETTE.get(mat_name, PALETTE.Limestone))
 	var family := "concrete"
 	var meters := 2.1
 	if mat_name == "Limestone" and key in ["peace","customs","hsbc"]:
@@ -143,10 +167,7 @@ func _material(mat_name: String, key := "") -> Material:
 	var mat := PBR.make(family,int(spec[1]),Color(spec[0]),float(spec[3]),float(spec[2]),meters)
 	if int(spec[1]) == 2:
 		PBR.glazing(mat,"pearl" if mat_name == "PearlGlass" else key,mat_name in ["GlassDark","JinMaoGroundGlazing"])
-		if mat_name == "JinMaoGroundGlazing":
-			mat.set_shader_parameter("rough", .33)
-			mat.set_shader_parameter("finish", Color("#50646b"))
-		elif mat_name in ["SWFCPodiumGlass","TowerPodiumGlass","TowerSkinFrit","TowerInner"]:
+		if finish.has(mat_name) or mat_name in ["TowerPodiumGlass","TowerSkinFrit","TowerInner"]:
 			mat.set_shader_parameter("finish", Color(spec[0]))
 			mat.set_shader_parameter("rough", float(spec[3]))
 			if mat_name.ends_with("PodiumGlass"):

@@ -8,11 +8,11 @@
       "id": "BRIDGE-DRIVE",
       "priority": "P0",
       "reported": "外白渡桥车上不去",
-      "current_evidence": "复现两侧引道接主桥处卡车，车道改为连续同网格呈现与碰撞。",
-      "engineering_status": "ENGINE_VERIFIED",
+      "current_evidence": "预览 22 对应工程复测 36 趟出现 4 次外滩侧引道卡车。",
+      "engineering_status": "PARTIAL",
       "player_acceptance": "OPEN",
-      "evidence": "docs/v10/waibaidu-bridge-test.txt",
-      "next_step": "手柄或触屏真机及人工路线验收"
+      "evidence": "docs/v10/waibaidu-preview22-repeat.txt",
+      "next_step": "修复坡道碰撞后重跑全部车型及真机验证"
     },
     {
       "id": "ROAD-TREE",
@@ -88,11 +88,11 @@
       "id": "JINMAO-COLOR",
       "priority": "P1",
       "reported": "金茂材质及颜色不符合实物",
-      "current_evidence": "用户认可原几何，颜色单独验收。",
+      "current_evidence": "预览 22 之后校准两楼材质，固定机位对照图已记录，原几何保留。",
       "engineering_status": "PARTIAL",
       "player_acceptance": "OPEN",
-      "evidence": "assets/source_dossiers/A001-jinmao/README.md",
-      "next_step": "校准空气透视下冷银饰面，补实际真机角度"
+      "evidence": "docs/v10/jinmao-swfc-finishes.md",
+      "next_step": "真机和八向照片视觉复核"
     },
     {
       "id": "MONUMENT-MISSING",
