@@ -1,55 +1,36 @@
 {
-  "version_code": 23,
-  "version_name": "9.2.4",
-  "package": "com.shanghai.openworld",
-  "target_sdk": 36,
-  "abis": [
-    "arm64-v8a"
-  ],
-  "release_certificate_sha256": "f36fe2af0248aa4de1e7166b801a836632ed31a74eaa68c639565b11e018feea",
-  "android_device_test": "NOT_RUN_NO_ADB_DEVICE",
   "apk": {
-    "file": "Shanghai-Skyline-V10-ARM64-HardLock-Preview.apk",
-    "bytes": 472647739,
-    "sha256": "f217eb0a188a697705ec7c23782cc1f03e958af098cd53f54d8d688bf0a5d8a7"
+    "filename": "Shanghai-Skyline-V10-R24-ARM64-Development-Preview.apk",
+    "bytes": 479301095,
+    "sha256": "13e5c577b37e57b8c738fc7e65917ae27a61e3efaddd0761d6301bdc372140f5"
   },
-  "offline_preview_regions": [
-    {
-      "file": "bund-b018.shpak",
-      "bytes": 6060473,
-      "sha256": "c9229630f3e91e695d43bd934259162f38facbaf5b7c86fc191cf6bbe68bdc38"
-    },
-    {
-      "file": "pudong-a003.shpak",
-      "bytes": 1456025,
-      "sha256": "f691aaa0b56f50dcca574e0dd0beff215d56560df75f0bb9e186dcf01dca1e69"
-    }
-  ],
-  "runtime_asset_checks": {
-    "maps/chunks/-5_-4.scn": {
-      "sha256": "07b64b2e033f683edce2e091684d5cafa976da9e80310b0de6657cf6a1e1ff68",
-      "matches_source_tile": true
-    },
-    "maps/chunks/skyline.scn": {
-      "sha256": "fbbaf4785a93db420b7d46c94ba08ca77ff5bd97983cac66562c4229307a09e3",
-      "matches_source_tile": true
-    },
-    "maps/reality/skyline.scn": {
-      "sha256": "bbfc1d7a44afb77d630b10de53ef3b2198d6f6771b4870a5fba90ba3673fdcdf",
-      "matches_source_tile": true
-    },
-    "maps/reality/0_0.scn": {
-      "sha256": "bdfd91691d81b6422c77aebfbdbe57ecaa8041ce1974359a416d4e20b5fea8dd",
-      "matches_source_tile": true
-    },
-    "maps/reality/-5_-2.scn": {
-      "sha256": "9b2ce1da46ddec9909889a06695d9ee357cd77c70e4489bd3ce413310450c700",
-      "matches_source_tile": true
+  "build": {
+    "build_code": 24,
+    "version_name": "9.2.4",
+    "commit": "be7889f302b2e0edc6dedca07b11589d9a325dcc",
+    "export_utc": "2026-11-30T17:31:58+00:00",
+    "asset_manifest_sha256": "66ce7566269ef4203cfb683100d4a7d9615521943fa5ee89df8622c7814f3d23",
+    "map_revision": "72e4e52b0896",
+    "map_sha256": {
+      "maps/city.json": "9465b34b9f69c00e636e07301ff41c4a79841e2e4e322dee923e932d9bb6e6b0",
+      "maps/transport_v9.json": "04d267e91bd2e0b161f8a5f9475c9e97bb41a3b1d2cfc9ec34b4d63f3c8375ab",
+      "maps/reality/index.json": "7e32627e2e19bbedd9bddec71037e7398d341fb12002111a4cef96c82d20d360"
     }
   },
-  "compiled_runtime_changes": {
-    "assets/assets/landmarks/landmarks.gdc": "96aba11f0a4a3d008a9d9c91188c80055dd157b02e18004219fdd5e71316f499",
-    "assets/assets/vehicles/vehicle.gdc": "874ab49737083eb42c10419305597d378f7d95addef634aa75840efa1ae9f4fc",
-    "assets/assets/landmarks/waibaidu_road.gdc": "adc03c577972d8c5e8ca2f4e81ce59b8666099259c7c685b8bc013135eb01512"
-  }
+  "runtime_entries_matching_stage": {
+    "assets/.godot/imported/shanghai_far.glb-8844f721fa8cd4859e655ecd580ee945.scn": "a7f0ded18ca19a88f5d9ec0f733e3c0c09a56844148f8182b207650cd14387ba",
+    "assets/.godot/imported/shanghai_mid.glb-16a839474d587390cd417fe8846caaf1.scn": "2fd36113630b238bafd29a068e78a679b26fbf4c70239951a598b29bfd63358e",
+    "assets/.godot/imported/shanghai_near.glb-b958ec8f340473449385b1d6fd425691.scn": "9ee1ea42e0821f6e7dbfeaf2926c62c58826002b536829858781cff79d4ec6bf",
+    "assets/.godot/imported/tiantong_exit3_far.glb-a57b63e99737aba44011cf2e1b85be7e.scn": "77c62ddba78681672678e24614407e7892e84e9ec6648c7c2779a3327dfc8a0d",
+    "assets/.godot/imported/tiantong_exit3_near.glb-a073b0e12080c06377fd195a1fcc3232.scn": "a649f6d8f5b40c3e2afaba86879701889c035030d257f1c7f57a453ed46c114f",
+    "assets/.godot/imported/rrs_l494_v10_near.glb-94242264d8b9dd8f55c9b85c25971d3e.scn": "c2103ed3111dfc906b8ba849427ea24ae9c080cdf39a7beb8d1d240d0874d6d6",
+    "assets/.godot/imported/rrs_l494_v10_traffic.glb-831388dcb13b81302008c13c108d4ae7.scn": "66c5c83634554d2c63356167f833a2cb0d9cacf76b6b204493ccd02693b00e2d",
+    "assets/maps/chunks/-1_-1.scn": "5090a3dbc69ca165554a8ffae164159111d8faceb28aca45691aeeea98c2fdad",
+    "assets/maps/chunks/-1_-2.scn": "b0ca4fd6460bf2170a091f550f6026fb20177b21c8a618d73ad3a959263e7cb2",
+    "assets/maps/chunks/-2_-2.scn": "dd18d50b7bfa0961d4deb2fa422418cb0a0feadb892c551bb9d154a646fdaf80",
+    "assets/maps/chunks/skyline.scn": "52642137820a703d2dd7496dcf3a2e888d79fe2076a2d47fd50da2a68621abcb",
+    "assets/maps/yanan_public_routes.json": "b74c772218d61329daff4de05df3083f85ae894f57e7f0aaedbec428483ed147"
+  },
+  "original_signing_cert_sha256": "f36fe2af0248aa4de1e7166b801a836632ed31a74eaa68c639565b11e018feea",
+  "android_real_device_tests": "NOT_TESTED"
 }

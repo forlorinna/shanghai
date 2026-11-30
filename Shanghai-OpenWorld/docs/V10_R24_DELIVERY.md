@@ -18,3 +18,7 @@
 [预览 23 公开包取证](v10/r24-baseline-public-package.json) · [天潼路同机位游戏画面](v10/tiantong-exit3/README.md) · [路虎测量及原厂来源](../assets/source_dossiers/C003-rrs-l494-2015/README.md) · [色彩参考](../CITY_COLOR_BIBLE.md)
 
 Android ARM64 继续使用 `com.shanghai.openworld`、原签名及存档机制。桌面执行结果和 Android APK 的静态验签分别记录。澎湃 OS 真机、覆盖升级、离线启动和游戏性能未测试。
+
+[构建 24 的 Godot 城市车外截图](v10/r24/l494-city-front.png) · [第一人称座舱](v10/r24/l494-city-cockpit.png) · [运行时车型与材质记录](v10/r24/l494-actual-runtime.json) · [回归日志](v10/r24/runtime-checks.txt) · [APK 收据](v10/r24-apk-receipt.json)
+
+[GitHub 发布页](https://github.com/forlorinna/shanghai/releases/tag/v10-r24-development-preview-build24)

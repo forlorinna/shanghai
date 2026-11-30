@@ -1,0 +1,252 @@
+Godot 4.7.2 R24 source validation. Android real-device tests unavailable.
+
+qa-final-r24_color.log
+PASS res://assets/models/landmarks/jinmao_near.glb facing glass is dark blue-gray
+PASS res://assets/models/landmarks/jinmao_near.glb stainless trim is independently calibrated
+PASS metal and glazing have distinct PBR inputs
+PASS res://assets/models/landmarks/jinmao_far.glb facing glass is dark blue-gray
+PASS res://assets/models/landmarks/jinmao_far.glb stainless trim is independently calibrated
+PASS metal and glazing have distinct PBR inputs
+PASS both authored Jin Mao LODs were inspected
+PASS theme 0 is active in the game world
+PASS theme 0 leaves the saved environment intact
+PASS theme 0 round-trips through the standard preference file
+PASS theme 1 is active in the game world
+PASS theme 1 leaves the saved environment intact
+PASS theme 1 round-trips through the standard preference file
+PASS theme 2 is active in the game world
+PASS theme 2 leaves the saved environment intact
+PASS theme 2 round-trips through the standard preference file
+PASS theme 3 is active in the game world
+PASS theme 3 leaves the saved environment intact
+PASS theme 3 round-trips through the standard preference file
+PASS theme 4 is active in the game world
+PASS theme 4 leaves the saved environment intact
+PASS theme 4 round-trips through the standard preference file
+PASS clear noon temporarily takes precedence over the saved visual theme
+PASS the saved rain theme returns after the override
+PASS switching back to Real Shanghai restores the saved scene
+R24_COLOR_RESULT 0
+
+qa-final-r24_commerce_arrivals.log
+PASS ifc_mall selects its own arrival marker
+PASS ifc_mall road graph reaches the ground arrival point
+PASS ifc_mall route selection leaves the player at the start
+PASS super_brand_mall selects its own arrival marker
+PASS super_brand_mall road graph reaches the ground arrival point
+PASS super_brand_mall route selection leaves the player at the start
+PASS two commercial destinations are geographically distinct
+PASS metro selection clears commercial selection
+PASS Performance actual authored near: ifc_mall
+PASS Performance actual authored far: ifc_mall
+PASS Performance actual authored skyline: ifc_mall
+PASS Performance no duplicate visible legacy shell: ifc_mall
+PASS Performance actual authored near: ifc_south
+PASS Performance actual authored far: ifc_south
+PASS Performance actual authored skyline: ifc_south
+PASS Performance no duplicate visible legacy shell: ifc_south
+PASS Performance actual authored near: ifc_north
+PASS Performance actual authored far: ifc_north
+PASS Performance actual authored skyline: ifc_north
+PASS Performance no duplicate visible legacy shell: ifc_north
+PASS Performance actual authored near: super_brand_mall
+PASS Performance actual authored far: super_brand_mall
+PASS Performance actual authored skyline: super_brand_mall
+PASS Performance no duplicate visible legacy shell: super_brand_mall
+PASS Performance player walked from curb to ifc_mall distance 0.28m
+PASS Performance player walked from curb to super_brand_mall distance 0.33m
+PASS Reality actual authored near: ifc_mall
+PASS Reality actual authored far: ifc_mall
+PASS Reality actual authored skyline: ifc_mall
+PASS Reality no duplicate visible legacy shell: ifc_mall
+PASS Reality actual authored near: ifc_south
+PASS Reality actual authored far: ifc_south
+PASS Reality actual authored skyline: ifc_south
+PASS Reality no duplicate visible legacy shell: ifc_south
+PASS Reality actual authored near: ifc_north
+PASS Reality actual authored far: ifc_north
+PASS Reality actual authored skyline: ifc_north
+PASS Reality no duplicate visible legacy shell: ifc_north
+PASS Reality actual authored near: super_brand_mall
+PASS Reality actual authored far: super_brand_mall
+PASS Reality actual authored skyline: super_brand_mall
+PASS Reality no duplicate visible legacy shell: super_brand_mall
+PASS Reality player walked from curb to ifc_mall distance 0.33m
+PASS Reality player walked from curb to super_brand_mall distance 0.33m
+COMMERCE_RESULT 0
+
+qa-final-r24_game_diagnostics.log
+R24 PASS diagnostic page accessible before a save
+R24 PASS title routes through normal starting vehicle selection
+R24 PASS normal new game selects the black L494
+R24 PASS game parked the selected vehicle before driving
+R24 PASS actual game vehicle scene and visible mesh paths correspond to the stable model ID
+R24 PASS build, map and pack diagnostics surfaced
+R24 PASS normal phone opens My Vehicles
+R24 PASS normal garage offers recovery without clearing save
+R24 PASS unique new local L494 keeps fixed number
+R24 PASS new save stores ID and compatible legacy numeric value
+R24 PASS writes isolated legacy save fixture
+R24 PASS Continue restores old numeric ID without deleting the save
+R24 PASS diagnostic export uses the ordinary settings screen action
+R24 PASS export contains actual selected model, stable ID and path
+R24 PASS class 0 has its physical plate count
+R24 PASS class 4 has its physical plate count
+R24 PASS bus uses larger rear plate
+R24 PASS class 5 has its physical plate count
+R24 PASS class 6 has its physical plate count
+R24 PASS class 7 has its physical plate count
+R24 PASS class 8 has its physical plate count
+R24_DIAGNOSTICS_RESULT 0
+
+qa-final-rrs_l494_hardlock.log
+PASS unlocked in the standard starting garage
+PASS fixed fictional plate has one car even after repeated garage requests
+PASS normal garage references independent early L494 GLB
+PASS wheel pivots and measured wheelbase
+PASS both vehicle meshes bear the exact scripted fictional plate
+PASS two fictional green EV plates
+PASS two fictional green EV plates
+PASS walk to door and enter with normal vehicle action
+PASS left driver door physical hinge
+PASS ordinary first-person driver camera
+PASS surface driving moves functional speed display
+PASS save and continue retain vehicle and exact plate string
+L494_RESULT 0
+
+qa-final-yanan_r24_discovery.log
+PASS ordinary city loaded five sourced surface reference points
+PASS puxi_entry lies within map bounds
+PASS puxi_entry is reported as reference-only
+PASS puxi_exit lies within map bounds
+PASS puxi_exit is reported as reference-only
+PASS pudong_exit lies within map bounds
+PASS pudong_exit is reported as reference-only
+PASS pudong_entry lies within map bounds
+PASS pudong_entry is reported as reference-only
+PASS pudong_old_entry lies within map bounds
+PASS pudong_old_entry is reported as reference-only
+PASS eastbound terminates at the actual Yincheng Middle exit
+PASS westbound starts at the active Pudong Ave ramp
+PASS road reference search works in both languages
+PASS map selects exact public-coordinate marker
+PASS selecting a marker does not move the player
+PASS old assisted option is discoverable separately
+PASS ordinary interact never triggers the legacy portal
+PASS explicit legacy action retains assisted crossing
+YANAN_R24_DISCOVERY_RESULT 0
+
+lujiazui_r24.log
+PASS 1.79 m road connection in live city data
+PASS one-way three-lane ground segment 8793738
+PASS directed AStar edge 8793738
+PASS directed AStar edge 8793738
+PASS directed AStar edge 8793738
+PASS directed AStar edge 8793738
+PASS one-way three-lane ground segment 1298040459
+PASS directed AStar edge 1298040459
+PASS directed AStar edge 1298040459
+PASS closed real-world endpoint 1298040459
+PASS one-way three-lane ground segment 1298040457
+PASS directed AStar edge 1298040457
+PASS closed real-world endpoint 1298040457
+PASS one-way three-lane ground segment 1108472459
+PASS directed AStar edge 1108472459
+PASS directed AStar edge 1108472459
+PASS directed AStar edge 1108472459
+PASS directed AStar edge 1108472459
+PASS directed AStar edge 1108472459
+PASS closed real-world endpoint 1108472459
+PASS one-way three-lane ground segment 1126658992
+PASS directed AStar edge 1126658992
+PASS directed AStar edge 1126658992
+PASS directed AStar edge 1126658992
+PASS directed AStar edge 1126658992
+PASS closed real-world endpoint 1126658992
+PASS one-way three-lane ground segment 1108464062
+PASS directed AStar edge 1108464062
+PASS directed AStar edge 1108464062
+PASS directed AStar edge 1108464062
+PASS directed AStar edge 1108464062
+PASS directed AStar edge 1108464062
+PASS directed AStar edge 1108464062
+PASS closed real-world endpoint 1108464062
+PASS one-way three-lane ground segment 1108472460
+PASS directed AStar edge 1108472460
+PASS directed AStar edge 1108472460
+PASS closed real-world endpoint 1108472460
+PASS all seven ground arcs form a continuous directed circuit
+PASS AI registers the stub only as a junction, not a spawn site
+PASS AI crosses the short segment to an exact mapped endpoint
+PASS AI stays in permitted direction at the west junction
+PASS Pearl Ring is independently loaded above street level
+PASS separate road and footbridge street navigation anchors
+PASS stop and restart on the real ground circuit
+LUJIAZUI_R24_RESULT 0
+
+regions-run.log
+R24_REGIONS_PASS legacy rejected, new revision mounted and city started offline
+
+godot.log
+R24_VEHICLE_VIEWS 24.0
+
+walk.log
+PASS surveyed or referenced entrance is playable from the city
+PASS continuous Tiantong street
+PASS continuous Tiantong street
+PASS continuous Tiantong street
+PASS continuous Tiantong street
+PASS continuous Tiantong street
+PASS continuous Tiantong street
+PASS continuous Tiantong street
+PASS continuous Tiantong street
+PASS continuous Tiantong street
+PASS continuous Tiantong street
+PASS continuous Tiantong street
+PASS continuous Tiantong street
+PASS approach from the mapped street
+PASS interact at surface keeps player outside
+PASS walk through street opening and descend
+PASS walk down the ramp
+PASS walk across the level ramp landing
+PASS walk the gallery
+PASS walk the gallery
+PASS walk the gallery
+PASS walk the gallery
+PASS walk the gallery
+PASS walk the gallery
+PASS walk the gallery
+PASS walk the gallery
+PASS walk the gallery
+PASS walk the gallery
+PASS take the physical connecting landing
+PASS walk through physical concourse doorway
+PASS walk back through the concourse doorway
+PASS walk back through the connecting landing
+PASS walk the gallery
+PASS walk the gallery
+PASS walk the gallery
+PASS walk the gallery
+PASS walk the gallery
+PASS walk the gallery
+PASS walk the gallery
+PASS walk the gallery
+PASS walk the gallery
+PASS walk the gallery
+PASS walk to the foot of the street stairs
+PASS walk up onto the street
+PASS restored outdoor state on foot
+METRO_ROUNDTRIP tiantong frames 7998 failures 0
+
+Unintegrated subsurface prototype (failed geometry gate):
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FAIL eastbound continuous collision at 375 of 380 stations
+PASS eastbound maximum vertical profile 0.07064
+PASS eastbound more than 500m of developed profile below -16m
+PASS eastbound underground geometry connects its two estimated surface endpoints in isolation
+FAIL westbound continuous collision at 583 of 605 stations
+PASS westbound maximum vertical profile 0.07064
+PASS westbound more than 500m of developed profile below -16m
+PASS westbound underground geometry connects its two estimated surface endpoints in isolation
+YANAN_R24_GEOMETRY_RESULT 2

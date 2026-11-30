@@ -1,0 +1,17 @@
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: CN=Shanghai Open World, O=Shanghai Open World
+Signer #1 certificate SHA-256 digest: f36fe2af0248aa4de1e7166b801a836632ed31a74eaa68c639565b11e018feea
+Signer #1 certificate SHA-1 digest: d3e463c237be6be87f5aed27e65ae2f1be3c6427
+Signer #1 certificate MD5 digest: 4a04c4e82a068b05fa6d4628a5978d07
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 3072
+Signer #1 public key SHA-256 digest: 963534300391c9290c6f6030985b2582cf9b2cbb6cbbe228d864fa6f426b25d0
+Signer #1 public key SHA-1 digest: ca43165ab94575266c0dc378bd2052bfc05731af
+Signer #1 public key MD5 digest: e31b6c4b8d54a8fcf2e96fd21d250e3c
