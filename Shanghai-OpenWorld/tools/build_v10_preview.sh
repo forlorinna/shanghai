@@ -18,8 +18,13 @@ original="$(keytool -exportcert -keystore "$signing/shanghai-release.p12" \
 version_code="$(sed -n 's/^version\/code=//p' "$root/export_presets.cfg" | head -1)"
 [[ "$original" == "$(<"$root/docs/android-release-certificate.sha256")" ]]
 [[ -f "$project/project.godot" && ! -f "$project/override.cfg" ]]
+if [[ "$version_code" -ge 24 ]]; then
+    revision="${SHANGHAI_BUILD_COMMIT:?Specify the Git commit being built}"
+    python3 "$root/tools/stamp_v10_build.py" "$project" "$revision" "$version_code" 9.2.4
+fi
 mkdir -p "$(dirname "$output")"
-work="$(mktemp -d "$(dirname "$output")/.preview-build-XXXXXX")"
+mkdir -p "${SHANGHAI_APK_SCRATCH_ROOT:-$(dirname "$output")}"
+work="$(mktemp -d "${SHANGHAI_APK_SCRATCH_ROOT:-$(dirname "$output")}/.preview-build-XXXXXX")"
 scratch="$work/export-scratch"
 mkdir "$scratch"
 trap 'rm -f "$work/export.apk" "$work/compat.apk" "$work/aligned.apk"; rmdir "$scratch" "$work"' EXIT
@@ -29,7 +34,7 @@ template="$project/tools/local/xdg/data/godot/export_templates/$godot_version/an
 "$project/tools/godot.sh" --headless --editor --import
 # Godot Android 4.7 also creates hardcoded /tmp APKs. Keep that process on
 # the chosen build filesystem when an unprivileged mount namespace is available.
-if command -v bwrap >/dev/null && bwrap --bind / / --bind "$scratch" /tmp -- true 2>/dev/null; then
+if [[ "${SHANGHAI_APK_ISOLATED_TMP:-0}" != 1 ]] && command -v bwrap >/dev/null && bwrap --bind / / --bind "$scratch" /tmp -- true 2>/dev/null; then
     bwrap --bind / / --bind "$scratch" /tmp -- "$project/tools/godot.sh" --headless --export-release Android "$work/export.apk"
 else
     "$project/tools/godot.sh" --headless --export-release Android "$work/export.apk"

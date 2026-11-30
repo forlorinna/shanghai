@@ -1,0 +1,78 @@
+MCP scene info and independent Blender export
+MCP initialize MCP for Blender 1.30.0
+MCP get_scene_info [TextContent(type='text', text="Scene 'Scene' | 1 camera, 1 light, 1 mesh | active Cube | selected Cube | mode OBJECT\n\nShowing 3 of 3 (name | type | location | size | hidden | children):\nCube | mesh | at (0.0, 0.0, 0.0) | size 2.0x2.0x2.0\nLight |
+MCP get_scene_info after [TextContent(type='text', text="Scene 'Scene' | 16 mesh | active none | selected none | mode OBJECT\n\nShowing 16 of 16 (name | type | location | size | hidden | children):\nTTStoneMortar | mesh | at (0.0, 0.0, 0.0) | size 7.12x4.5x3.72\nTTFlamedGranite | mesh
+tiantong_exit3_far.glb 42e02b714bf867d183ab81da2645555c68d62c7371d27fa714ff64615cd2917d 86544
+tiantong_exit3_near.glb 08b07ee5ffd717d95b24c91fd4ff99b3cbe4228a676b5598ba84279f079c6cd1 273420
+tiantong_exit3.blend 2dcdea1491da2eb09731b02ca746d5d761bb3bf0661319e08554ac0e67ab03dd 166933
+
+Godot 4.7.2 Compatibility render before
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+METRO_VISUAL front 0 gl_compatibility (-1863.009, 2.0, -1096.57)
+METRO_VISUAL side 0 gl_compatibility (-1864.286, 2.03, -1093.253)
+METRO_VISUAL down 0 gl_compatibility (-1861.088, 1.97, -1090.465)
+
+Godot 4.7.2 Compatibility render after
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+METRO_MODEL /root/Shanghai/@Node3D@942/PublicApproach_tiantong/TiantongRoadExit3Near res://assets/models/metro/tiantong_exit3_near.glb
+METRO_MATERIAL TTFlamedGranite 0.62999999523163 0 res://assets/runtime/textures/v7_granite_news_albedo.jpg lod 0.0 86.0
+METRO_MATERIAL TTCanopyGlass 0.21999999880791 1 base_color lod 0.0 86.0
+METRO_MODEL /root/Shanghai/@Node3D@942/PublicApproach_tiantong/TiantongRoadExit3Far res://assets/models/metro/tiantong_exit3_far.glb
+METRO_MATERIAL TTFlamedGranite 0.62999999523163 0 res://assets/runtime/textures/v7_granite_news_albedo.jpg lod 86.0 285.0
+METRO_MATERIAL TTCanopyGlass 0.21999999880791 1 base_color lod 86.0 285.0
+METRO_MAP_ENTRANCES 7 ["lujiazui", "nanjing", "yuyuan", "pudong", "tiantong", "pudong14", "lujiazui14"]
+METRO_VISUAL front 0 gl_compatibility (-1863.009, 2.0, -1096.57)
+METRO_VISUAL side 0 gl_compatibility (-1864.286, 2.03, -1093.253)
+METRO_VISUAL down 0 gl_compatibility (-1861.088, 1.97, -1090.465)
+
+Godot movement inputs at 60 physics frames per second
+PASS surveyed or referenced entrance is playable from the city
+PASS continuous Tiantong street
+PASS continuous Tiantong street
+PASS continuous Tiantong street
+PASS continuous Tiantong street
+PASS continuous Tiantong street
+PASS continuous Tiantong street
+PASS continuous Tiantong street
+PASS continuous Tiantong street
+PASS continuous Tiantong street
+PASS continuous Tiantong street
+PASS continuous Tiantong street
+PASS continuous Tiantong street
+PASS approach from the mapped street
+METRO_FRAME 2533 surface-entry
+PASS interact at surface keeps player outside
+PASS walk through street opening and descend
+METRO_FRAME 2667 surface-stair
+PASS walk down the ramp
+PASS walk across the level ramp landing
+PASS walk the gallery
+PASS walk the gallery
+PASS walk the gallery
+PASS walk the gallery
+PASS walk the gallery
+PASS walk the gallery
+PASS walk the gallery
+PASS walk the gallery
+PASS walk the gallery
+PASS walk the gallery
+PASS take the physical connecting landing
+PASS walk through physical concourse doorway
+METRO_FRAME 5143 tiantong-concourse
+PASS walk back through the concourse doorway
+PASS walk back through the connecting landing
+PASS walk the gallery
+PASS walk the gallery
+PASS walk the gallery
+PASS walk the gallery
+PASS walk the gallery
+PASS walk the gallery
+PASS walk the gallery
+PASS walk the gallery
+PASS walk the gallery
+PASS walk the gallery
+PASS walk to the foot of the street stairs
+PASS walk up onto the street
+PASS restored outdoor state on foot
+METRO_FRAME 7998 tiantong-returned
+METRO_ROUNDTRIP tiantong frames 7998 failures 0

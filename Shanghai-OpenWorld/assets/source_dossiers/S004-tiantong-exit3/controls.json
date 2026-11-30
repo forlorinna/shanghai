@@ -1,0 +1,18 @@
+{
+  "asset_id": "S004-EXIT3",
+  "station": "Tiantong Road",
+  "exit": "3",
+  "osm_node": 3114871629,
+  "wgs84": [121.4784533, 31.2457782],
+  "entrance_rotation_degrees": 162.0,
+  "entrance_height_m": 0.42,
+  "front_of_canopy_z": -3.8,
+  "back_of_canopy_z": 0.38,
+  "roof_y": 3.72,
+  "opening_width_m": 3.78,
+  "opening_height_m": 2.43,
+  "canopy_half_width_m": 3.55,
+  "descent_drop_per_m": 0.43025,
+  "dimension_basis": "OSM ground anchor. Photo-proportional game estimate for all local dimensions and heading; no surveyed structural drawings.",
+  "simulation_note": "The photographed street entrance displays Lines 10 and 12. Only Line 10 currently supports passenger gameplay in Godot."
+}

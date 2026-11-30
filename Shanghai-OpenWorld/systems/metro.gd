@@ -6,6 +6,9 @@ const FONT = preload("res://assets/textures/city-font.otf")
 const TransferTile = preload("res://assets/models/metro/transfer.glb")
 const PudongExitNear = preload("res://assets/models/metro/pudong14_exit2_near.glb")
 const PudongExitFar = preload("res://assets/models/metro/pudong14_exit2_far.glb")
+const TiantongExitNear = preload("res://assets/models/metro/tiantong_exit3_near.glb")
+const TiantongExitFar = preload("res://assets/models/metro/tiantong_exit3_far.glb")
+const TIANTONG_APPROACH_HEIGHT := .42
 const TICKET_PRICE := 3
 const STREET_STATIONS := ["lujiazui", "nanjing", "yuyuan", "pudong", "tiantong", "pudong14"]
 const STREET_LINES := {"lujiazui":"2", "nanjing":"2", "yuyuan":"14", "pudong":"2", "tiantong":"10", "pudong14":"14"}
@@ -96,7 +99,8 @@ func _approach_node(at: Vector3, axis: Vector3) -> Node3D:
 	return node
 
 func _build_access(id: String, key: String, line: String, source: Dictionary) -> void:
-	var mouth := Vector3(source.local_xz[0],.13,source.local_xz[1])
+	var surface_height := TIANTONG_APPROACH_HEIGHT if id == "tiantong" else .13
+	var mouth := Vector3(source.local_xz[0],surface_height,source.local_xz[1])
 	var stop: Array = network.stations[key].line_stops[line].local_xz
 	var doorway := Vector3(stop[0],DEPTH[line]+4.0,stop[1]+30.1)
 	# These alignments cross a separate paid-area transfer gallery. The
@@ -143,6 +147,8 @@ func _build_access(id: String, key: String, line: String, source: Dictionary) ->
 		"junction":junction}
 	if id == "pudong14":
 		_build_pudong14_exit2(ramp)
+	elif id == "tiantong":
+		_build_tiantong_exit3(ramp)
 	elif has_street_heading:
 		_build_referenced_entrance(ramp,route)
 	else:
@@ -171,15 +177,62 @@ func _build_access_gallery(id: String, start: Vector3, direction: Vector3, turne
 		var landing_opening := 3.2 if section==sections-1 else 0.0
 		_corridor_segment(gallery,span,0.0,false,opening,landing_opening,5.8,0.0,opening+1.4 if opening > 0.0 else 0.0)
 
-func _build_pudong14_exit2(ramp: Node3D) -> void:
+func _mount_entrance_models(ramp: Node3D, prefix: String, near: PackedScene, far: PackedScene) -> Array[Node3D]:
+	var models: Array[Node3D] = []
 	for is_near in [true,false]:
-		var scene: PackedScene = PudongExitNear if is_near else PudongExitFar
+		var scene := near if is_near else far
 		var model := scene.instantiate() as Node3D
-		model.name = "JimoRoadExit2Near" if is_near else "JimoRoadExit2Far"
+		model.name = prefix + ("Near" if is_near else "Far")
 		ramp.add_child(model)
+		models.append(model)
 		for part: MeshInstance3D in model.find_children("*","MeshInstance3D",true,false):
 			part.visibility_range_begin = 0.0 if is_near else 86.0
 			part.visibility_range_end = 86.0 if is_near else 285.0
+	return models
+
+func _build_tiantong_exit3(ramp: Node3D) -> void:
+	var models := _mount_entrance_models(ramp,"TiantongRoadExit3",TiantongExitNear,TiantongExitFar)
+	var stone := polished_granite.duplicate() as StandardMaterial3D
+	stone.roughness = .63
+	stone.normal_scale = .22
+	stone.albedo_color = Color("#b5b5ad")
+	var glass := A.material(Color("#b3d3d42e"),.0,.22)
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var lamp := A.material(Color("#eee9d8"),.0,.35)
+	lamp.emission_enabled = true
+	lamp.emission = Color("#fff2d2")
+	lamp.emission_energy_multiplier = .54
+	var finishes := {"TTFlamedGranite":stone,"TTCanopyGlass":glass,"TTLamp":lamp}
+	for model in models:
+		for part: MeshInstance3D in model.find_children("*","MeshInstance3D",true,false):
+			if finishes.has(part.name):
+				part.set_surface_override_material(0,finishes[part.name])
+	for sign_info in [
+		["10",1.60,2.297,.936,.0029,Color.WHITE],
+		["12",1.45,2.297,.936,.0029,Color.WHITE],
+		["号线",1.27,2.292,.936,.0027,Color.WHITE],
+		["天潼路站",0.08,2.325,.936,.0044,Color.WHITE],
+		["Tiantong Road Station",0.08,2.245,.936,.0018,Color.WHITE],
+		["3号口",-1.34,2.290,.936,.0045,Color.WHITE],
+		["欢迎乘坐上海地铁　请从右侧通行",0.0,3.027,.166,.0034,Color("#93c59b")],
+		["533",2.08,1.69,.19,.0029,Color.WHITE],
+	]:
+		var label := _sign(ramp,sign_info[0],Vector3(sign_info[1],sign_info[2],sign_info[3]),sign_info[4],sign_info[5],PI)
+		label.visibility_range_end = 28.0
+	var colliders := STATION_COLLISION | 1
+	_solid(ramp,Vector3(0,-.09,-1.2),Vector3(6.30,.18,2.43),colliders)
+	var slope := _solid(ramp,Vector3(0,-TIANTONG_APPROACH_HEIGHT*.5-.08,-2.94),
+		Vector3(6.30,.18,Vector2(1.08,TIANTONG_APPROACH_HEIGHT).length()),colliders)
+	slope.rotation.x = -atan2(TIANTONG_APPROACH_HEIGHT,1.08)
+	_solid(ramp,Vector3(3.46,1.86,-1.71),Vector3(.20,3.72,4.18),colliders)
+	for x in [-2.67,2.67]:
+		_solid(ramp,Vector3(x,1.85,.45),Vector3(1.50,3.7,.34),colliders)
+	for depth in [1.9,4.8,7.1]:
+		_light(ramp,Vector3(0,2.1-depth*.43025,depth),Color("#f8eacc"),.42,4.8)
+
+func _build_pudong14_exit2(ramp: Node3D) -> void:
+	_mount_entrance_models(ramp,"JimoRoadExit2",PudongExitNear,PudongExitFar)
 	var name_color := Color("#e5e4de")
 	_sign(ramp,"14号线",Vector3(1.44,2.99,-.112),.007,Color("#dfc080"),PI)
 	_sign(ramp,"浦东南路站",Vector3(0,3.02,-.112),.0078,name_color,PI)
@@ -293,6 +346,12 @@ func _exit_label(route: Dictionary) -> String:
 func entrance_label(key: String) -> String:
 	return _exit_label(public_access[key])
 
+func entrance_ids() -> Array:
+	return public_access.keys()
+
+func entrance_line(key: String) -> String:
+	return public_access[key].line
+
 func active() -> bool:
 	return is_instance_valid(underground)
 
@@ -300,6 +359,8 @@ func boarding() -> bool:
 	return not onboard.is_empty()
 
 func surface_point(key: String) -> Vector3:
+	if public_access.has(key):
+		return public_access[key].mouth
 	var exit: Array = network.stations[key].exit.local_xz
 	return Vector3(exit[0],.13,exit[1])
 

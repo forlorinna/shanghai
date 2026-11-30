@@ -5,6 +5,8 @@ extends SceneTree
 const HAND_MODELLED_BUILDINGS := {"167061959": 19.67, "165591946": 22.0, "967281057": 6.80}
 # The memorial's complete Blender mesh owns both visible surfaces and collision.
 const HUANGPU_MEMORIAL_WAYS := ["524424597", "524424600", "524424604"]
+# Keep the same recognizable commercial complex geometry in both modes.
+const COMMERCIAL_BUILDINGS := ["526005642", "164968674", "423304682", "40779113"]
 
 const CITY_SHADER = preload("res://shaders/city.gdshader")
 const TREE_SHADER = preload("res://shaders/tree.gdshader")
@@ -140,6 +142,13 @@ func _initialize() -> void:
 	leaf_material.set_shader_parameter("PlaneLeaf", load("res://assets/textures/pbr/foliage.png"))
 	foliage = _make_foliage()
 	baking_reality = "--reality" in OS.get_cmdline_user_args()
+	reality = JSON.parse_string(FileAccess.get_file_as_string("res://maps/reality/index.json"))
+	reality_tiles = reality.tiles
+	for ident: String in reality.buildings:
+		if not _uses_authored_building(ident):
+			continue
+		var spec: Dictionary = reality.buildings[ident]
+		reality_architecture[spec.tile] = reality_architecture.get(spec.tile, []) + [spec]
 	if baking_reality:
 		var bench := (load("res://assets/scenery/lujiazui/bund_bench.glb") as PackedScene).instantiate() as Node3D
 		var bench_mesh: MeshInstance3D = bench.find_children("*","MeshInstance3D",true,false)[0]
@@ -151,10 +160,6 @@ func _initialize() -> void:
 			var mesh: MeshInstance3D = asset if asset is MeshInstance3D else asset.find_children("*","MeshInstance3D",true,false)[0]
 			props[item[0]] = {"mesh":mesh.mesh,"transform":mesh.transform}
 			asset.free()
-		reality = JSON.parse_string(FileAccess.get_file_as_string("res://maps/reality/index.json"))
-		reality_tiles = reality.tiles
-		for spec: Dictionary in reality.buildings.values():
-			reality_architecture[spec.tile] = reality_architecture.get(spec.tile, []) + [spec]
 		pavers = materials[5].duplicate() as ShaderMaterial
 		PBR.scan(pavers, "sidewalk", ["color_tex","normal_tex","material_tex"])
 		pavers.set_shader_parameter("photographic",true)
@@ -198,8 +203,8 @@ func _initialize() -> void:
 			if group.get_child_count() > 0:
 				group.get_child(0).owner = skyline
 		_bake_background(skyline, city.tiles)
-		if baking_reality:
-			for spec: Dictionary in reality.buildings.values():
+		for specs: Array in reality_architecture.values():
+			for spec: Dictionary in specs:
 				_place_reality_building(skyline, spec, "far", Vector3.ZERO, 425.0, 0.0)
 		var directory := "res://maps/reality/" if baking_reality else "res://maps/chunks/"
 		_save(skyline, directory+"skyline.scn")
@@ -239,12 +244,15 @@ func _center(key: String) -> Vector3:
 	var pair := key.split("_")
 	return Vector3((float(pair[0]) + 0.5) * 256.0, 0, (float(pair[1]) + 0.5) * 256.0)
 
+func _uses_authored_building(ident: String) -> bool:
+	return reality.buildings.has(ident) and (baking_reality or ident in COMMERCIAL_BUILDINGS)
+
 func _attach_distant(root: Node3D, buildings: Array) -> void:
 	var related := []
 	for building in buildings:
 		if HAND_MODELLED_BUILDINGS.has(building[0]) or building[0] in HUANGPU_MEMORIAL_WAYS:
 			continue
-		if not baking_reality or not reality.buildings.has(building[0]):
+		if not _uses_authored_building(building[0]):
 			_building(building, "HLOD", false)
 			related.append(_asset_record(building,"HLOD"))
 	_attach(root, "HLOD", 10, 405.0)
@@ -859,7 +867,7 @@ func _bake(key: String, data: Dictionary) -> void:
 		if HAND_MODELLED_BUILDINGS.has(building[0]):
 			_replacement_collision(building, HAND_MODELLED_BUILDINGS[building[0]])
 			continue
-		if baking_reality and reality.buildings.has(building[0]):
+		if _uses_authored_building(building[0]):
 			var spec: Dictionary = reality.buildings[building[0]]
 			var roof := float(spec.height)
 			if spec.key == "bund18":
@@ -878,10 +886,9 @@ func _bake(key: String, data: Dictionary) -> void:
 			_building(building, mesh, true)
 			related.append(_asset_record(building,mesh))
 	root.set_meta("building_records",related)
-	if baking_reality:
-		for spec: Dictionary in reality_architecture.get(key,[]):
-			_place_reality_building(root, spec, "near", origin, 0.0, 205.0)
-			_place_reality_building(root, spec, "far", origin, 205.0, 425.0)
+	for spec: Dictionary in reality_architecture.get(key,[]):
+		_place_reality_building(root, spec, "near", origin, 0.0, 205.0)
+		_place_reality_building(root, spec, "far", origin, 205.0, 425.0)
 	_attach(root, "ground", 2)
 	_attach(root, "roads", slice_materials.reality_asphalt if baking_reality else 1)
 	_attach(root, "footways", slice_materials.reality_pavers if baking_reality else 5)

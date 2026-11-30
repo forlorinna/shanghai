@@ -10,6 +10,7 @@ var graph := AStar2D.new()
 var point_ids: Dictionary = {}
 var point_cells: Dictionary = {}
 var index_grid: Dictionary = {}
+var track_entries: Dictionary = {}
 var tracks: Array[Dictionary] = []
 var sidewalks: Array[Dictionary] = []
 var traffic: Array[Dictionary] = []
@@ -73,8 +74,9 @@ func build(context, rows: Array, walking: Array) -> void:
 			var b := _graph_point(points[i])
 			if a != b:
 				graph.connect_points(a, b, not bool(row[2]))
+		var roundabout: bool = row.size() > 5 and row[5].get("junction", "") == "roundabout"
 		if not str(row[4]).ends_with("_link") and row[4] not in ["service", "motorway"]:
-			_add_track(tracks, points, minf(2.5, float(row[1]) * 0.24), bool(row[2]))
+			_add_track(tracks, points, minf(2.5, float(row[1]) * 0.24), bool(row[2]), roundabout)
 	var ways: Array = game.world.transport.bridge_ways
 	bridge = game.world.landmarks.get_node_or_null("bridge")
 	var bridge_points := _coords(ways[0].local_xz)
@@ -107,15 +109,16 @@ func _coords(rows: Array) -> PackedVector2Array:
 		coords.append(Vector2(row[0], row[1]))
 	return coords
 
-func _add_track(target: Array[Dictionary], points: PackedVector2Array, offset: float, oneway: bool) -> void:
+func _add_track(target: Array[Dictionary], points: PackedVector2Array, offset: float, oneway: bool, roundabout := false) -> void:
 	var line := Curve2D.new()
 	line.bake_interval = 4.0
 	for p in points:
 		line.add_point(p)
-	if line.get_baked_length() < (20.0 if offset > 0 else 12.0):
+	var length := line.get_baked_length()
+	if length < (0.5 if roundabout else (20.0 if offset > 0 else 12.0)):
 		return
-	var feature := {"line":line, "length":line.get_baked_length(), "offset":offset, "oneway":oneway, "lights":[]}
-	if offset > 0:
+	var feature := {"line":line, "length":length, "offset":offset, "oneway":oneway, "roundabout":roundabout, "lights":[]}
+	if offset > 0 and not roundabout:
 		var gate_a := line.get_point_position(0)
 		var gate_b := line.get_point_position(line.point_count - 1)
 		for row in signals:
@@ -124,13 +127,24 @@ func _add_track(target: Array[Dictionary], points: PackedVector2Array, offset: f
 				var along := line.get_closest_offset(at)
 				if line.sample_baked(along).distance_to(at) < 6.4:
 					feature.lights.append([along, row[2]])
-	target.append(feature)
 	if offset > 0:
-		var mid := line.sample_baked(feature.length * 0.5)
+		_register_track_entry(points[0], feature, 1)
+		if not oneway:
+			_register_track_entry(points[-1], feature, -1)
+		# A mapped junction stub can connect traffic but must not be a spawn site.
+		if length < 20:
+			return
+		var mid := line.sample_baked(length * 0.5)
 		var tile := Vector2i(floori(mid.x / 256), floori(mid.y / 256))
 		if not index_grid.has(tile):
 			index_grid[tile] = []
 		index_grid[tile].append(feature)
+	target.append(feature)
+
+func _register_track_entry(point: Vector2, feature: Dictionary, direction: int) -> void:
+	if not track_entries.has(point):
+		track_entries[point] = []
+	track_entries[point].append([feature, direction])
 
 func _route_candidates(at: Vector2) -> Array:
 	var center := Vector2i(floori(at.x / 64.0), floori(at.y / 64.0))
@@ -361,9 +375,31 @@ func _vehicle_ground(point: Vector2) -> float:
 	return default_height
 
 func _advance(entry: Dictionary, p: Vector2, previous: Vector2) -> bool:
+	var from_line: Curve2D = entry.feature.line
+	var terminal := from_line.get_point_position(from_line.point_count - 1 if entry.heading == 1 else 0)
+	var exact: Array = []
+	for item in track_entries.get(terminal, []):
+		var candidate: Dictionary = item[0]
+		if candidate == entry.feature or not (entry.feature.roundabout or candidate.roundabout):
+			continue
+		var heading: int = item[1]
+		var line: Curve2D = candidate.line
+		var start := line.get_point_position(0 if heading == 1 else line.point_count - 1)
+		var reach := minf(4.0, candidate.length)
+		var ahead := start.direction_to(line.sample_baked(reach if heading == 1 else candidate.length - reach))
+		if previous.dot(ahead) >= -0.65:
+			exact.append(item)
+	if not exact.is_empty():
+		var link: Array = exact.pick_random()
+		entry.feature = link[0]
+		entry.heading = link[1]
+		entry.distance = 0.0 if entry.heading == 1 else entry.feature.length
+		return true
+	if entry.feature.roundabout:
+		return false
 	var tile := Vector2i(floori(p.x / 256), floori(p.y / 256))
 	for candidate in index_grid.get(tile, []):
-		if candidate == entry.feature:
+		if candidate == entry.feature or candidate.roundabout:
 			continue
 		var line: Curve2D = candidate.line
 		for heading in ([1] if candidate.oneway else [1, -1]):

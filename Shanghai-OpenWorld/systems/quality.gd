@@ -7,6 +7,7 @@ const PREFERENCES := {
 	"render_ratio": 0.0, "texture_detail": 1.0, "shadow_detail": 1.0,
 	"reflection_detail": 1.0, "water_detail": 1.0, "building_detail": 1.0,
 	"vegetation": 1.0, "traffic_density": 1.0, "fog_enabled": true, "bloom_enabled":true, "night_glow":true, "custom_surface":true, "aa": 1,
+	"city_theme": 0,
 }
 var method: StringName
 var viewport: Viewport

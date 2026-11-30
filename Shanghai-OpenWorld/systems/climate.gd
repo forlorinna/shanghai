@@ -2,6 +2,9 @@ extends Node3D
 
 signal state_changed(snapshot: Dictionary)
 const Controls = preload("res://systems/environment_controls.gd")
+const CityPalette = preload("res://systems/city_palette.gd")
+const CITY_THEME_ZH = CityPalette.NAMES_ZH
+const CITY_THEME_EN = CityPalette.NAMES_EN
 var controls := Controls.DEFAULTS.duplicate()
 var snow_depth := 0.0
 var precipitation := Vector4(.12,0.0,0.0,.00022)
@@ -41,6 +44,8 @@ const REALITY_SKIES := {
 var sky_capture := ""
 var sky: ShaderMaterial
 var sky_key := Vector2i(-1, -1)
+var sky_theme := -1
+var visual_theme := 0
 var light_probe: ReflectionProbe
 var probe_area := -1
 var probe_level := -1
@@ -129,6 +134,18 @@ func start() -> void:
 
 func date_at() -> Dictionary:
 	return Time.get_date_dict_from_unix_time(Time.get_unix_time_from_datetime_dict(BASE_DATE)+day_index*86400)
+
+func set_city_theme(game, index: int) -> void:
+	game.settings.city_theme = clampi(index, 0, CityPalette.THEMES.size()-1)
+	game.save_settings()
+	update_clock = 1.0
+	tick(game, 0.0, game.focus())
+
+func display_hour() -> float:
+	return float(CityPalette.THEMES[visual_theme].get("hour", hour))
+
+func display_weather() -> int:
+	return int(CityPalette.THEMES[visual_theme].get("weather", weather))
 
 func snapshot() -> Dictionary:
 	return {"version":1,"hour":previous_weather.x if noonday_theme else hour,
@@ -269,28 +286,34 @@ func tick(game, dt: float, at: Vector3) -> void:
 			game.feedback("thunder", at)
 	var camera_anchor: Vector3 = game.camera.position if game.still_photo else at
 	var outdoors: bool = not game.in_tunnel and not game.inside
+	visual_theme = clampi(int(game.settings.get("city_theme", 0)), 0, CityPalette.THEMES.size()-1)
+	if not outdoors or game.photo_mode or locked:
+		visual_theme = 0
+	var style: Dictionary = CityPalette.THEMES[visual_theme]
+	var render_conditions := precipitation if visual_theme == 0 else Vector4(style.cloud, 0.0, 0.0, style.fog)
 	var wind := Vector3(sin(deg_to_rad(controls.wind_angle)),0.,cos(deg_to_rad(controls.wind_angle)))*float(controls.wind_speed)
 	rain.position = camera_anchor + Vector3.UP * 8.0
-	rain.emitting = precipitation.y > .025 and outdoors
-	rain.amount_ratio = precipitation.y * (0.37 + game.quality * 0.12)
+	rain.emitting = render_conditions.y > .025 and outdoors
+	rain.amount_ratio = render_conditions.y * (0.37 + game.quality * 0.12)
 	rain.process_material.direction = (Vector3.DOWN+wind*.034).normalized()
 	for index in snow.size():
 		var emitter := snow[index]
 		emitter.position = camera_anchor+Vector3.UP*(5.0+index*3.5)
-		emitter.emitting = precipitation.z > .025 and outdoors
-		emitter.amount_ratio = precipitation.z * (0.38 + game.quality*.12)
+		emitter.emitting = render_conditions.z > .025 and outdoors
+		emitter.amount_ratio = render_conditions.z * (0.38 + game.quality*.12)
 		emitter.process_material.gravity = Vector3.DOWN*.11+wind*.065
 	if dt > 0 and is_instance_valid(game.player):
 		tracks.tick(game,dt)
 	update_clock += dt
-	if update_clock < 0.09:
+	if update_clock < 0.09 and sky_theme == visual_theme:
 		return
 	update_clock = 0
-	var daylight := light_at(hour,date_at(),precipitation.x,game.inside,game.in_tunnel,game.settings.fog_enabled)
-	var lighting := Controls.schedule(hour,int(controls.light_mode),int(controls.day_type)==2,int(date_at().month))
-	bund_light = lighting*float(controls.bund)
-	pudong_light = lighting*float(controls.pudong)
-	RenderingServer.global_shader_parameter_set("snow_amount",snow_depth)
+	var render_hour := display_hour()
+	var daylight := light_at(render_hour,date_at(),render_conditions.x,game.inside,game.in_tunnel,game.settings.fog_enabled,render_conditions.w)
+	var lighting := Controls.schedule(render_hour,int(controls.light_mode),int(controls.day_type)==2,int(date_at().month))
+	bund_light = lighting*float(controls.bund)*float(style.get("bund",1.0))
+	pudong_light = lighting*float(controls.pudong)*float(style.get("pudong",1.0))
+	RenderingServer.global_shader_parameter_set("snow_amount",snow_depth if visual_theme == 0 else 0.0)
 	RenderingServer.global_shader_parameter_set("bund_lighting",bund_light)
 	RenderingServer.global_shader_parameter_set("pudong_lighting",pudong_light)
 	var horizon: Color = sky.get_shader_parameter("horizon")
@@ -299,7 +322,7 @@ func tick(game, dt: float, at: Vector3) -> void:
 	sun.directional_shadow_max_distance = maxf(16, shadow_distance)
 	RenderingServer.global_shader_parameter_set("night", night if game.settings.night_glow else 0.0)
 	environment.glow_enabled = game.settings.bloom_enabled and game.rendering.method != &"gl_compatibility" and game.quality >= 3
-	RenderingServer.global_shader_parameter_set("wetness", wetness)
+	RenderingServer.global_shader_parameter_set("wetness", float(style.get("wetness", wetness)))
 	RenderingServer.global_shader_parameter_set("water_detail", clampf((0.30 + game.quality * 0.15) * game.settings.water_detail, 0.0, 1.25))
 	RenderingServer.global_shader_parameter_set("surface_detail", clampf((0.60 + game.quality * 0.13) * game.settings.texture_detail, 0.35, 1.15))
 	var tint := horizon.srgb_to_linear()
@@ -310,9 +333,10 @@ func tick(game, dt: float, at: Vector3) -> void:
 	bund_facades.update_lamps(view_origin,bund_light,game.quality,game.inside or game.in_tunnel)
 	_update_probe(game, view_origin, 0.09)
 	_update_lamps(game, view_origin)
-	game.audio.mix(precipitation.y, night, game.on_ferry or game.world.is_water(at), game.wanted)
+	game.audio.mix(render_conditions.y, night, game.on_ferry or game.world.is_water(at), game.wanted)
 
-func light_at(time: float, date: Dictionary, cloud: float, indoors: bool, tunnel: bool, fog: bool) -> float:
+func light_at(time: float, date: Dictionary, cloud: float, indoors: bool, tunnel: bool, fog: bool, fog_amount := -1.0) -> float:
+	var style: Dictionary = CityPalette.THEMES[visual_theme]
 	var direction := Solar.direction(time,date)
 	var elevation := asin(direction.y)
 	solar_elevation = rad_to_deg(elevation)
@@ -327,9 +351,12 @@ func light_at(time: float, date: Dictionary, cloud: float, indoors: bool, tunnel
 	top = top.lerp(Color("#496c9a"),blue_hour*.35)
 	var horizon := Color("#435573").lerp(Color("#c0d5e5"),daylight)
 	horizon = horizon.lerp(Color("#efb38a"),golden*smoothstep(-0.13,0.052,elevation)*.63)
+	if style.has("sky_tint"):
+		horizon = horizon.lerp(Color(style.sky_tint), float(style.sky_mix))
 	var key := Vector2i(roundi(time*12.0),roundi(cloud*100.0)+1000*(int(date.day)+32*int(date.month)+384*int(date.year)))
-	if sky_key != key:
+	if sky_key != key or sky_theme != visual_theme:
 		sky_key = key
+		sky_theme = visual_theme
 		sky.set_shader_parameter("zenith",top)
 		sky.set_shader_parameter("horizon",horizon)
 		sky.set_shader_parameter("daylight",daylight)
@@ -348,14 +375,16 @@ func light_at(time: float, date: Dictionary, cloud: float, indoors: bool, tunnel
 			sky.set_shader_parameter("capture_hdr",REALITY_SKIES[capture])
 	sun.look_at_from_position(Vector3.ZERO,-direction,Vector3.UP)
 	sun.light_color = Color("#fff7ec").lerp(Color("#ffbd87"),golden*.75)
-	sun.light_energy = 0.0 if tunnel or indoors else direct*(2.28-cloud*1.40)+flash*2.75
+	var sky_flash := flash if visual_theme == 0 else 0.0
+	sun.light_energy = 0.0 if tunnel or indoors else direct*(2.28-cloud*1.40)*float(style.get("light",1.0))+sky_flash*2.75
 	var diffuse_sky := Color("#a3b1cb").lerp(Color("#d7e3f4"),daylight)
 	environment.ambient_light_color = diffuse_sky.lerp(Color("#cccad0"),blue_hour*.48)
-	environment.ambient_light_energy = (0.51+daylight*.46+cloud*.20+blue_hour*.065+flash*.65) if not indoors else .57
-	environment.tonemap_exposure = 1.0 if indoors or tunnel else lerpf(1.02,.80,daylight)
+	environment.ambient_light_energy = (0.51+daylight*.46+cloud*.20+blue_hour*.065+sky_flash*.65)*float(style.get("ambient",1.0)) if not indoors else .57
+	environment.tonemap_exposure = 1.0 if indoors or tunnel else lerpf(1.02,.80,daylight)*float(style.get("exposure",1.0))
+	environment.adjustment_saturation = float(style.get("saturation", .90))
 	environment.fog_enabled = fog
 	environment.fog_light_color = horizon.darkened(.38 if night > .6 else .13) if not tunnel else Color("#3a423f")
-	environment.fog_density = precipitation.w if not tunnel else .0022
+	environment.fog_density = (fog_amount if fog_amount >= 0.0 else precipitation.w) if not tunnel else .0022
 	environment.fog_sky_affect = .13
 	return daylight
 

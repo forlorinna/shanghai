@@ -1,0 +1,36 @@
+{
+  "package_source_commit": "2f8f10089ba9ccef3ec793c03733d95fb029c452",
+  "published_utc": "2026-11-30T12:30:24Z",
+  "remote_apk_sha256": "f217eb0a188a697705ec7c23782cc1f03e958af098cd53f54d8d688bf0a5d8a7",
+  "apk_version_code": 23,
+  "apk_version_name": "9.2.4",
+  "embedded_asset_manifest_sha256": "4c85bea58da665450d973ebcbd46083de992f7d20aa0d881d91121d7e64dd0ab",
+  "apk_resources": {
+    "assets/.godot/imported/shanghai_near.glb-b958ec8f340473449385b1d6fd425691.scn": "9ee1ea42e0821f6e7dbfeaf2926c62c58826002b536829858781cff79d4ec6bf",
+    "assets/.godot/imported/pudong14_exit2_far.glb-39ce64889e74252de8b60f7357606d61.scn": "95c6836630121bb9da902a89b43858d9c06d9159c6f5b8d8be4b67d05fbf7365",
+    "assets/.godot/imported/pudong14_exit2_near.glb-0c70984f52969b9a6d5da25c824d31e0.scn": "0511207643ac9163211663e827fdc59a77d8e71338c952a48c49a489f3b037ad",
+    "assets/.godot/imported/ioniq5_v10.glb-2586e50eaa46e14c4b46d5d5044988ae.scn": "ed1805607449fd899b15d4d896d9cca1e5bef033fdfbcd011cd054e155c29209",
+    "assets/.godot/imported/ioniq5_v10_traffic.glb-945f1f367dc95abb8b0c1069505fa8af.scn": "cebd777b387fb3bb6fa709ec55857c366d9d197cd84c1eb26eb2a0eb34a0dad5",
+    "assets/.godot/imported/model3_v10_near.glb-cef2d0f15f7a72ed28e4ba719bd8fe5b.scn": "c3fd1d70e64f0ae31bd3bf89a8b385cf383b5e9f5b314a54bec1dbc739cf00db",
+    "assets/.godot/imported/model3_v10_traffic.glb-915511d1030f6c2b3a1c536a265d6f7c.scn": "5a6948a32b924cd73ce226e982875f1afc10e451d96015900c44fde5af67821c",
+    "assets/.godot/imported/rrs_l494_v10_near.glb-94242264d8b9dd8f55c9b85c25971d3e.scn": "f7a9083e61e756a8c92794a07c742e3e8ff47943b405e10136b80d43dad685cc",
+    "assets/.godot/imported/rrs_l494_v10_traffic.glb-831388dcb13b81302008c13c108d4ae7.scn": "b0e7b9cf5df55de708ff7578898ac899b6e77326f2639efc50d2bce74ccbe400",
+    "assets/assets/vehicles/rrs_l494_vehicle.gdc": "fb089c5c7a41423dbffc26de47813241d190ca108d4d6755b5e41871fc6483c0",
+    "assets/assets/vehicles/vehicle.gdc": "874ab49737083eb42c10419305597d378f7d95addef634aa75840efa1ae9f4fc",
+    "assets/scripts/main.gdc": "d0c47f8a5704dfd5e3b6fe467366005f5920c91ff62267f21c25bdade0ad795d",
+    "assets/systems/offline_regions.gdc": "dc133a7a5595acb9a3473215d5f1484e1950f2d77da35070ad8b101eb2e0ddcc",
+    "assets/systems/streets.gdc": "ada14656faa7c4045c177c314c5de84af0510eae2dd5b0e492ba3db5ce2cde3a"
+  },
+  "staged_imports_matching_apk": [
+    "assets/.godot/imported/shanghai_near.glb-b958ec8f340473449385b1d6fd425691.scn",
+    "assets/.godot/imported/pudong14_exit2_far.glb-39ce64889e74252de8b60f7357606d61.scn",
+    "assets/.godot/imported/pudong14_exit2_near.glb-0c70984f52969b9a6d5da25c824d31e0.scn",
+    "assets/.godot/imported/ioniq5_v10.glb-2586e50eaa46e14c4b46d5d5044988ae.scn",
+    "assets/.godot/imported/ioniq5_v10_traffic.glb-945f1f367dc95abb8b0c1069505fa8af.scn",
+    "assets/.godot/imported/model3_v10_near.glb-cef2d0f15f7a72ed28e4ba719bd8fe5b.scn",
+    "assets/.godot/imported/model3_v10_traffic.glb-915511d1030f6c2b3a1c536a265d6f7c.scn",
+    "assets/.godot/imported/rrs_l494_v10_near.glb-94242264d8b9dd8f55c9b85c25971d3e.scn",
+    "assets/.godot/imported/rrs_l494_v10_traffic.glb-831388dcb13b81302008c13c108d4ae7.scn"
+  ],
+  "android_runtime_on_test_hardware": "NOT_TESTED"
+}

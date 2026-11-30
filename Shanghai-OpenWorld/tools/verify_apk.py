@@ -77,6 +77,19 @@ with ZipFile(apk) as pack:
             for lod in ("near", "far"):
                 assert any(f"/{model}_{lod}.glb-" in name and name.endswith(".scn") for name in names), (model, lod)
     if preview:
+        if int(code) >= 24:
+            identity = json.loads(pack.read("assets/assets/build_identity.json"))
+            assert identity["build_code"] == int(code)
+            assert identity["version_name"] == version
+            assert re.fullmatch("[0-9a-f]{40}", identity["commit"])
+            for resource, digest in identity["map_sha256"].items():
+                assert hashlib.sha256(pack.read("assets/" + resource)).hexdigest() == digest
+            manifest_path = "assets/ASSET_MANIFEST.csv"
+            assert hashlib.sha256(pack.read(manifest_path)).hexdigest() == identity["asset_manifest_sha256"]
+            assert "assets/maps/yanan_public_routes.json" in names
+            assert "assets/systems/build_diagnostics.gdc" in names
+            for lod in ("near", "far"):
+                assert any(f"/tiantong_exit3_{lod}.glb-" in name and name.endswith(".scn") for name in names), lod
         transport = json.loads(pack.read("assets/maps/transport_v9.json"))
         assert transport["stations"]["tiantong"]["exit"]["ref"] == "3"
         assert transport["stations"]["pudong14"]["exit"]["ref"] == "2"

@@ -104,6 +104,9 @@ func create(context, model: int, color: Color, is_traffic := false, stripped := 
 			Art.contact(self,Vector2(size.x*1.46,size.z*1.09))
 	if not imported:
 		_build(stripped)
+	if variant < IONIQ_5:
+		plate_text = context.next_ordinary_plate(variant)
+		Plates.mount_ordinary(self)
 	if not is_traffic:
 		engine = AudioStreamPlayer3D.new()
 		engine.stream = context.audio.samples.get("motor")
@@ -113,12 +116,37 @@ func create(context, model: int, color: Color, is_traffic := false, stripped := 
 		engine.volume_db = -16
 		add_child(engine)
 
-func restore_electric_plate(value: String) -> void:
-	if plate_letters.is_empty() or value.length()!=8 or not value.begins_with("沪AD") or not value.substr(3).is_valid_int():
+func expected_model_path() -> String:
+	var suffix := "_traffic.glb" if collision_layer == 8 else "_near.glb"
+	match variant:
+		IONIQ_5: return Imported.DIRECTORY + "ioniq5_v10" + ("_traffic.glb" if collision_layer == 8 else ".glb")
+		MODEL_3: return Imported.DIRECTORY + "model3_v10" + suffix
+		RANGE_ROVER_SPORT: return Imported.DIRECTORY + "rrs_l494_v10" + suffix
+	if Imported.MODELS.has(variant):
+		return Imported.DIRECTORY + Imported.MODELS[variant] + suffix
+	return ""
+
+static func from_save(value: Dictionary) -> int:
+	var by_id := TYPES.find(str(value.get("model_id", "")))
+	if by_id >= 0:
+		return by_id
+	return clampi(int(value.get("model", 0)), 0, TYPES.size() - 1)
+
+func restore_plate(value: String) -> void:
+	if plate_letters.is_empty() or not value.begins_with("沪"):
 		return
+	var electric := variant in [IONIQ_5,MODEL_3]
+	if electric and (value.length()!=8 or not value.begins_with("沪AD") or not value.substr(3).is_valid_int()):
+		return
+	if not electric:
+		var expected_group := plate_text.left(2)
+		if value.left(2) != expected_group or value.length() != plate_text.length():
+			return
+		if not value.trim_suffix("警").substr(2).is_valid_int():
+			return
 	plate_text = value
 	for label in plate_letters:
-		label.text = plate_text
+		label.text = Plates.display(plate_text.trim_suffix("警"),float(label.get_meta("plate_height",.14)))
 
 func _panel(at: Vector3, extent: Vector3, mat: Material, contoured := false) -> MeshInstance3D:
 	var part := A.coachwork(shell, at, extent, mat) if contoured else A.box(shell, at, extent, mat)
@@ -403,23 +431,6 @@ func _details(trim: Material, metal: Material, coat: Material) -> void:
 		shell.add_child(axle)
 		A.box(axle,Vector3(.13,0,0),Vector3(.26,.014,.014),trim)
 		blades.append(axle)
-	var plate := Label3D.new()
-	plate.text = "沪 A · 0208"
-	plate.font = load("res://assets/textures/city-font.otf")
-	plate.font_size = 40
-	plate.outline_size = 0
-	plate.pixel_size = .00165
-	plate.modulate = Color("#f5f5ed")
-	plate.position = Vector3(0,size.y*.334,size.z*.499 + .018)
-	plate.visibility_range_end = 25
-	shell.add_child(plate)
-	var plate_mat := A.material(Color("#244986"),.12,.65)
-	A.box(shell,plate.position+Vector3.FORWARD*.021,Vector3(.365,.106,.025),plate_mat)
-	var front := plate.duplicate() as Label3D
-	front.position = Vector3(0,size.y*.296,-size.z*.514-.034)
-	front.rotation.y = PI
-	shell.add_child(front)
-	A.box(shell,front.position-Vector3.FORWARD*.018,Vector3(.365,.106,.025),plate_mat)
 
 func _make_spray() -> void:
 	spray = GPUParticles3D.new()

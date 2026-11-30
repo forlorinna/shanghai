@@ -56,6 +56,7 @@ var camera_mode := 0
 var money := 250
 var owned := [0]
 var electric_plate_serial := 0
+var ordinary_plate_serial := 0
 var unlocks := []
 var outfit := 0
 var wanted := 0
@@ -190,7 +191,7 @@ func start_position() -> Vector3:
 	var p: Array = world.data.spawn
 	return Vector3(p[0], 0.14, p[1])
 
-func begin(mode: String) -> void:
+func begin(mode: String, starting_vehicle := Car.IONIQ_5) -> void:
 	metro.reset()
 	if started:
 		leave_vehicle(true)
@@ -214,6 +215,7 @@ func begin(mode: String) -> void:
 	climate.restore({}, {})
 	free_explore = mode == "free"
 	electric_plate_serial = 0
+	ordinary_plate_serial = 0
 	sandbox = false
 	flight_ghost = false
 	var saved := save_cache if mode == "continue" else {}
@@ -225,6 +227,7 @@ func begin(mode: String) -> void:
 			pos = restored
 		money = maxi(0, int(saved.get("money", 250)))
 		electric_plate_serial = maxi(0,int(saved.get("electric_plate_serial",0)))
+		ordinary_plate_serial = maxi(0,int(saved.get("ordinary_plate_serial",0)))
 		climate.restore(saved.get("environment"),saved)
 		if saved.get("owned") is Array:
 			owned = saved.owned.duplicate()
@@ -250,16 +253,18 @@ func begin(mode: String) -> void:
 	yaw = -2.34
 	pitch = -0.24
 	player.hero.rotation.y = yaw
-	if saved.has("vehicle") and saved.vehicle.has("model"):
+	if saved.has("vehicle") and (saved.vehicle.has("model_id") or saved.vehicle.has("model")):
 		var road: Dictionary = streets.spawn_space(pos)
 		var color := Color.from_string(str(saved.vehicle.get("paint", "")), Color("#458b9d"))
-		var vehicle := spawn_car(int(saved.vehicle.model), road.pos, road.yaw, color)
+		var vehicle := spawn_car(Car.from_save(saved.vehicle), road.pos, road.yaw, color)
 		vehicle.integrity = clampf(float(saved.vehicle.get("integrity", 100)), 0, 100)
-		vehicle.restore_electric_plate(str(saved.vehicle.get("plate_text","")))
+		vehicle.restore_plate(str(saved.vehicle.get("plate_text","")))
 		enter_vehicle(vehicle)
 	else:
 		var road: Dictionary = streets.spawn_space(pos)
-		spawn_car(Car.IONIQ_5, road.pos, road.yaw, Color("#59636f"))
+		spawn_car(starting_vehicle, road.pos, road.yaw, Color("#59636f"))
+		if not owned.has(starting_vehicle):
+			owned.append(starting_vehicle)
 		var shoulder := Basis(Vector3.UP, float(road.yaw)).x * 3.0
 		var parking: Vector3 = road.pos + shoulder + Vector3.UP * 0.12
 		if world.in_bounds(parking) and not world.is_water(parking):
@@ -267,7 +272,7 @@ func begin(mode: String) -> void:
 		var taxi_spot: Dictionary = streets.spawn_space(road.pos + Vector3(19, 0, 14))
 		spawn_car(3, taxi_spot.pos, taxi_spot.yaw, Color("#deb650"))
 		var electric_spot: Dictionary = streets.spawn_space(road.pos + Vector3(-28,0,25))
-		if electric_spot.pos.distance_to(road.pos)>7.0 and electric_spot.pos.distance_to(taxi_spot.pos)>7.0:
+		if starting_vehicle != Car.MODEL_3 and electric_spot.pos.distance_to(road.pos)>7.0 and electric_spot.pos.distance_to(taxi_spot.pos)>7.0:
 			spawn_car(Car.MODEL_3,electric_spot.pos,electric_spot.yaw,Color("#7f3334"))
 	started = true
 	ui.open("game")
@@ -286,6 +291,14 @@ func next_electric_plate() -> String:
 	electric_plate_serial += 1
 	return "沪AD%05d" % (electric_plate_serial % 100000)
 
+func next_ordinary_plate(model: int) -> String:
+	ordinary_plate_serial += 1
+	match model:
+		4: return "沪D%05d" % (ordinary_plate_serial % 100000)
+		5: return "沪M%05d" % (ordinary_plate_serial % 100000)
+		6: return "沪A%04d警" % (ordinary_plate_serial % 10000)
+	return "沪B%05d" % (ordinary_plate_serial % 100000)
+
 func spawn_car(model: int, at: Vector3, direction: float, color := Color("#458b9d")) -> CharacterBody3D:
 	var car := Car.new()
 	car.create(self, model, color)
@@ -301,7 +314,7 @@ func spawn_car(model: int, at: Vector3, direction: float, color := Color("#458b9
 				break
 	return car
 
-func summon(model: int) -> void:
+func summon(model: int, regenerate := false) -> void:
 	if in_tunnel or on_ferry or inside:
 		notice(bi("请在地面道路旁召唤车辆", "Summon vehicles from a surface street"))
 		return
@@ -309,7 +322,16 @@ func summon(model: int) -> void:
 		return
 	if model == Car.RANGE_ROVER_SPORT:
 		for parked in cars:
-			if parked.variant == Car.RANGE_ROVER_SPORT:
+			if parked.variant == Car.RANGE_ROVER_SPORT and not parked.is_queued_for_deletion():
+				if regenerate and parked != driving:
+					var parking: Dictionary = streets.spawn_space(focus() + Vector3(6, 0, 7))
+					var fresh := spawn_car(model,parking.pos,parking.yaw)
+					fresh.integrity = parked.integrity
+					cars.erase(parked)
+					parked.queue_free()
+					set_destination(fresh.position)
+					notice(bi("已重新生成路虎 · 沪B0F016", "Range Rover respawned · 沪B0F016"))
+					return
 				set_destination(parked.position)
 				notice(bi("已标记现有路虎的位置", "Marked your parked Range Rover"))
 				return
@@ -597,15 +619,6 @@ func clear_destination() -> void:
 
 func _update_route(at: Vector3) -> void:
 	itinerary = streets.route(at, destination)
-	if itinerary.is_empty() and at.distance_to(destination) > 15.0:
-		var a := 0 if at.distance_to(world.gate(0)) < at.distance_to(world.gate(1)) else 1
-		itinerary = streets.route(at, world.gate(a))
-		var tunnel: PackedVector3Array = world.tunnel.duplicate()
-		if a == 1:
-			tunnel.reverse()
-		for p in tunnel:
-			itinerary.append(Vector2(p.x, p.z))
-		itinerary.append_array(streets.route(world.gate(1 - a), destination))
 
 func teleport(at: Vector3) -> void:
 	if metro.active() or not world.in_bounds(at):
@@ -632,10 +645,9 @@ func interact() -> void:
 		return
 	if on_ferry:
 		return
-	if gate_delay <= 0:
+	if in_tunnel and gate_delay <= 0:
 		for index in 2:
-			var point: Vector3 = world.last_end(index) if in_tunnel else world.gate(index)
-			if at.distance_to(point) < 15.0:
+			if at.distance_to(world.last_end(index)) < 15.0:
 				cross_gate(index)
 				return
 	if in_tunnel:
@@ -676,10 +688,10 @@ func interaction_hint() -> String:
 		return bi("E  ·  返回街道", "E  ·  Return to the street")
 	if on_ferry:
 		return bi("黄浦江轮渡 · 正在航行", "Huangpu ferry · Crossing")
-	for index in 2:
-		var point: Vector3 = world.last_end(index) if in_tunnel else world.gate(index)
-		if at.distance_to(point) < 15:
-			return bi("E  ·  延安东路隧道", "E  ·  Yan’an road tunnel")
+	if in_tunnel:
+		return bi("旧版辅助过江", "Legacy assisted crossing")
+	if legacy_tunnel_index() >= 0:
+		return bi("旧版辅助过江 · 通过城市地图操作", "Legacy assisted crossing · open the city map")
 	if driving == null:
 		var metro_hint := metro.surface_hint(at)
 		if not metro_hint.is_empty():
@@ -802,6 +814,21 @@ func _open_cafe() -> void:
 	_camera(1.0, true)
 	notice(bi("滨江咖啡馆", "Riverside Café"))
 
+func legacy_tunnel_index() -> int:
+	if not started or in_tunnel or inside or on_ferry or metro.active() or gate_delay > 0:
+		return -1
+	for index in 2:
+		if focus().distance_to(world.gate(index)) < 15.0:
+			return index
+	return -1
+
+func start_legacy_tunnel_transfer() -> bool:
+	var index := legacy_tunnel_index()
+	if index < 0:
+		return false
+	cross_gate(index)
+	return true
+
 func cross_gate(index: int) -> void:
 	gate_delay = 3.0
 	var end: Vector3 = world.last_end(index)
@@ -817,7 +844,7 @@ func cross_gate(index: int) -> void:
 		teleport(end + direction * 8.5 + Vector3.UP * 0.11)
 	actor.rotation.y = atan2(-direction.x, -direction.z)
 	yaw = actor.rotation.y
-	notice(bi("延安东路隧道", "Yan’an Road Tunnel") if in_tunnel else bi("已驶出延安东路隧道", "Exited the Yan’an Road Tunnel"))
+	notice(bi("旧版辅助过江 · 传送进入", "Legacy assisted crossing · transferred") if in_tunnel else bi("已结束辅助过江", "Assisted crossing complete"))
 
 func collision_offence(impact: float, collider: Object) -> void:
 	if impact < 4.5 or collider == null:
@@ -910,11 +937,11 @@ func save_game(show := true) -> void:
 	var saved := {
 		"position":[p.x,p.y,p.z], "hour":climate.previous_weather.x if climate.noonday_theme else climate.hour,
 		"weather":int(climate.previous_weather.y) if climate.noonday_theme else climate.weather, "solar_day":climate.day_index,
-		"environment":climate.snapshot(), "settings":settings.duplicate(true), "money":money, "electric_plate_serial":electric_plate_serial, "mission":missions.current.duplicate(true),
+		"environment":climate.snapshot(), "settings":settings.duplicate(true), "money":money, "electric_plate_serial":electric_plate_serial,"ordinary_plate_serial":ordinary_plate_serial, "mission":missions.current.duplicate(true),
 		"completed":missions.completed.duplicate(), "owned":owned.duplicate(), "unlocks":unlocks.duplicate(), "outfit":outfit,
 	}
 	if driving != null:
-		saved.vehicle = {"model":driving.variant, "paint":driving.paint.to_html(), "integrity":driving.integrity}
+		saved.vehicle = {"model":driving.variant, "model_id":Car.TYPES[driving.variant], "paint":driving.paint.to_html(), "integrity":driving.integrity}
 		if not driving.plate_text.is_empty():
 			saved.vehicle.plate_text = driving.plate_text
 	if Storage.write(saved) == OK:

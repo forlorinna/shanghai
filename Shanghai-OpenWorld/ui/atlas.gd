@@ -2,6 +2,7 @@ extends Control
 
 const MapShader = preload("res://shaders/atlas.gdshader")
 const TEXTURE = preload("res://maps/atlas.png")
+const Commerce = preload("res://systems/lujiazui_commerce.gd")
 var game
 var miniature := false
 var map := TextureRect.new()
@@ -11,6 +12,8 @@ var span := Vector2.ONE
 var zoom := 1.0
 var selected := Vector3.INF
 var selected_station := ""
+var selected_road_point := ""
+var selected_commerce := ""
 var pointers: Dictionary = {}
 var drag_anchor := Vector2(-1, -1)
 var drag_moved := false
@@ -102,19 +105,74 @@ func _screen_to_metres(at: Vector2) -> Vector3:
 	return Vector3(lerpf(b[0], b[2], clampf(uv.x, 0, 1)), 0.12, lerpf(b[1], b[3], clampf(uv.y, 0, 1)))
 
 func select_station(key: String) -> void:
+	selected_commerce = ""
 	selected_station = key
+	selected_road_point = ""
 	selected = game.metro.surface_point(key)
 	midpoint = _meters_to_uv(selected)
 	zoom = 2.3
 
+func select_road_point(key: String) -> void:
+	var entry: Dictionary = game.world.yanan.point(key)
+	if entry.is_empty():
+		return
+	selected_station = ""
+	selected_commerce = ""
+	selected_road_point = key
+	selected = entry.position
+	midpoint = _meters_to_uv(selected)
+	zoom = 2.3
+
+func select_commerce(key: String) -> void:
+	selected_station = ""
+	selected_road_point = ""
+	selected_commerce = key
+	selected = Commerce.arrival(key)
+	midpoint = _meters_to_uv(selected)
+	zoom = 3.6
+
 func _choose_point(at: Vector2) -> void:
-	for key: String in game.metro.STREET_STATIONS:
+	for entry: Dictionary in game.world.yanan.points():
+		if _screen(entry.position).distance_to(at) <= 10.0:
+			select_road_point(entry.id)
+			return
+	var nearest_exit := ""
+	var distance := 15.0
+	for key: String in game.metro.entrance_ids():
 		var point: Vector3 = game.metro.surface_point(key)
-		if _screen(point).distance_to(at) <= 15.0:
-			select_station(key)
+		var candidate := _screen(point).distance_to(at)
+		if candidate < distance:
+			distance = candidate
+			nearest_exit = key
+	if not nearest_exit.is_empty():
+		select_station(nearest_exit)
+		return
+	for key: String in Commerce.PLACES:
+		if _screen(Commerce.arrival(key)).distance_to(at) <= 12.0:
+			select_commerce(key)
 			return
 	selected_station = ""
+	selected_commerce = ""
+	selected_road_point = ""
 	selected = _screen_to_metres(at)
+
+func _draw_commerce() -> void:
+	for key: String in Commerce.PLACES:
+		var at := _screen(Commerce.arrival(key))
+		if not Rect2(Vector2.ZERO, size).grow(-8).has_point(at):
+			continue
+		var diamond := PackedVector2Array([at+Vector2(-7,0),at+Vector2(0,-7),at+Vector2(7,0),at+Vector2(0,7)])
+		draw_colored_polygon(diamond,Color("#5ce4c5"))
+		if zoom < 1.8 and selected_commerce != key:
+			continue
+		var title := Commerce.short_label(game,key)
+		var x := 12.0
+		var width := font.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x
+		if at.x + x + width >= size.x:
+			x = -width - 12.0
+		var label_at := at + Vector2(x,-10)
+		draw_string_outline(font,label_at,title,HORIZONTAL_ALIGNMENT_LEFT,-1,13,4,Color("#182732"))
+		draw_string(font,label_at,title,HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#d9fff3"))
 
 func _draw() -> void:
 	if game == null or not is_instance_valid(map) or size.y < 2.0:
@@ -135,6 +193,8 @@ func _draw() -> void:
 		prev = this
 	if not miniature:
 		for entry in game.world.data.landmarks:
+			if entry[0] == "mall":
+				continue
 			var on_map := _screen(Vector3(entry[3][0], 0, entry[3][1]))
 			if get_rect().size.x < on_map.x or get_rect().size.y < on_map.y or on_map.x < 0 or on_map.y < 0:
 				continue
@@ -143,21 +203,27 @@ func _draw() -> void:
 				var tag: String = game.bi(entry[1], entry[2])
 				draw_string_outline(font, on_map + Vector2(8, -5), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 4, Color("#122532"))
 				draw_string(font, on_map + Vector2(8, -5), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#ece6dd"))
+		_draw_commerce()
+		_draw_road_points()
 		var target: Vector3 = selected if selected.is_finite() else game.destination
 		if target.is_finite():
 			var p := _screen(target)
 			draw_arc(p, 11, 0, TAU, 24, Color("#ffc18b"), 2.3, true)
 			draw_circle(p, 3.2, Color("#ffc18b"), true, -1, true)
-	for key: String in game.metro.STREET_STATIONS:
+	for key: String in game.metro.entrance_ids():
 		var entrance := _screen(game.metro.surface_point(key))
 		if not Rect2(Vector2.ZERO, size).grow(-9).has_point(entrance):
 			continue
 		if miniature and center.distance_to(entrance) > radius - 11:
 			continue
 		var badge := Rect2(entrance - Vector2(9, 9), Vector2(18, 18))
-		draw_rect(badge, Color("#a52d48"))
+		var line: String = game.metro.entrance_line(key)
+		var label := "M" if miniature else line
+		var line_color: Color = game.metro.LINE_COLOR[line]
+		draw_rect(badge, line_color.darkened(.38))
 		draw_rect(badge, Color("#f7dbe0"), false, 1.5)
-		draw_string(font, entrance + Vector2(-5.5, 4.5), "M", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
+		var label_width := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+		draw_string(font, entrance + Vector2(-label_width*.5, 4.5), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
 		if not miniature and key == selected_station:
 			var title: String = game.metro.entrance_label(key)
 			var offset := Vector2(12, -11)
@@ -171,6 +237,24 @@ func _draw() -> void:
 		rotated.append(self_point + p.rotated(-game.yaw))
 	draw_circle(self_point, 11.0, Color("#084b55"), true, -1, true)
 	draw_colored_polygon(rotated, Color("#d5fff3"))
+
+func _draw_road_points() -> void:
+	for entry: Dictionary in game.world.yanan.points():
+		var p := _screen(entry.position)
+		if not Rect2(Vector2.ZERO, size).grow(-6.0).has_point(p):
+			continue
+		var color := Color("#b79d7c") if entry.role == "closed" else Color("#f9dca0")
+		var badge := Rect2(p - Vector2(5, 5), Vector2(10, 10))
+		draw_rect(badge, Color("#163743"))
+		draw_rect(badge, color, false, 1.4)
+		if entry.id != selected_road_point:
+			continue
+		var title: String = game.bi(entry.zh, entry.en)
+		var extent := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+		var x := clampf(p.x + 13.0, 4.0, maxf(4.0, size.x - extent - 4.0))
+		var baseline := Vector2(x, maxf(16.0, p.y - 14.0))
+		draw_string_outline(font, baseline, title, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 5, Color("#132532"))
+		draw_string(font, baseline, title, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, color)
 
 func _pan(relative: Vector2) -> void:
 	midpoint = (midpoint - relative / size * span).clamp(Vector2.ZERO, Vector2.ONE)

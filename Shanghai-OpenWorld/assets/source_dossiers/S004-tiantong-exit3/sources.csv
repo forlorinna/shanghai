@@ -1,0 +1,5 @@
+asset_id,source_id,url,author,published_at,accessed_at,license,application,sha256
+S004-EXIT3,photo-2023,https://commons.wikimedia.org/wiki/File:Exit_3_of_Tiantong_Road_Station_in_Shanghai.jpg,Kmchang28,2023-12-05,2026-11-30,CC BY-SA 4.0,Open shutter and glazed canopy framing reference,8650e70f95d93751b234f528492d2fbec4722c79a04a83fdce2eec4264a74b5a
+S004-EXIT3,photo-2025,https://commons.wikimedia.org/wiki/File:Exit_3_of_Tiantong_Road_Station_in_Shanghai_2025.jpg,Kmchang28,2025-11-13,2026-11-30,CC BY-SA 4.0,Street risers landing signs and line badges; resized evidence only,fbbb72f0ef948f7294286197c795308a6ebffedf37725737cd44c989b6caa628
+S004-EXIT3,metro-guide,https://metroman.cc/cities/shanghai/stations/tiantong-road/guide,MetroMan,,2026-11-30,Public research reference,Exit 3 and Henan North Road / Tiantong Road,
+S004-EXIT3,osm-node,https://www.openstreetmap.org/node/3114871629,OpenStreetMap contributors,,2026-11-30,ODbL 1.0,Street entrance coordinate only,

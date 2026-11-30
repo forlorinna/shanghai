@@ -52,9 +52,14 @@ def sign(args):
     check_pack(args.pck,args.region,args.tiles)
     with args.pck.open("rb") as stream:
         sha=hashlib.file_digest(stream,"sha256").hexdigest()
-    body=json.dumps({"schema":1,"content_api":"shanghai-v92","region":args.region,
-                     "revision":args.revision,"tiles":args.tiles,"bytes":args.pck.stat().st_size,
-                     "sha256":sha},separators=(",",":"),sort_keys=True).encode()
+    identity={"schema":1,"content_api":"shanghai-v92","region":args.region,
+              "revision":args.revision,"tiles":args.tiles,"bytes":args.pck.stat().st_size,
+              "sha256":sha}
+    if args.base_build is not None:
+        if not 24 <= args.base_build <= 2147483647:
+            raise ValueError("Invalid target build")
+        identity["base_build"]=args.base_build
+    body=json.dumps(identity,separators=(",",":"),sort_keys=True).encode()
     command=["openssl","dgst","-sha256","-sign",str(args.key)]
     if args.password_file:
         command += ["-passin","file:"+str(args.password_file)]
@@ -77,6 +82,7 @@ if __name__ == "__main__":
     parser.add_argument("pck",type=Path)
     parser.add_argument("output",type=Path)
     parser.add_argument("--region",required=True)
+    parser.add_argument("--base-build", type=int)
     parser.add_argument("--revision",required=True,type=int)
     parser.add_argument("--key",required=True,type=Path)
     parser.add_argument("--password-file",type=Path)

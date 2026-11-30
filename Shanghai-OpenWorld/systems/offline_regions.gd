@@ -10,11 +10,17 @@ const MAX_PACK := 1073741824
 const BLOCK := 1048576
 
 var mounted: Dictionary
+var mounted_revisions: Dictionary
+var incompatible_revisions: Dictionary
+var base_build := 0
 var worker := Thread.new()
 var public_key_text := ""
 
 func _ready() -> void:
 	public_key_text = FileAccess.get_file_as_string(KEY_PATH)
+	var identity = JSON.parse_string(FileAccess.get_file_as_string("res://assets/build_identity.json")) if FileAccess.file_exists("res://assets/build_identity.json") else {}
+	if identity is Dictionary:
+		base_build = int(identity.get("build_code",0))
 
 func _exit_tree() -> void:
 	if worker.is_started():
@@ -27,7 +33,7 @@ func install_from(path: String) -> bool:
 	return not busy() and worker.start(_install_worker.bind(path)) == OK
 
 func _install_worker(path: String) -> void:
-	var result := install_file(path, ROOT, public_key_text)
+	var result := install_file(path, ROOT, public_key_text, base_build)
 	_finish.call_deferred(result)
 
 func _finish(result: Dictionary) -> void:
@@ -45,9 +51,14 @@ func rollback(region: String) -> bool:
 
 func mount_installed(game_tiles: Array) -> void:
 	mounted.clear()
+	mounted_revisions.clear()
+	incompatible_revisions.clear()
 	var chosen := {}
 	for record: Dictionary in _candidates(ROOT,public_key_text):
 		if chosen.has(record.region):
+			continue
+		if base_build >= 24 and int(record.get("base_build",0)) != base_build:
+			incompatible_revisions[record.region] = int(record.revision)
 			continue
 		var valid := true
 		for tile: String in record.tiles:
@@ -57,6 +68,7 @@ func mount_installed(game_tiles: Array) -> void:
 		if not valid or not ProjectSettings.load_resource_pack(record.file,false,record.offset):
 			continue
 		chosen[record.region] = true
+		mounted_revisions[record.region] = record.revision
 		for tile: String in record.tiles:
 			var scene := _tile_scene(record.region,tile)
 			if ResourceLoader.exists(scene, "PackedScene"):
@@ -96,6 +108,8 @@ static func _header(file: FileAccess, key_text: String) -> Dictionary:
 	if not body.get("region") is String or not _matches(body.region,"^[a-z0-9][a-z0-9_-]{0,39}$"):
 		return {}
 	if not _integer(body.get("revision"),1,2147483647) or not _integer(body.get("bytes"),100,MAX_PACK):
+		return {}
+	if body.has("base_build") and not _integer(body.base_build,24,2147483647):
 		return {}
 	if not body.get("sha256") is String or not _matches(body.sha256,"^[0-9a-f]{64}$"):
 		return {}
@@ -210,11 +224,13 @@ static func _verify_digest(file: FileAccess, record: Dictionary) -> bool:
 		remaining -= chunk.size()
 	return context.finish().hex_encode() == record.sha256
 
-static func install_file(source: String, folder: String, key_text: String) -> Dictionary:
+static func install_file(source: String, folder: String, key_text: String, required_build := 0) -> Dictionary:
 	var input := FileAccess.open(source, FileAccess.READ)
 	var record := _header(input,key_text)
 	if record.is_empty() or not _safe_pack(input,record):
 		return {"error":"invalid"}
+	if required_build >= 24 and int(record.get("base_build",0)) != required_build:
+		return {"error":"wrong_build"}
 	if DirAccess.make_dir_recursive_absolute(folder)!=OK:
 		return {"error":"storage"}
 	var free := DirAccess.open(folder)

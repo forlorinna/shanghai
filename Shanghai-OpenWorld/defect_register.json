@@ -134,5 +134,23 @@
       "evidence": "docs/v10/l494-city-runtime.txt",
       "next_step": "玩家外观复核、实体隧道及 Android 实测"
     }
-  ]
+  ],
+  "r24_player_acceptance": {
+    "LZ-MAP": "FAIL",
+    "CAR-OLD": "FAIL",
+    "PLATE": "FAIL",
+    "RRS-VISUAL-FAIL": "FAIL",
+    "METRO-OLD": "FAIL",
+    "TUNNEL-FIND": "FAIL",
+    "JINMAO-COLOR": "FAIL",
+    "IFC-MALL": "FAIL",
+    "CITY-PALETTE": "FAIL",
+    "RUNTIME-PACK": "FAIL",
+    "RRS-DISCOVERY": "NOT_TESTED"
+  },
+  "r24_player_notes": {
+    "RRS": "玩家已找到车辆，外观验收已撤销。",
+    "SHANGHAI-TOWER": "玩家认可扭转形态，GLB 几何冻结。",
+    "RUNTIME-PACK": "公开构建 23 静态包已核查，玩家真机资源挂载状态未知。"
+  }
 }

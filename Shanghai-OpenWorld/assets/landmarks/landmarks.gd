@@ -2,6 +2,7 @@ extends Node3D
 
 const A = preload("res://scripts/art.gd")
 const PBR = preload("res://systems/pbr_materials.gd")
+const CityPalette = preload("res://systems/city_palette.gd")
 const BridgeRoad = preload("res://assets/landmarks/waibaidu_road.gd")
 const MODEL_KEYS := ["pearl", "shanghai", "jinmao", "swfc", "convention", "peace", "customs", "bridge", "hsbc"]
 const PALETTE := {
@@ -30,17 +31,7 @@ const PALETTE := {
 # Separate the warm neutral metal of Jin Mao from the blue-gray SWFC glazing.
 # These are photo-calibrated game values, not measured surface reflectance.
 const TOWER_FINISH := {
-	"jinmao": {
-		"Glazing": ["#778488", 2, 0.0, .25],
-		"GlassDark": ["#526063", 2, 0.0, .32],
-		"Silver": ["#a6a6a1", 1, .62, .37],
-		"Steel": ["#6f7475", 1, .60, .43],
-		"JinMaoTrim": ["#afada6", 1, .62, .39],
-		"JinMaoGranite": ["#99938a", 0, 0.0, .72],
-		"JinMaoCanopy": ["#83817b", 1, .46, .39],
-		"JinMaoGroundGlazing": ["#596367", 2, 0.0, .30],
-		"PortalAluminum": ["#afa9a0", 1, .56, .40],
-	},
+	"jinmao": CityPalette.JINMAO_FINISH,
 	"swfc": {
 		"Glazing": ["#557c98", 2, 0.0, .20],
 		"GlassDark": ["#3d5a70", 2, 0.0, .27],
@@ -158,7 +149,7 @@ func _material(mat_name: String, key := "") -> Material:
 		family = "marble"
 		meters = 1.1
 	elif mat_name == "Roof":
-		family = "roof" if key in ["peace","customs","hsbc"] else "concrete"
+		family = "roof" if key in ["peace","customs","hsbc"] else ("metal" if key == "jinmao" else "concrete")
 	elif int(spec[1]) in [1,2]:
 		family = "metal"
 		meters = 1.5
@@ -172,6 +163,8 @@ func _material(mat_name: String, key := "") -> Material:
 			mat.set_shader_parameter("rough", float(spec[3]))
 			if mat_name.ends_with("PodiumGlass"):
 				mat.set_shader_parameter("story_height", 5.0)
+		if key == "jinmao":
+			mat.set_shader_parameter("facade_reflection", .66 if mat_name == "Glazing" else .54)
 	if key in ["peace","customs","hsbc"] and int(spec[1]) in [0,1,6]:
 		mat.set_shader_parameter("bund_wash",.87 if key=="peace" else 1.05)
 		mat.set_shader_parameter("clock_face",mat_name=="Clock")

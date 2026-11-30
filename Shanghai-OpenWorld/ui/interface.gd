@@ -4,6 +4,7 @@ const Atlas = preload("res://ui/atlas.gd")
 const TouchOverlay = preload("res://ui/touch.gd")
 const Jobs = preload("res://systems/missions.gd")
 const Weather = preload("res://systems/climate.gd")
+const BuildDiagnostics = preload("res://systems/build_diagnostics.gd")
 const Car = preload("res://assets/vehicles/vehicle.gd")
 const CREAM := Color("#f2e9d9")
 const MUTED := Color("#a6bdc3")
@@ -44,6 +45,8 @@ var settings_tab := 0
 var region_status := ""
 var region_label: Label
 var offline_parent := "title"
+var diagnostics_parent := "title"
+var start_mode := "new"
 var map_control: Control
 var force_touch := false
 var refresh := 0.0
@@ -147,6 +150,8 @@ func _insets() -> void:
 		safe.add_theme_constant_override(row[0], int(row[1]))
 
 func open(target: String) -> void:
+	if target == "build_diagnostics" and screen != "build_diagnostics":
+		diagnostics_parent = screen
 	if target == "environment" and screen != "environment":
 		environment_parent = screen
 	elif screen == "environment" and target != "environment":
@@ -201,6 +206,8 @@ func open(target: String) -> void:
 		"photo": _photo()
 		"environment": _environment_menu()
 		"offline": _offline_menu()
+		"start_vehicle": _start_vehicle_menu()
+		"build_diagnostics": _build_diagnostics()
 	show_notice()
 
 func _title() -> void:
@@ -217,7 +224,9 @@ func _title() -> void:
 	var title := _label(t("魔都天际线","Shanghai Skyline"),27 if compact else 38)
 	col.add_child(title)
 	var version := str(ProjectSettings.get_setting("application/config/version"))
-	col.add_child(_label("V"+version+"  ·  "+t("离线开放世界","Offline open world"),13,MUTED))
+	var build := BuildDiagnostics.identity()
+	var build_label := " · " + t("构建 ", "Build ") + str(int(build.build_code)) if int(build.build_code) > 0 else ""
+	col.add_child(_label("V"+version+build_label+"  ·  "+t("离线开放世界","Offline open world"),13,MUTED))
 	col.add_child(HSeparator.new())
 	var actions := _scroll(col)
 	var main_height := 36 if compact else 49
@@ -225,8 +234,8 @@ func _title() -> void:
 	continuing.disabled = game.save_cache.is_empty()
 	if not continuing.disabled:
 		actions.add_child(continuing)
-	actions.add_child(_button(t("开始游戏","Start game"),func(): game.begin("new"),game.save_cache.is_empty(),main_height))
-	actions.add_child(_button(t("自由探索","Free exploration"),func(): game.begin("free"),false,main_height))
+	actions.add_child(_button(t("开始游戏","Start game"),func(): _choose_start("new"),game.save_cache.is_empty(),main_height))
+	actions.add_child(_button(t("自由探索","Free exploration"),func(): _choose_start("free"),false,main_height))
 	actions.add_child(_button(t("上海地图","Shanghai map"),func(): open("map"),false,main_height))
 	actions.add_child(HSeparator.new())
 	var options := _box(false,6)
@@ -242,6 +251,7 @@ func _title() -> void:
 		offline_parent = "title"
 		open("offline")
 	))
+	actions.add_child(_button(t("版本与资源诊断", "Build and asset diagnostics"), func(): open("build_diagnostics")))
 	var utility := _box(false,6)
 	(actions if compact else col).add_child(utility)
 	var about := _button(t("关于游戏","About"),func(): open("about"))
@@ -250,6 +260,39 @@ func _title() -> void:
 	if not OS.has_feature("web"):
 		utility.add_child(_button(t("退出","Quit"),func(): get_tree().quit()))
 	col.add_child(_label("© OpenStreetMap contributors",12,MUTED))
+
+func _choose_start(mode: String) -> void:
+	start_mode = mode
+	open("start_vehicle")
+
+func _start_vehicle_menu() -> void:
+	var list := _scroll(_card(t("选择开局车辆", "Choose your starting car"), func(): open("title"), 580))
+	list.add_child(_label(t("车辆停在陆家嘴出生点附近。", "Your car is parked near the Lujiazui spawn."), 16, MUTED))
+	for i in [Car.RANGE_ROVER_SPORT, Car.IONIQ_5, Car.MODEL_3]:
+		list.add_child(_button(t(MODEL_ZH[i],MODEL_EN[i]), func(): game.begin(start_mode,i), i == Car.RANGE_ROVER_SPORT, 47))
+
+func _build_diagnostics() -> void:
+	var list := _scroll(_card(t("版本与资源诊断", "Build and asset diagnostics"), func(): open(diagnostics_parent)))
+	var report := BuildDiagnostics.inspect(game)
+	var build: Dictionary = report.build
+	var current: Dictionary = report.current_vehicle
+	var selected := t("步行或尚未进入游戏", "On foot or not in game")
+	if not current.is_empty():
+		selected = "%s / %s" % [t(MODEL_ZH[current.legacy_index],MODEL_EN[current.legacy_index]),current.id]
+	var build_name := "V10 · %s" % (int(build.build_code) if int(build.build_code) else t("工作区", "Workspace"))
+	for line in [build_name+" · "+str(build.commit).left(10),
+		t("地图 ", "Map ")+report.map+" · "+str(build.map_revision),
+		report.renderer+" / "+report.driver, selected,
+		t("当前可见缺失绑定 ", "Missing bindings in current view ")+str(report.missing_resource_bindings),
+		t("已挂载区域 ", "Mounted regions ")+str(report.region_revisions.size()),
+		t("旧版区域包 · 已跳过 ", "Older packs skipped ")+str(report.incompatible_regions.size())]:
+		list.add_child(_label(line,16,AQUA))
+	var status := _label("",14)
+	list.add_child(_button(t("导出诊断文本", "Export diagnostic text"),func():
+		var path := BuildDiagnostics.write(report)
+		status.text = t("无法写入本地诊断", "Could not save report") if path.is_empty() else t("已保存 ", "Saved ")+path
+	))
+	list.add_child(status)
 
 func _card(title: String, back: Callable, width := 660, top := 37.0) -> VBoxContainer:
 	_background(Color("#071620ba"))
@@ -599,14 +642,36 @@ func _map() -> void:
 	block.add_child(side)
 	var links := _scroll(side)
 	links.add_child(_label(t("地铁入口", "Metro entrances"), 17, AQUA))
-	for key: String in game.metro.STREET_STATIONS:
+	for key: String in game.metro.entrance_ids():
 		links.add_child(_button(game.metro.entrance_label(key), func():
 			map_control.select_station(key)
 		, false, 31))
+	links.add_child(_label(t("商业地标", "Shopping landmarks"),17,AQUA))
+	for key: String in Atlas.Commerce.PLACES:
+		links.add_child(_button(Atlas.Commerce.map_label(game,key),func():
+			map_control.select_commerce(key)
+		,false,31))
+	links.add_child(_label(t("过江隧道 · 参考位置", "River tunnel · Reference points"),17,AQUA))
+	var tunnel_search := LineEdit.new()
+	tunnel_search.placeholder_text = t("搜索过江隧道或入口", "Search river tunnel or entrance")
+	links.add_child(tunnel_search)
+	tunnel_search.text_submitted.connect(func(query: String):
+		var result: Array = game.world.yanan.search(query.strip_edges())
+		if not result.is_empty():
+			map_control.select_road_point(result[0].id)
+	)
+	for entry in game.world.yanan.points():
+		links.add_child(_button(t(entry.zh,entry.en),func():
+			map_control.select_road_point(entry.id)
+		,false,31))
 	links.add_child(_label(t("上海地标", "Landmarks"), 17, AQUA))
 	for entry in game.world.data.landmarks:
+		if entry[0] == "mall":
+			continue
 		links.add_child(_button(t(entry[1], entry[2]), func():
 			map_control.selected_station = ""
+			map_control.selected_commerce = ""
+			map_control.selected_road_point = ""
 			map_control.selected = game.place(entry[0], true)
 			map_control.midpoint = map_control._meters_to_uv(map_control.selected)
 			map_control.zoom = 2.3
@@ -626,17 +691,15 @@ func _map() -> void:
 				if game.metro.active():
 					game.notice(t("请先出站", "Exit the station first"))
 					return
-				var at_station: bool = not map_control.selected_station.is_empty()
-				if at_station and game.driving != null:
-					game.leave_vehicle(true)
+				if not map_control.selected_station.is_empty() or not map_control.selected_commerce.is_empty() or not map_control.selected_road_point.is_empty():
+					game.notice(t("此地点只提供地面导航", "This point supports surface navigation only"))
+					return
 				var node: Dictionary = game.streets.spawn_space(map_control.selected)
 				game.in_tunnel = false
 				game.on_ferry = false
 				game.inside = false
 				game.player.set_driven(game.driving != null)
-				game.teleport(map_control.selected if at_station else node.pos)
-				if at_station:
-					game.notice(t("已到地铁口 · 点「互动」进站", "Metro entrance · Interact to enter"))
+				game.teleport(node.pos)
 				if game.driving != null:
 					game.driving.rotation.y = node.yaw
 				parent_screen = "game"
@@ -646,7 +709,15 @@ func _map() -> void:
 			game.clear_destination()
 			map_control.selected = Vector3.INF
 			map_control.selected_station = ""
+			map_control.selected_commerce = ""
+			map_control.selected_road_point = ""
 		, false, 35))
+		if game.legacy_tunnel_index() >= 0:
+			links.add_child(_button(t("旧版辅助过江（含传送）","Legacy assisted crossing (teleport)"),func():
+				if game.start_legacy_tunnel_transfer():
+					parent_screen = "game"
+					open("game")
+			,false,31))
 	col.add_child(_label("© OpenStreetMap contributors  ·  ODbL 1.0", 12, MUTED))
 
 func _toggle(target: VBoxContainer, text: String, initial: bool, cb: Callable) -> void:
@@ -700,8 +771,18 @@ func _settings() -> void:
 		open("settings")
 	)
 	var fields := _scroll(col)
+	fields.add_child(_button(t("版本与资源诊断", "Build and asset diagnostics"), func(): open("build_diagnostics")))
 	match settings_tab:
 		0:
+			fields.add_child(_label(t("城市色彩主题","City color theme"),16,AQUA))
+			var theme_options := OptionButton.new()
+			theme_options.add_theme_font_override("font", font)
+			var names: Array = game.climate.CITY_THEME_EN if game.settings.language=="en" else game.climate.CITY_THEME_ZH
+			for name_text in names:
+				theme_options.add_item(name_text)
+			theme_options.select(int(game.settings.city_theme))
+			theme_options.item_selected.connect(func(index: int): game.climate.set_city_theme(game,index))
+			fields.add_child(theme_options)
 			fields.add_child(_label(t("画质等级", "Visual preset"), 16, AQUA))
 			var saved_quality := clampi(int(game.settings.quality),0,5)
 			_options(fields, [t("性能", "Performance"), t("均衡", "Balanced"), t("高", "High"), t("极致", "Extreme")],
@@ -803,7 +884,9 @@ func _pick_region() -> void:
 	dialog.popup_centered(Vector2i(760,500))
 
 func _offline_finished(result: Dictionary) -> void:
-	if result.has("error"):
+	if result.get("error") == "wrong_build":
+		region_status = t("该资源包属于其他构建。游戏继续使用内置地图。","This pack belongs to a different build. The built-in map remains active.")
+	elif result.has("error"):
 		region_status = t("导入失败。请检查签名、文件完整性和可用空间。","Import failed. Check the signature, file and available space.")
 	else:
 		region_status = t("已导入 %s。重新启动后启用。" % result.region,"Imported %s. Restart to enable." % result.region)
@@ -828,7 +911,7 @@ func _phone() -> void:
 		game.capture()
 	))
 	col.add_child(_button(t("任务列表与城市联系人", "Jobs & city contacts"), func(): open("jobs")))
-	col.add_child(_button(t("车库与收藏", "Garage & collection"), func(): open("garage")))
+	col.add_child(_button(t("我的车辆", "My vehicles"), func(): open("garage"),true))
 	col.add_child(_button(t("出租车服务", "Request a taxi"), func():
 		game.summon(3)
 		open("game")
@@ -860,10 +943,10 @@ func _jobs() -> void:
 		, false, 37))
 
 func _garage() -> void:
-	var col := _card(t("车库与收藏", "Garage & collection"), func(): open("phone"))
+	var col := _card(t("我的车辆", "My vehicles"), func(): open("phone"))
 	col.add_child(_label(t("余额  ", "Balance  ") + "¥%s" % game.money, 16, AQUA))
 	var list := _scroll(col)
-	for i: int in [0,1,2,3,4,5,Car.IONIQ_5,Car.MODEL_3,Car.RANGE_ROVER_SPORT]:
+	for i: int in [Car.RANGE_ROVER_SPORT,0,1,2,3,4,5,Car.IONIQ_5,Car.MODEL_3]:
 		var name := t(MODEL_ZH[i], MODEL_EN[i])
 		var owned: bool = game.owned.has(i) or game.sandbox
 		var text := name + t("   召唤", "   Summon") if owned else name + "   ¥%s" % PRICE[i]
@@ -880,6 +963,10 @@ func _garage() -> void:
 			else:
 				game.notice(t("余额不足", "Insufficient funds"))
 		, owned, 36))
+	list.add_child(_button(t("在附近重新生成黑色路虎", "Respawn black Range Rover nearby"),func():
+		game.summon(Car.RANGE_ROVER_SPORT,true)
+		open("game")
+	))
 	var recolor := _button(t("为当前车辆换色", "Repaint current vehicle"), func():
 		game.driving.repaint([Color("#437c87"), Color("#b5414e"), Color("#eeeecc"), Color("#566240"), Color("#283949")].pick_random())
 		game.save_game(false)
@@ -984,11 +1071,11 @@ func _about() -> void:
 		col.add_child(_label(text, 17, MUTED))
 
 func _time() -> String:
-	var minute := posmod(floori(game.climate.hour*60.0+0.000001),1440)
+	var minute := posmod(floori(game.climate.display_hour()*60.0+0.000001),1440)
 	return "%02d:%02d" % [floori(minute/60.0), minute%60]
 
 func _weather() -> String:
-	var index: int = game.climate.weather
+	var index: int = game.climate.display_weather()
 	return t(Weather.WEATHER_ZH[index], Weather.WEATHER_EN[index])
 
 func show_notice() -> void:

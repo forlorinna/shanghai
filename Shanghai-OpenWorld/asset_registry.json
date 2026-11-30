@@ -44,7 +44,167 @@
         "assets/vehicles/models/rrs_l494_v10_traffic.glb": "6d08fb5fb2e4910a375d949add262bdea229dedfbfe7b1bc3c93f059c91fa0fc",
         "assets/models/source_blend/vehicles/rrs_l494_2015.blend": "733067291214fab5d887379e754f281a0e584a6e880a7efcf6a96032acaf90fc"
       },
-      "player_acceptance": "OPEN"
+      "player_acceptance": "FAIL"
+    }
+  },
+  "r24_runtime_assets": {
+    "RRS_L494_2015_BLACK": {
+      "dossier": "assets/source_dossiers/C003-rrs-l494-2015",
+      "license": "Original project mesh; sources are reference-only",
+      "previous_sha256": {
+        "assets/vehicles/models/rrs_l494_v10_near.glb": "7ea6f10390a821a5f5f5b1ca5a90e845a3d03ca598a90ced68b3baca052ba2e9",
+        "assets/vehicles/models/rrs_l494_v10_traffic.glb": "6d08fb5fb2e4910a375d949add262bdea229dedfbfe7b1bc3c93f059c91fa0fc",
+        "assets/models/source_blend/vehicles/rrs_l494_2015.blend": "733067291214fab5d887379e754f281a0e584a6e880a7efcf6a96032acaf90fc"
+      },
+      "lods": {
+        "near": {
+          "path": "assets/vehicles/models/rrs_l494_v10_near.glb",
+          "sha256": "3e8503cd4de187a1f054ad18617f4757e069ee54bb463201a2d3540162dfc927",
+          "triangles": 140095,
+          "materials": [
+            "Gloss and satin black structural polymer",
+            "HSE Atlas satin hardware and wheel spokes",
+            "Deep ebony footwell textile",
+            "Dark tinted rear and quarter tempered glass",
+            "Body",
+            "Deep textured matte intake and cavities",
+            "Ebony Oxford semi matte leather",
+            "White plate outline and embossed characters",
+            "Small combustion car plate blue",
+            "Passenger side tempered glass",
+            "Reflective silver mirror",
+            "Rough alloy and rotor",
+            "Tyre sidewall and shoulder",
+            "Front windscreen laminated clear and blue",
+            "LED and xenon optics",
+            "Clear xenon lens",
+            "Instrument and media lens",
+            "Taillight red optical pipe",
+            "Ruby tail lamp moulding",
+            "Amber signal strip",
+            "Ebony Oxford edge stitching",
+            "Panoramic solar tint"
+          ],
+          "textures": []
+        },
+        "traffic": {
+          "path": "assets/vehicles/models/rrs_l494_v10_traffic.glb",
+          "sha256": "e0bb506c6834356cd847b1e7fb0d904c45f33dcbec3a3d0fb4eb10484f7d6019",
+          "triangles": 51263,
+          "materials": [
+            "Gloss and satin black structural polymer.001",
+            "Dark tinted rear and quarter tempered glass.001",
+            "Body.001",
+            "HSE Atlas satin hardware and wheel spokes.001",
+            "Deep textured matte intake and cavities.001",
+            "White plate outline and embossed characters.001",
+            "Small combustion car plate blue.001",
+            "Passenger side tempered glass.001",
+            "Reflective silver mirror.001",
+            "Rough alloy and rotor.001",
+            "Tyre sidewall and shoulder.001",
+            "Front windscreen laminated clear and blue.001",
+            "LED and xenon optics.001",
+            "Clear xenon lens.001",
+            "Taillight red optical pipe.001",
+            "Ruby tail lamp moulding.001",
+            "Amber signal strip.001",
+            "Panoramic solar tint.001"
+          ],
+          "textures": []
+        }
+      },
+      "master": {
+        "path": "assets/models/source_blend/vehicles/rrs_l494_2015.blend",
+        "sha256": "c0d4815e59c0ff210c6937db4e241e6814b01e2a9989d80575b8d9e2f92aebc3"
+      },
+      "collision": "vehicle shared bevel collision hull",
+      "scene_prefix": "/root/Shanghai/*/ImportedBody",
+      "resource_pack": "base",
+      "player_acceptance": "FAIL_PENDING_REVIEW",
+      "stable_id": "RRS_L494_2015_BLACK"
+    },
+    "S004-tiantong-exit3": {
+      "dossier": "assets/source_dossiers/S004-tiantong-exit3",
+      "license": "Original mesh; photo referenced under CC BY-SA 4.0",
+      "lods": {
+        "near": {
+          "path": "assets/models/metro/tiantong_exit3_near.glb",
+          "sha256": "08b07ee5ffd717d95b24c91fd4ff99b3cbe4228a676b5598ba84279f079c6cd1",
+          "triangles": 3904,
+          "materials": [
+            "TTStoneMortar",
+            "TTFlamedGranite",
+            "TTWarmStone",
+            "TTStoneReturn",
+            "TTShutterHousing",
+            "TTSlats",
+            "TTSignBlack",
+            "TTLine10",
+            "TTLine12",
+            "TTLogoIvory",
+            "TTLogoRed",
+            "TTCanopySteel",
+            "TTCanopyGlass",
+            "TTLamp",
+            "TTStairNosing",
+            "TTGuide",
+            "TTBumper"
+          ],
+          "textures": []
+        },
+        "far": {
+          "path": "assets/models/metro/tiantong_exit3_far.glb",
+          "sha256": "42e02b714bf867d183ab81da2645555c68d62c7371d27fa714ff64615cd2917d",
+          "triangles": 1036,
+          "materials": [
+            "TTStoneMortar",
+            "TTFlamedGranite",
+            "TTWarmStone",
+            "TTStoneReturn",
+            "TTShutterHousing",
+            "TTSlats",
+            "TTSignBlack",
+            "TTLine10",
+            "TTLine12",
+            "TTLogoIvory",
+            "TTLogoRed",
+            "TTCanopySteel",
+            "TTCanopyGlass",
+            "TTStairNosing",
+            "TTBumper",
+            "TTLamp"
+          ],
+          "textures": []
+        }
+      },
+      "collision": "original continuous pedestrian ramp and station access",
+      "scene_prefix": "/root/Shanghai/*/StreetEntrances/*/Tiantong*",
+      "resource_pack": "base",
+      "player_acceptance": "NOT_TESTED",
+      "stable_id": "S004-tiantong-exit3"
+    },
+    "A003": {
+      "license": "Original mesh; published primary reference materials",
+      "lods": {
+        "near": {
+          "path": "assets/models/landmarks/shanghai_near.glb",
+          "sha256": "4247558984f1eae0122ef562f0ede037a2e6bbfcb95ceddae9ab530b31c2dc99"
+        },
+        "mid": {
+          "path": "assets/models/landmarks/shanghai_mid.glb",
+          "sha256": "f084754d9fb99f389594d9fe8985c3c6053275d37bbbb7da37787752de6224b0"
+        },
+        "far": {
+          "path": "assets/models/landmarks/shanghai_far.glb",
+          "sha256": "43d6288a2b8c523fdb4045c4c6289acc10e736e53e1e298aa7c31a8776d05aac"
+        }
+      },
+      "collision": "approved tower flight shell",
+      "scene_prefix": "/root/Shanghai/*/Landmarks/shanghai",
+      "resource_pack": "base",
+      "player_acceptance": "APPROVED_GEOMETRY_ONLY",
+      "stable_id": "A003"
     }
   }
 }

@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "color_space": "sRGB",
+  "profiles": [
+    {"id": 0, "name": "真实上海", "english": "Real Shanghai", "sky": "world simulation"},
+    {"id": 1, "name": "晴朗鲜明", "english": "Clear daylight", "sky": "clear", "hour": 13.25, "wetness": 0},
+    {"id": 2, "name": "电影黄昏", "english": "Cinema dusk", "sky": "broken clouds", "hour": 17.42, "wetness": 0},
+    {"id": 3, "name": "外滩暖金夜景", "english": "Golden Bund night", "sky": "night", "hour": 20.25, "wetness": 0},
+    {"id": 4, "name": "雨后城市", "english": "After the rain", "sky": "broken clouds", "hour": 16.8, "wetness": 0.72}
+  ],
+  "surfaces": {
+    "jinmao": {
+      "stainless_fins": {"hex": "#A8ADB0", "roughness": 0.39, "metallic": 0.72, "binding": "r24 JinMaoTrim"},
+      "curtain_wall": {"hex": "#43555E", "roughness": 0.26, "metallic": 0, "binding": "r24 Glazing"},
+      "dark_panels": {"hex": "#303C47", "roughness": 0.31, "metallic": 0, "binding": "r24 GlassDark"},
+      "granite": {"hex": "#A1978B", "roughness": 0.74, "metallic": 0, "binding": "r24 JinMaoGranite"},
+      "aluminum_roof": {"hex": "#737B80", "roughness": 0.54, "metallic": 0.53, "binding": "r24 Roof"}
+    },
+    "swfc": {"curtain_wall": {"hex": "#557C98", "binding": "previously accepted glazing retained"}},
+    "shanghai_tower": {"curtain_wall": {"hex": "#788E9C", "binding": "previous TowerSkin retained"}},
+    "aurora": {"glass": {"hex": "#B89142", "binding": "reference target"}},
+    "bund": {
+      "sandstone": {"hex": "#C6AD89", "binding": "reference target"},
+      "warm_limestone": {"hex": "#D6C5A9", "binding": "reference target"},
+      "limestone": {"hex": "#C3BDB0", "binding": "reference target"},
+      "slate": {"hex": "#50565A", "binding": "reference target"},
+      "patina": {"hex": "#527B68", "binding": "reference target"}
+    },
+    "streets": {
+      "asphalt": {"hex": "#41464B", "binding": "reference target"},
+      "stone_sidewalk": {"hex": "#9C9890", "binding": "reference target"},
+      "mature_foliage": {"hex": "#416248", "binding": "reference target"},
+      "young_foliage": {"hex": "#73905A", "binding": "reference target"},
+      "warm_night_lights": {"hex": "#F2C47C", "binding": "reference target"}
+    }
+  }
+}

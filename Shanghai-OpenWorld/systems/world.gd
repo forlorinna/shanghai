@@ -2,6 +2,7 @@ extends Node3D
 
 const Skywalk = preload("res://systems/lujiazui_skywalk.gd")
 const Landmarks = preload("res://assets/landmarks/landmarks.gd")
+const YananTunnel = preload("res://systems/yanan_tunnel.gd")
 const A = preload("res://scripts/art.gd")
 const AERIAL_PERIMETER = preload("res://shaders/aerial_perimeter.gdshader")
 const DISTANT_RIVER = preload("res://shaders/distant_huangpu.gdshader")
@@ -22,6 +23,7 @@ var surface_extensions: Array[Rect2] = []
 var landmarks: Node3D
 var skywalk := Skywalk.new()
 var tunnel: PackedVector3Array
+var yanan := YananTunnel.new()
 var boat: Node3D
 var ferry_path: PackedVector3Array
 var ferry_segment := 0
@@ -80,6 +82,7 @@ func start() -> void:
 	landmarks.set_reality_materials(reality_world)
 	add_child(skywalk)
 	skywalk.build()
+	yanan.discover()
 	tunnel = _points(data.tunnel, TUNNEL_Y)
 	ferry_path = _points(data.ferry, -0.58)
 	_build_tunnel()
@@ -208,9 +211,10 @@ func trace_visible_assets(camera: Camera3D) -> Array:
 	# View-frustum audit. Occlusion by other geometry is intentionally not inferred.
 	var rows := []
 	for entry: Dictionary in landmarks.models:
-		var near: bool = entry.near.visible
-		var model: Node3D = entry.near if near else entry.far
-		_trace_model(rows,camera,model,entry.key,"near" if near else "far",model.scene_file_path,"reference_rebuild")
+		for detail in ["near","mid","far"]:
+			var model: Node3D = entry.get(detail)
+			if model != null and model.visible:
+				_trace_model(rows,camera,model,entry.key,detail,model.scene_file_path,"reference_rebuild")
 	for piece: Node3D in loaded.values() + city_skyline.get_children():
 		var tile: String = str(piece.get_meta("tile",""))
 		var stage := "distant" if piece.get_parent() == city_skyline else "tile"
@@ -478,7 +482,7 @@ func _build_tunnel() -> void:
 			A.box(gate_root, Vector3(x, 1.5, 0), Vector3(0.23, 3, 0.23), stripe)
 		A.box(gate_root, Vector3(0, 3, 0), Vector3(6.6, 0.16, 0.25), stripe)
 		var sign := Label3D.new()
-		sign.text = "延安东路隧道  /  YAN’AN TUNNEL"
+		sign.text = "旧版辅助过江 · 非车道\nLegacy assisted crossing · no roadway"
 		sign.font = load("res://assets/textures/city-font.otf")
 		sign.position = Vector3(0, 3.75, 0)
 		sign.font_size = 42
