@@ -27,11 +27,14 @@ mkdir -p "${SHANGHAI_APK_SCRATCH_ROOT:-$(dirname "$output")}"
 work="$(mktemp -d "${SHANGHAI_APK_SCRATCH_ROOT:-$(dirname "$output")}/.preview-build-XXXXXX")"
 scratch="$work/export-scratch"
 mkdir "$scratch"
-trap 'rm -f "$work/export.apk" "$work/compat.apk" "$work/aligned.apk"; rmdir "$scratch" "$work"' EXIT
+if [[ "${SHANGHAI_APK_ISOLATED_TMP:-0}" != 1 ]]; then
+    trap 'rm -f "$work/export.apk" "$work/compat.apk" "$work/aligned.apk"; rmdir "$scratch" "$work" 2>/dev/null || true' EXIT
+fi
 export TMPDIR="$scratch"
 godot_version="$("$project/tools/godot.sh" --version | cut -d. -f1-4)"
 template="$project/tools/local/xdg/data/godot/export_templates/$godot_version/android_release.apk"
 "$project/tools/godot.sh" --headless --editor --import
+"$project/tools/godot.sh" --headless --check-only --script res://scripts/main.gd
 # Godot Android 4.7 also creates hardcoded /tmp APKs. Keep that process on
 # the chosen build filesystem when an unprivileged mount namespace is available.
 if [[ "${SHANGHAI_APK_ISOLATED_TMP:-0}" != 1 ]] && command -v bwrap >/dev/null && bwrap --bind / / --bind "$scratch" /tmp -- true 2>/dev/null; then

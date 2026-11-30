@@ -16,7 +16,7 @@ static func mount(car, traffic: bool) -> bool:
 	if not traffic:
 		car.ev_speed_display = OpenX.display(car.shell,Vector3(-.447,1.139,-.412),"0",.00082)
 		car.ev_gear_display = OpenX.display(car.shell,Vector3(-.447,1.104,-.412),"P",.00048)
-			var rear_plate_lamp := OmniLight3D.new()
+		var rear_plate_lamp := OmniLight3D.new()
 		rear_plate_lamp.name = "RearPlateLight"
 		rear_plate_lamp.position = Vector3(0,.975,2.475)
 		rear_plate_lamp.light_color = Color("#fff4de")
