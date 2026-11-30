@@ -293,8 +293,16 @@ func _chunk_quality(piece: Node3D) -> void:
 
 func flight_boundary(at: Vector3) -> Vector3:
 	var b: Array = data.bounds
-	return Vector3(clampf(at.x, float(b[0])+2.0, float(b[2])-2.0), at.y,
-		clampf(at.z, float(b[1])+2.0, float(b[3])-2.0))
+	var point := Vector2(at.x,at.z)
+	var nearest := point.clamp(Vector2(b[0],b[1])+Vector2.ONE*2.0,
+		Vector2(b[2],b[3])-Vector2.ONE*2.0)
+	for extension in surface_extensions:
+		# Overlap the main world's flight margin at the actual shared border.
+		var west_tile := extension.grow(-2.0).grow_side(SIDE_RIGHT,4.1)
+		var on_tile := point.clamp(west_tile.position,west_tile.end)
+		if point.distance_squared_to(on_tile) < point.distance_squared_to(nearest):
+			nearest = on_tile
+	return Vector3(nearest.x,at.y,nearest.y)
 
 func flight_tile_ready(at: Vector3) -> bool:
 	var key := id(coordinate(at))
