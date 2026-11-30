@@ -1,0 +1,80 @@
+{
+  "vehicle_id": "RRS_L494_2015_BLACK",
+  "configuration": "2015 model-year Range Rover Sport L494, North American HSE supercharged V6, LHD, black, Style 520 optional 20-inch wheel",
+  "coordinate_system": "Blender X forward, Y left, Z up, metres; OpenX-compatible steering and wheel pivots",
+  "checked_2026_11_30": [
+    {
+      "url": "https://cdn.dealereprocess.org/cdn/brochures/landrover/2015-range-rover-sport.pdf",
+      "original_publisher": "Land Rover North America",
+      "sha256": "96e4aca15dae4f74f44a29a9c8665c0d95fe1baf71ce3a0d700c8c9fd8f71cc9",
+      "use": "PDF page 62 with comparable front, rear, side and top reference views and dimensions; PDF pages 26–27 show trim; finish editions, images and diagrams for reference only."
+    },
+    {
+      "url": "https://media.jlr.com/range-rover/image-packs/2015-model-year-range-rover-and-range-rover-sport",
+      "original_publisher": "Jaguar Land Rover",
+      "use": "The 2015 model-year manufacturer's image pack separates vehicle variants. Reference only."
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2015_Land_Rover_Range_Rover_Sport_HSE_3.0_Front.jpg",
+      "original_publisher": "Wikimedia Commons contributor",
+      "use": "Independent early-model HSE front three-quarter shape reference; no photograph included."
+    },
+    {
+      "url": "https://www.cgtrader.com/3d-models/car/suv/2015-range-rover-sport",
+      "use": "Viewed as a commercial prebuilt candidate. Excluded."
+    },
+    {
+      "url": "https://ywtb.mps.gov.cn/gabzh/portal/stdDetail/315218",
+      "original_publisher": "Ministry of Public Security standards portal",
+      "use": "GA 36-2018 active standard."
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:GA_36-2018.pdf",
+      "original_publisher": "Public PDF copy of GA 36-2018",
+      "sha256": "10337bb59365aa6103837f39501862c724130c3f96c83ff3c43ce17597be0bf9",
+      "use": "Figure 1 for outer size, character height, positions, dot and front/rear plate layout. Custom fictional registration; public standard graphics omitted from distributed assets."
+    },
+    {
+      "url": "https://www.goodyear.com/en-us/vehicles/Land-Rover/Range-Rover-Sport/2015/HSE",
+      "original_publisher": "Goodyear",
+      "use": "20-inch 255/55R20 HSE fitment cross-check. Unloaded nominal tyre diameter 0.7885 m; game radius 0.385 m models loaded tyre and uses matching animation radius."
+    }
+  ],
+  "official_dimensions_m": {
+    "overall_length": 4.8514,
+    "width_mirrors_out": 2.21996,
+    "width_mirrors_folded": 2.07264,
+    "standard_height_with_roof_rails": 1.78054,
+    "wheelbase": 2.92354,
+    "front_track": 1.6891,
+    "rear_track": 1.68402
+  },
+  "measured_final_mesh_m": {
+    "overall_with_separate_plate_hardware": 4.8898,
+    "mirror_to_mirror": 2.22,
+    "ground_to_roof_rails": 1.7929,
+    "wheelbase_between_runtime_pivots": 2.92354,
+    "front_track_between_runtime_pivots": 1.6891,
+    "rear_track_between_runtime_pivots": 1.68402,
+    "front_rear_text_span": 0.407,
+    "front_rear_text_height": 0.089,
+    "front_overhang_with_separate_hardware": 0.8721,
+    "rear_overhang_with_separate_hardware": 1.09416,
+    "wheel_diameter_nominal": 0.508,
+    "tyre_diameter_modeled": 0.77
+  },
+  "shape_uncertainty": "Body side/fascia stations, overhang split, exterior panel curvature, lens placement, cabin component positions and tyre geometry were reconstructed from public diagrams and photographs. No original production CAD and no 90% registration result. A folded mirror configuration is unsupported.",
+  "acceptance": {
+    "length_width_height_wheelbase_transverse_pivots": "PASS",
+    "front_fascia_against_calibrated_photo_projection": "NOT_TESTED",
+    "rear_fascia_against_calibrated_photo_projection": "NOT_TESTED",
+    "side_silhouette_against_calibrated_photo_projection": "NOT_TESTED",
+    "cockpit_panel_dimensions": "NOT_TESTED",
+    "android_arm64_render_and_performance": "NOT_TESTED",
+    "player_visual_acceptance": "NOT_TESTED"
+  },
+  "estimated_reference_overhangs_m": {
+    "front": 0.8497,
+    "rear": 1.07816
+  }
+}

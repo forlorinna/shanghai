@@ -52,6 +52,7 @@ var body_panels: Array[MeshInstance3D] = []
 var door: Node3D
 var door_timer := 0.0
 var light: SpotLight3D
+var plate_light: OmniLight3D
 var cooldown := 0.0
 var surface_clock := 0.0
 var engine: AudioStreamPlayer3D
@@ -398,6 +399,8 @@ func _sample_suspension(delta: float) -> void:
 
 func _lights(braking: bool, left: bool, right: bool) -> void:
 	var night: bool = game.climate.night > 0.25
+	if plate_light:
+		plate_light.visible = night or game.in_tunnel
 	if imported:
 		Imported.lighting(self, night, braking, left, right)
 		if light:

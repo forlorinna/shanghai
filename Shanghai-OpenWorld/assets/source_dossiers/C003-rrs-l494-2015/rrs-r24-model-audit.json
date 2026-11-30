@@ -1,0 +1,27 @@
+{
+  "rrs_l494_v10_near.glb": {
+    "sha256": "3e8503cd4de187a1f054ad18617f4757e069ee54bb463201a2d3540162dfc927",
+    "bytes": 4795260,
+    "vertices_by_primitive": 122215,
+    "triangles": 140095,
+    "nodes": 660,
+    "materials": 22,
+    "openx_wheels": 4,
+    "door_pivots": 4,
+    "fixed_plate_faces": 2,
+    "left_hand_steering": true
+  },
+  "rrs_l494_v10_traffic.glb": {
+    "sha256": "e0bb506c6834356cd847b1e7fb0d904c45f33dcbec3a3d0fb4eb10484f7d6019",
+    "bytes": 1648844,
+    "vertices_by_primitive": 40137,
+    "triangles": 51263,
+    "nodes": 303,
+    "materials": 18,
+    "openx_wheels": 4,
+    "door_pivots": 4,
+    "fixed_plate_faces": 2,
+    "left_hand_steering": false
+  },
+  "editable_master_sha256": "c0d4815e59c0ff210c6937db4e241e6814b01e2a9989d80575b8d9e2f92aebc3"
+}

@@ -1,0 +1,8 @@
+Blender 4.3.2 with local MCP for Blender 1.30.0. Geometry evidence only.
+R24 MCP init MCP for Blender 1.30.0
+R24 MCP before [TextContent(type='text', text="Scene 'Scene' | 1 camera, 1 light, 1 mesh | active Cube | selected Cube | mode OBJECT\n\nShowing 3 of 3 (name | type | location | size | hidden | children):\nCube | mesh | at (0.0, 0.0, 0.
+R24 MCP built and saved e and articulated link.002\n17:27:29 | INFO: Primitives created: 1\n17:27:29 | INFO: Extracting primitive: Wiper blade and articulated link.003\n17:27:29 | INFO: Primitives created: 1\n17:27:29 | INFO: Finished glTF 2.0 export in 0.43091535568237305 s\n\nR24_L494_MODEL_WRITTEN wheelbase=2.923540 length=4.851400 plate=沪B0F016\n', annotations=None, meta=None)]
+R24 MCP after [TextContent(type='text', text="Scene 'Scene' | 96 curve, 37 empty, 3 font, 167 mesh | active none | selected none | mode OBJECT\n\nShowing 1 of 1 (name | type | location | size | hidden | children):\nRRS_L494_2015_BLACK | empty | at (0.0, 0.0, 0.0) | 150 children", annotations=None, meta=None)]
+
+Evaluated world-space mesh vertex extrema in metres:
+ACTUAL_EXTREMA [(-2.4417, 2.4481), (-1.11, 1.11), (-0.0004, 1.7925)]

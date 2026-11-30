@@ -18,7 +18,7 @@ static func mount_body(car, packed: PackedScene, traffic: bool, longitudinal_sca
 				return null
 			var hub := spin.get_parent_node_3d()
 			car.wheels.append(hub)
-			car.wheel_rest.append(car.shell.to_local(hub.global_position) if hub.is_inside_tree() else body.transform*hub.position)
+			car.wheel_rest.append(position_in(hub,car.shell))
 			car.wheel_spinning.append(spin)
 	car.cabin_wheel = body.find_child("Grp_Steering",true,false)
 	car.driver_door = body.find_child("Grp_Door_Left_0",true,false)
@@ -36,6 +36,8 @@ static func mount_body(car, packed: PackedScene, traffic: bool, longitudinal_sca
 				continue
 			if original.resource_name.to_lower()=="body":
 				car.paint_surfaces.append([mesh,i])
+			elif tag.contains("license_plate_top_fixture"):
+				continue
 			elif tag.begins_with("light_low_beam") or tag.begins_with("light_day") or tag.begins_with("light_brake") or tag.begins_with("light_tail"):
 				var lamp := original.duplicate() as BaseMaterial3D
 				mesh.set_surface_override_material(i,lamp)
@@ -48,6 +50,14 @@ static func mount_body(car, packed: PackedScene, traffic: bool, longitudinal_sca
 				mesh.set_surface_override_material(i,signal_mat)
 				car.indicator_materials.append([signal_mat,tag.contains("left")])
 	return body
+
+static func position_in(part: Node3D, container: Node3D) -> Vector3:
+	var at := Vector3.ZERO
+	var node := part
+	while node != container:
+		at = node.transform * at
+		node = node.get_parent_node_3d()
+	return at
 
 static func display(parent: Node3D, at: Vector3, words: String, scale_m: float) -> Label3D:
 	var display := Label3D.new()
