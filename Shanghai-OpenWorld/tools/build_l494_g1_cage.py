@@ -6,6 +6,8 @@ import sys
 
 import bpy
 import bmesh
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 
 DATA = json.loads((Path(__file__).resolve().parents[1] /
@@ -15,12 +17,12 @@ RADIUS = DATA["tyre_nominal_diameter_mm"] / 2000
 # X, closed lower datum, shoulder Z, roof crown Z, lower, shoulder and upper half widths.
 # These are an independent proportion study. Widths between measured stations are estimates.
 STATIONS = [
-    (-2.4264,.641,.841,.876,.60,.77,.60),
-    (-2.395,.541,.941,1.099,.76,.863,.715),
-    (-2.331,.421,1.069,1.207,.855,.930,.750),
-    (-2.200,.323,1.176,1.315,.906,.965,.789),
-    (-2.026,.263,1.198,1.500,.931,.979,.786),
-    (-1.908,.254,1.210,1.676,.938,.989,.735),
+    (-2.4264,.614,.705,.740,.49,.70,.53),
+    (-2.395,.558,.819,.911,.67,.843,.62),
+    (-2.331,.470,1.018,1.144,.80,.918,.712),
+    (-2.200,.370,1.160,1.311,.88,.958,.777),
+    (-2.026,.327,1.197,1.504,.929,.980,.766),
+    (-1.908,.301,1.208,1.666,.938,.989,.730),
     (-1.777,.259,1.208,1.748,.941,.989,.727),
     (-1.537,.264,1.207,1.768,.935,.990,.747),
     (-1.205,.266,1.209,1.774,.923,.989,.754),
@@ -37,11 +39,11 @@ STATIONS = [
     (1.332,.264,1.200,1.228,.951,.978,.901),
     (1.645,.276,1.179,1.212,.952,.985,.898),
     (1.893,.292,1.148,1.177,.938,.973,.875),
-    (2.089,.310,1.108,1.149,.911,.952,.852),
-    (2.248,.340,1.057,1.100,.869,.931,.818),
-    (2.354,.352,.960,1.026,.790,.889,.740),
-    (2.411,.485,.824,.934,.702,.830,.674),
-    (2.425,.599,.790,.878,.594,.738,.575),
+    (2.089,.307,1.106,1.141,.911,.948,.841),
+    (2.248,.329,1.010,1.024,.871,.916,.808),
+    (2.354,.344,.874,.930,.811,.884,.752),
+    (2.411,.460,.737,.814,.703,.827,.670),
+    (2.425,.559,.642,.724,.594,.746,.607),
 ]
 
 
@@ -85,6 +87,42 @@ def mesh_object(name, coords, faces, material):
     for face in obj.data.polygons:
         face.use_smooth = True
     return obj
+
+
+def side_guides(scene, cage):
+    """Lay glass and beltline measurement guides on the fitted surface itself."""
+    group = bpy.data.collections.new("G1 guide marks - no render or export")
+    scene.collection.children.link(group)
+    tree = BVHTree.FromObject(cage,bpy.context.evaluated_depsgraph_get())
+    paths = {
+        "A to D glass opening": [(-2.05,1.252),(-1.76,1.669),(-1.23,1.698),
+                                 (-.64,1.704),(.24,1.696),(.47,1.624),
+                                 (.70,1.466),(.929,1.282),(.58,1.256),
+                                 (-.15,1.246),(-1.075,1.247),(-2.05,1.252)],
+        "B pillar": [(-.265,1.697),(-.116,1.247)],
+        "C pillar": [(-1.153,1.697),(-1.283,1.247)],
+        "Shoulder and lamp wrap": [(-2.23,1.123),(-1.83,1.184),(-1.123,1.188),
+                                   (-.35,1.194),(.39,1.199),(1.03,1.192),
+                                   (1.60,1.147),(2.13,1.068)],
+    }
+    for side in (-1,1):
+        for name,anchors in paths.items():
+            points=[]
+            for a,b in zip(anchors,anchors[1:]):
+                for i in range(11):
+                    at=Vector(a).lerp(Vector(b),i/11)
+                    hit,*_=tree.ray_cast(Vector((at.x,2.0*side,at.y)),Vector((0,-side,0)),3.0)
+                    if hit is None:
+                        raise ValueError(f"Guide {name} falls outside the exterior shell: {at}")
+                    points.append((hit.x,hit.y+side*.003,hit.z,1.))
+            curve=bpy.data.curves.new(name,"CURVE")
+            curve.dimensions="3D"
+            spline=curve.splines.new("POLY")
+            spline.points.add(len(points)-1)
+            spline.points.foreach_set("co",[value for point in points for value in point])
+            obj=bpy.data.objects.new(f"{name} {side:+d}",curve)
+            group.objects.link(obj)
+            obj.hide_render=True
 
 
 def build(output):
@@ -146,6 +184,7 @@ def build(output):
         scene.collection.objects.link(datum)
         datum.location=position
         datum.empty_display_size=.15
+    side_guides(scene,cage)
     scene["stage"]="G1 dimensional study only"
     scene["reference"]="2015 MY HSE brochure. See references/l494_2015/"
     output.mkdir(parents=True,exist_ok=True)

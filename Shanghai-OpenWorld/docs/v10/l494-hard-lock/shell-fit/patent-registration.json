@@ -1,0 +1,70 @@
+{
+  "patent": "US D718,188 S1, figures 11\u201314",
+  "views": {
+    "front": {
+      "bounds_in_resized_page_px": [
+        156,
+        120,
+        434,
+        345
+      ],
+      "mask_width_px": 279,
+      "mask_height_px": 226,
+      "datum": "front wheel track",
+      "datum_x_px": [
+        178.0,
+        413.0
+      ],
+      "mm_per_pixel": 7.1877,
+      "inferred_width_mm": 2005.4,
+      "inferred_height_mm": 1624.4
+    },
+    "rear": {
+      "bounds_in_resized_page_px": [
+        155,
+        405,
+        434,
+        657
+      ],
+      "mask_width_px": 280,
+      "mask_height_px": 253,
+      "datum": "rear wheel track",
+      "datum_x_px": [
+        178.0,
+        412.0
+      ],
+      "mm_per_pixel": 7.1967,
+      "inferred_width_mm": 2015.1,
+      "inferred_height_mm": 1820.8
+    },
+    "right": {
+      "bounds_in_resized_page_px": [
+        106,
+        213,
+        742,
+        456
+      ],
+      "mask_width_px": 637,
+      "mask_height_px": 244,
+      "datum": "wheelbase",
+      "datum_x_px": [
+        236.0,
+        635.0
+      ],
+      "mm_per_pixel": 7.3272,
+      "inferred_width_mm": 4667.4,
+      "inferred_height_mm": 1787.8
+    },
+    "top": {
+      "bounds_in_resized_page_px": [
+        122,
+        195,
+        747,
+        488
+      ],
+      "mask_width_px": 626,
+      "mask_height_px": 294
+    }
+  },
+  "limitation": "Figures are labelled design views, with no dimensional scale. Track anchors on the stippled tyres are estimates. Inferred front and rear heights differ, so this check does not certify a physical contour."
+}

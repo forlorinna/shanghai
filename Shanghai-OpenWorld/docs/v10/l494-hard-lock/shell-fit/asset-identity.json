@@ -1,0 +1,8 @@
+{
+  "master": "L494_G1_REFINED_OUTER_SHELL.blend",
+  "sha256": "1b1a3d7abc662ec4a93964412dbb68bed56321f5640c3bb3030089ba46a2c388",
+  "revision_base": "cddc5e156e8882822314aee5386fe11a11e9334b",
+  "blender": "4.3.2",
+  "method": "Blender MCP, continuous quadrilateral station cage and separately projected side guides",
+  "runtime_integrated": false
+}
