@@ -1,0 +1,23 @@
+{
+  "sha256": "6b2266f8c317dbf2f10bf49f061e980b2e91c456409050f49ad4a6cdcf906fc9",
+  "built_from": "b8f856d96b058b65b4e6af8a8c2af4769d4733e1",
+  "android_version_code": 31,
+  "angular_rear_source": "4005806",
+  "models": {
+    "near": {
+      "entry": "assets/.godot/imported/rrs_l494_v10_near.glb-94242264d8b9dd8f55c9b85c25971d3e.scn",
+      "sha256": "2f50c20cab60070d55337925249606abe528d627f62932d18bee62dba336a7b3",
+      "source": "6cbf7bc99d9203674d95f81e25e23730d273d75370b76ad89ac502e8925fb405"
+    },
+    "middle": {
+      "entry": "assets/.godot/imported/rrs_l494_v10_middle.glb-33f0c30550c158f6966ec562e03b2309.scn",
+      "sha256": "2da32ea54e108857e416ea881a56bd188019942de4d1d0bc61ee45c59a0653d1",
+      "source": "1e0fd5ff67305ed268fd52f9a7c96a9504dbf0dfc68a01fcf126270b5c4423c5"
+    },
+    "far": {
+      "entry": "assets/.godot/imported/rrs_l494_v10_traffic.glb-831388dcb13b81302008c13c108d4ae7.scn",
+      "sha256": "fa9a5b8cb8c7363c8a8c804dd2c136e7d54e15629822a85ea816ddd1e1f58ee9",
+      "source": "0f3fa40a9a06428a3839a79c1c1a1b9aae3f792d28dc11a1ea701a9058707f32"
+    }
+  }
+}
