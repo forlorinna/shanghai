@@ -30,11 +30,14 @@ func _run() -> void:
 		quit(1)
 		return
 	var require_optics := OS.get_cmdline_user_args().has("--require-oem-optics")
+	var require_registered := OS.get_cmdline_user_args().has("--require-photo-registered")
 	for asset in [near,middle]:
 		check(asset.get_child(0).get_child_count()>0,"appearance scene is populated: "+asset.scene_file_path)
 		check(asset.find_children("*0F016*","MeshInstance3D",true,false).size()==2,"two physical owner plates: "+asset.scene_file_path)
 		if require_optics:
 			_check_optics(asset)
+		if require_registered:
+			_check_registered(asset)
 		if OS.get_cmdline_user_args().has("--require-body-reset"):
 			_check_bonnet(asset)
 	game.enter_vehicle(rover)
@@ -59,6 +62,8 @@ func _run() -> void:
 		check(not part.visible,"traffic hides fixed number on "+str(part.name))
 	if require_optics:
 		_check_optics(ai_body)
+	if require_registered:
+		_check_registered(ai_body)
 	ai.free()
 	if require_optics:
 		_check_lighting()
@@ -66,6 +71,16 @@ func _run() -> void:
 		await _capture(OS.get_cmdline_user_args()[0])
 	print("L494_EXTERIOR_RESULT ", failures)
 	quit(failures)
+
+func _check_registered(asset: Node3D) -> void:
+	var bonnet := asset.find_child("side-registration steep clamshell bonnet*", true, false) as MeshInstance3D
+	check(bonnet != null, "registered bonnet loaded in " + asset.scene_file_path)
+	if bonnet:
+		var material := bonnet.get_active_material(0) as BaseMaterial3D
+		check(material != null and material.clearcoat_enabled, "black paint retains GLB clearcoat")
+	for end in ["Front", "Rear"]:
+		var letters := asset.find_children(end + " RANGE ROVER raised *", "MeshInstance3D", true, false)
+		check(letters.size() == 10, end + " uses ten raised bonnet or tailgate characters")
 
 func _check_bonnet(asset: Node3D) -> void:
 	var bonnet := asset.find_child("independent clamshell bonnet*",true,false) as MeshInstance3D

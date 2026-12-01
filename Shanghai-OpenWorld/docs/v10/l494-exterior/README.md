@@ -1,6 +1,6 @@
 # RRS-L494-EXTERIOR-REBUILD
 
-**P0 · 外观未通过。** 当前独立重建资产、三方对比及 APK 见 [整车重建预览 28](body-reset/README.md)。 最新安装兼容处理和 HSE 车头复核见 [预览 26 专项档案](preview26/README.md)。整车原厂参考重建和五向复测见 [预览 25 专项档案](industrial/README.md)。下文记录了预览 24 和上一轮前后灯候选的开发历史。
+**P0 · 外观未通过。** 当前新模型和字标返工见 [原厂参考配准重建](photo-registered/README.md)。[预览 28](body-reset/README.md) 已由玩家撤销外观验收。前期安装处理与原厂资料见 [预览 26](preview26/README.md) 和 [预览 25](industrial/README.md)。
 
 ## 本轮按图纸返工
 

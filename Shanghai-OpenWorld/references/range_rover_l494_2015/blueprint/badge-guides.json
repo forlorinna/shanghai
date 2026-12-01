@@ -1,0 +1,20 @@
+{
+  "source": "MY2015 North American brochure PDF page 62 and separate L494 front/rear placement template photographs",
+  "projected_span_mm_estimate": {"front": 854, "rear": 880},
+  "registration": {
+    "front": {"lettering_pixels": [827, 921], "wheel_centres_pixels": [782.5, 968.5], "track_mm": 1689.1},
+    "rear": {"lettering_pixels": [1158, 1250], "wheel_centres_pixels": [1117.5, 1293.5], "track_mm": 1684.02}
+  },
+  "cap_height_mm_estimate": {"front": 34, "rear": 34},
+  "template_openings_px": {
+    "front": [[109,278],[367,550],[642,813],[928,1084],[1192,1334],[1622,1783],[1890,2045],[2145,2328],[2433,2577],[2709,2883]],
+    "rear": [[134,303],[397,577],[662,828],[937,1094],[1203,1347],[1625,1791],[1882,2043],[2123,2304],[2417,2568],[2684,2864]]
+  },
+  "sources": {
+    "brochure": "https://s3.amazonaws.com/cdn.autoipacket.com/brochures/land%20rover/2015/2015-range-rover-sport.pdf#page=62",
+    "front_template": "https://www.powerfuluk.com/products/front-lettering-template-for-range-rover-sport-l494",
+    "rear_template": "https://www.powerfuluk.com/products/rear-lettering-template-for-range-rover-sport-l494",
+    "tailgate_atlas_part": "https://www.lrdirect.com/lr045015-name-plate-plastic"
+  },
+  "limitations": "Wheel tracks calibrate approximate projected spans. Templates supply the order, relative widths and placement, not verified factory machining dimensions. Cap height is photographic estimation. Local front and rear view perspective, curved mounting surfaces and cutout clearance affect measurement."
+}

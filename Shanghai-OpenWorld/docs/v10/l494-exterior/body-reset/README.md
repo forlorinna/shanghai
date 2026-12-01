@@ -1,5 +1,7 @@
 # P0 · 2015 Range Rover Sport L494 HSE 独立外观重建
 
+**历史档案。** 玩家已撤销预览 28 的外观验收。现行母版及运行证据见 [本轮返工](../photo-registered/README.md)。
+
 预览 26 的整车外观已撤销验收。预览 28 使用新车体，并保留蓝底白字沪B0F016、驾驶、上下车、车内外视角及存档接口。除内饰接口、现有号牌字模和项目材质／网格工具外，建模入口未读取或导入此前的车辆外观网格。
 
 [实车、Blender 母版与 Godot 三方对照](vehicle-three-way.jpg) · [HDRI 摄影棚八个视角](studio-inspection.jpg) · [Godot 正前、正后、侧面、前后侧、顶部及灯组和车牌](godot-inspection.jpg)

@@ -1,0 +1,24 @@
+{
+  "source": "MY2015 US Range Rover Sport, printed p.60 / PDF p.62, rasterized to 1800x1296",
+  "millimetres": {"length": 4850, "width_excluding_mirrors": 1983, "wheelbase": 2923.54, "height_with_roof_rails": 1780, "front_track": 1689.10, "rear_track": 1684.02, "tyre_designation": "255/55 R20"},
+  "side_registration": {"longitudinal_pixels": [133, 217, 524, 628], "longitudinal_metres": [2.425, 1.609, -1.31454, -2.425], "ground_px": 425, "roof_px": 247, "roof_height_m": 1.78},
+  "side_mouldings": {
+    "nose": [[137,353],[143,336],[150,324],[164,317]],
+    "bonnet": [[161,318],[187,311],[221,306],[250,304],[279,304],[288,300]],
+    "front_wheel_arch": [[166,398],[173,369],[187,347],[214,339],[238,343],[258,354],[270,375],[272,399]],
+    "rear_wheel_arch": [[476,400],[479,376],[490,355],[506,344],[528,341],[549,346],[565,360],[574,383],[574,400]],
+    "roof": [[350,260],[361,253],[379,249],[407,247],[451,248],[498,249],[546,252],[564,255],[575,258]],
+    "waist": [[279,307],[328,307],[387,305],[462,304],[538,303],[613,304]],
+    "a_pillar": [[288,305],[302,294],[321,281],[344,263],[359,255]],
+    "b_pillar": [[408,305],[408,285],[406,265],[403,249]],
+    "c_pillar": [[505,304],[504,284],[502,266],[499,251]],
+    "d_pillar": [[611,302],[600,287],[584,273],[558,254]],
+    "door_cuts": [[292,306],[410,305],[511,304]],
+    "tail": [[590,265],[578,269],[599,283],[621,301],[624,328],[626,366],[621,384],[610,393],[575,399]]
+  },
+  "end_view_registration": {
+    "front": {"wheel_track_px": [782.5,968.5], "ground_px": 428, "roof_px": 245},
+    "rear": {"wheel_track_px": [1117.5,1293.5], "ground_px": 430, "roof_px": 248}
+  },
+  "limitations": "Brochure photographs provide registered visual landmarks, not CAD. Side overhangs are adjusted separately around both axles; design depth outside the views is approximated."
+}

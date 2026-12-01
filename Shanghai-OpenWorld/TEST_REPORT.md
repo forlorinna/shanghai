@@ -127,3 +127,7 @@ Godot 桌面通过七处地面至站厅连续往返，验证 IONIQ 5 城市车�
 ### V10 L494 整车重建预览 28
 
 已检查母版实体灯具、三档 Godot 运行资源、机盖烘焙与清漆材质、双面实体固定号牌、普通上下车与存档路径。驾驶侧门板的七点射线复测均先命中外饰。签名和 APK 结构已验证。ADB 无设备，尚未做澎湃 OS 真机安装、启动和性能验证。整车外观仍待验收。[三方对比和日志](docs/v10/l494-exterior/body-reset/README.md)
+
+## V10 · L494 前后字标重测
+
+桌面 Godot Compatibility 实际载入三档车型，检查前后字粒、灯组、清漆、驾驶档与 AI 号牌。常规车库测试覆盖玩家上车、门铰链、第一人称、仪表和存档恢复。正前和正后近景逐字检查，前盖与尾门均显示完整 RANGE ROVER，两处号牌为沪B0F016。退出仍有 Godot 资源释放日志，真机、移动性能、APK 及整车视觉未验收。 [实际游戏字标](docs/v10/l494-exterior/photo-registered/godot-wordmark-close.jpg) · [运行日志](docs/v10/l494-exterior/photo-registered/runtime.txt)

@@ -25,11 +25,11 @@ async def run(server, port, output):
 from pathlib import Path
 import sys
 sys.path.insert(0, {str(ROOT / 'tools')!r})
-from build_l494_body_reset import export
+from build_l494_photo_registered import export
 export(Path({str(output.resolve())!r}))
 """
             built = await client.call_tool("execute_blender_code", {"code": program})
-            if built.isError or "BODY_RESET_WRITTEN traffic" not in str(built.content):
+            if built.isError or "PHOTO_REGISTERED_WRITTEN traffic" not in str(built.content):
                 raise RuntimeError(str(built.content)[-2400:])
             print("L494_MCP_EXPORT", str(built.content)[-370:])
 

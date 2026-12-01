@@ -1,0 +1,84 @@
+game-delivery.log
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+EXTERIOR PASS normal start binds a new high LOD
+EXTERIOR PASS driving LOD is a separate packed scene
+EXTERIOR PASS appearance scene is populated: res://assets/vehicles/models/rrs_l494_v10_near.glb
+EXTERIOR PASS two physical owner plates: res://assets/vehicles/models/rrs_l494_v10_near.glb
+EXTERIOR PASS both sides use convex_tinted_projector_objective in res://assets/vehicles/models/rrs_l494_v10_near.glb
+EXTERIOR PASS both sides use inboard_ribbed_reflector_chamber in res://assets/vehicles/models/rrs_l494_v10_near.glb
+EXTERIOR PASS both sides use Light_Day_rising_outer_light_guide in res://assets/vehicles/models/rrs_l494_v10_near.glb
+EXTERIOR PASS both sides use Light_Tail_folded_outer_red_wing in res://assets/vehicles/models/rrs_l494_v10_near.glb
+EXTERIOR PASS both sides use lower_clear_ribbed_reverse_lens in res://assets/vehicles/models/rrs_l494_v10_near.glb
+EXTERIOR PASS registered bonnet loaded in res://assets/vehicles/models/rrs_l494_v10_near.glb
+EXTERIOR PASS black paint retains GLB clearcoat
+EXTERIOR PASS Front uses ten raised bonnet or tailgate characters
+EXTERIOR PASS Rear uses ten raised bonnet or tailgate characters
+EXTERIOR PASS appearance scene is populated: res://assets/vehicles/models/rrs_l494_v10_middle.glb
+EXTERIOR PASS two physical owner plates: res://assets/vehicles/models/rrs_l494_v10_middle.glb
+EXTERIOR PASS both sides use convex_tinted_projector_objective in res://assets/vehicles/models/rrs_l494_v10_middle.glb
+EXTERIOR PASS both sides use inboard_ribbed_reflector_chamber in res://assets/vehicles/models/rrs_l494_v10_middle.glb
+EXTERIOR PASS both sides use Light_Day_rising_outer_light_guide in res://assets/vehicles/models/rrs_l494_v10_middle.glb
+EXTERIOR PASS both sides use Light_Tail_folded_outer_red_wing in res://assets/vehicles/models/rrs_l494_v10_middle.glb
+EXTERIOR PASS both sides use lower_clear_ribbed_reverse_lens in res://assets/vehicles/models/rrs_l494_v10_middle.glb
+EXTERIOR PASS registered bonnet loaded in res://assets/vehicles/models/rrs_l494_v10_middle.glb
+EXTERIOR PASS black paint retains GLB clearcoat
+EXTERIOR PASS Front uses ten raised bonnet or tailgate characters
+EXTERIOR PASS Rear uses ten raised bonnet or tailgate characters
+EXTERIOR PASS third-person renders middle
+EXTERIOR PASS middle wheel rotation follows driving rig
+EXTERIOR PASS diagnostics reports actual visible LOD
+EXTERIOR PASS first-person restores high LOD
+EXTERIOR PASS low traffic model avoids reusing owner's plate
+EXTERIOR PASS traffic hides fixed number on Front game plate 沪B0F016
+EXTERIOR PASS traffic hides fixed number on Rear game plate 沪B0F016
+EXTERIOR PASS both sides use convex_tinted_projector_objective in res://assets/vehicles/models/rrs_l494_v10_traffic.glb
+EXTERIOR PASS both sides use inboard_ribbed_reflector_chamber in res://assets/vehicles/models/rrs_l494_v10_traffic.glb
+EXTERIOR PASS both sides use Light_Day_rising_outer_light_guide in res://assets/vehicles/models/rrs_l494_v10_traffic.glb
+EXTERIOR PASS both sides use Light_Tail_folded_outer_red_wing in res://assets/vehicles/models/rrs_l494_v10_traffic.glb
+EXTERIOR PASS both sides use lower_clear_ribbed_reverse_lens in res://assets/vehicles/models/rrs_l494_v10_traffic.glb
+EXTERIOR PASS registered bonnet loaded in res://assets/vehicles/models/rrs_l494_v10_traffic.glb
+EXTERIOR PASS black paint retains GLB clearcoat
+EXTERIOR PASS Front uses ten raised bonnet or tailgate characters
+EXTERIOR PASS Rear uses ten raised bonnet or tailgate characters
+EXTERIOR PASS new optical meshes bind to existing vehicle light controls
+EXTERIOR PASS night enables the new front light guides
+EXTERIOR PASS braking brightens the new rear optics
+EXTERIOR PASS Godot capture front
+EXTERIOR PASS Godot capture rear
+EXTERIOR PASS Godot capture left
+EXTERIOR PASS Godot capture right
+EXTERIOR PASS Godot capture corner-front
+EXTERIOR PASS Godot capture corner-rear
+EXTERIOR PASS Godot capture photo-reference-front
+EXTERIOR PASS Godot capture photo-reference-rear
+EXTERIOR PASS Godot capture top
+EXTERIOR PASS Godot capture front-plate
+EXTERIOR PASS Godot capture rear-plate
+EXTERIOR PASS Godot capture front-lamp
+EXTERIOR PASS Godot capture rear-lamp
+L494_EXTERIOR_RESULT 0
+
+drive-delivery.log
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS unlocked in the standard starting garage
+PASS fixed fictional plate has one car even after repeated garage requests
+PASS normal garage references independent early L494 GLB
+PASS wheel pivots and measured wheelbase
+PASS both vehicle meshes bear the exact scripted fictional plate
+PASS two fictional green EV plates
+PASS two fictional green EV plates
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+PASS walk to door and enter with normal vehicle action
+PASS left driver door physical hinge
+PASS ordinary first-person driver camera
+PASS surface driving moves functional speed display
+PASS save and continue retain vehicle and exact plate string
+L494_RESULT 0
