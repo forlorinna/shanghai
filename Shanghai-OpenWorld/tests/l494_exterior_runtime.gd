@@ -46,6 +46,17 @@ func _run() -> void:
 				and asset.find_child("Angular bumper upper fold*", true, false) != null
 				and asset.find_child("Angular bumper lower fold*", true, false) != null,
 				"production LOD has separate angular tailgate and bumper surfaces")
+	if "--require-a-pillar" in OS.get_cmdline_user_args():
+		for asset in [near, middle, rover.range_rover_far]:
+			check(asset != null, "A pillar revision has a production scene")
+			if asset == null:
+				continue
+			check(asset.find_children("A pillar windscreen-to-door return*", "MeshInstance3D", true, false).size() == 2,
+				"both rebuilt A pillars loaded at " + asset.scene_file_path)
+			check(asset.find_children("*door raised colour-matched pull*", "MeshInstance3D", true, false).size() == 4,
+				"all four solid grips loaded at " + asset.scene_file_path)
+			check(asset.find_children("*door recessed grip finger pocket*", "MeshInstance3D", true, false).size() == 4,
+				"all four grip pockets loaded at " + asset.scene_file_path)
 	game.enter_vehicle(rover)
 	rover.door_timer = 0
 	game.camera_mode = 0
