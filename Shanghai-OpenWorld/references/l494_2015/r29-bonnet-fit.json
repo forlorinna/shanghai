@@ -1,0 +1,27 @@
+{
+  "revision": "l494-r29-photo-fit",
+  "units": "metres",
+  "height_stations": [
+    [
+      0,
+      1.2255362229795947,
+      0.024018179912795014
+    ],
+    [
+      0.29,
+      1.1577613146807864,
+      0.038
+    ],
+    [
+      0.64,
+      1.1010000000000002,
+      0.041
+    ],
+    [
+      1,
+      1.0510433419322103,
+      0.007999999999999995
+    ]
+  ],
+  "note": "Two pre-facelift photos fit the free bonnet. Game integration preserves the existing shut-line registration and transitions the fitted height into the perimeter."
+}

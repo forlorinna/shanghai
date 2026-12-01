@@ -488,7 +488,7 @@ def body_sides(car,door,m,stage):
         panel("swept sill protection",rocker,n,6,m["trim"],car,(0,side,0))
 
 
-def hood(u,v):
+def registered_hood(u,v):
     """Clamshell skin registered to JLR design figures 11 and 14."""
     q=2*v-1
     edge=abs(q)
@@ -501,6 +501,25 @@ def hood(u,v):
     x=rear_x+(2.292-rear_x)*u-.114*u**5*edge**4
     z=outer+(center-outer)*(1.-edge**3.8)+ridge
     return Vector((x,width*q,z))
+
+
+R29_HOOD = json.loads((ROOT / "references/l494_2015/r29-bonnet-fit.json").read_text())
+
+
+def hood(u, v):
+    """Apply the fitted height field inside the existing panel perimeter."""
+    point = registered_hood(u, v)
+    side, crown = cubic(R29_HOOD["height_stations"], u)
+    lateral = 2.0 * v - 1.0
+    fitted_height = side + crown * (1.0 - lateral * lateral)
+
+    def transition(distance, width):
+        t = max(0.0, min(1.0, distance / width))
+        return t * t * (3.0 - 2.0 * t)
+
+    blend = transition(min(u, 1.0 - u), .26) * transition(1.0 - abs(lateral), .27)
+    point.z += blend * (fitted_height - point.z)
+    return point
 
 
 def bonnet_skin(car,m,rows,cols):
@@ -935,6 +954,7 @@ def create(stage):
     car["engineering_source"]="OEM p62 registered exterior / independent new surface mesh"
     car["angular_rear_revision"]="4005806"
     car["bonnet_drawing_revision"]="USD718188S1-FIG14"
+    car["bonnet_asset_id"]=R29_HOOD["revision"]
     car["front_fascia_drawing"]="USD734230S1-FIG5"
     car["a_pillar_drawing"]="USD718188S1-FIG11/FIG14"
     car["game_plate_text"]=PLATE
