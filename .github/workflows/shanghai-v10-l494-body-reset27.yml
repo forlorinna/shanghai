@@ -2,7 +2,7 @@ name: Attach verified V10 L494 body reset 27
 on:
   push:
     branches: [delivery/v10-l494-body-reset-build27]
-    paths: [.github/workflows/shanghai-v10-preview26.yml]
+    paths: [.github/workflows/shanghai-v10-l494-body-reset27.yml]
 permissions:
   contents: write
 jobs:
