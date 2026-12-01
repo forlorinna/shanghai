@@ -38,7 +38,7 @@ static func bind_finishes(car, body: Node3D, traffic: bool) -> void:
 			var original := mesh.mesh.surface_get_material(i) as BaseMaterial3D
 			if original == null:
 				continue
-			if original.resource_name.to_lower()=="body":
+			if original.resource_name.to_lower() in ["body","body bonnet"]:
 				car.paint_surfaces.append([mesh,i])
 			elif tag.contains("license_plate_top_fixture"):
 				continue

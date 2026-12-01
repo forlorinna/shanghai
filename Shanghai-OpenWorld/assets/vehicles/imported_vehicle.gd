@@ -82,16 +82,30 @@ static func repaint(car) -> void:
 	if car.sedan_paint == null:
 		car.sedan_paint = StandardMaterial3D.new()
 		var rover: bool = car.variant == car.RANGE_ROVER_SPORT
-		car.sedan_paint.metallic = .43 if rover else .61
+		car.sedan_paint.metallic = .29 if rover else .61
 		car.sedan_paint.clearcoat_enabled = true
-		car.sedan_paint.clearcoat = .83
-		car.sedan_paint.clearcoat_roughness = .11 if rover else .16
+		car.sedan_paint.clearcoat = .90 if rover else .83
+		car.sedan_paint.clearcoat_roughness = .17 if rover else .16
 	car.sedan_paint.albedo_color = car.paint
 	car.sedan_paint.roughness = lerpf(.21 if car.variant == car.RANGE_ROVER_SPORT else .30, .53, (100.0-car.integrity)*.01)
 	for panel in car.body_panels:
 		panel.material_override = car.sedan_paint
 	for binding: Array in car.paint_surfaces:
-		binding[0].set_surface_override_material(binding[1], car.sedan_paint)
+		var mesh: MeshInstance3D = binding[0]
+		var index: int = binding[1]
+		var finish: StandardMaterial3D = car.sedan_paint
+		var authored := mesh.mesh.surface_get_material(index) as BaseMaterial3D
+		if authored and authored.normal_enabled and authored.normal_texture:
+			var panel_finish := mesh.get_surface_override_material(index) as StandardMaterial3D
+			if panel_finish == null or panel_finish == finish:
+				panel_finish = finish.duplicate()
+				panel_finish.normal_enabled = true
+				panel_finish.normal_texture = authored.normal_texture
+				panel_finish.normal_scale = authored.normal_scale
+			panel_finish.albedo_color = finish.albedo_color
+			panel_finish.roughness = finish.roughness
+			finish = panel_finish
+		mesh.set_surface_override_material(index,finish)
 
 static func roll(car, delta: float, speed: float) -> void:
 	for i in car.wheel_spinning.size():

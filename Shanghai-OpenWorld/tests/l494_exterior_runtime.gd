@@ -35,6 +35,8 @@ func _run() -> void:
 		check(asset.find_children("*0F016*","MeshInstance3D",true,false).size()==2,"two physical owner plates: "+asset.scene_file_path)
 		if require_optics:
 			_check_optics(asset)
+		if OS.get_cmdline_user_args().has("--require-body-reset"):
+			_check_bonnet(asset)
 	game.enter_vehicle(rover)
 	rover.door_timer = 0
 	game.camera_mode = 0
@@ -64,6 +66,14 @@ func _run() -> void:
 		await _capture(OS.get_cmdline_user_args()[0])
 	print("L494_EXTERIOR_RESULT ", failures)
 	quit(failures)
+
+func _check_bonnet(asset: Node3D) -> void:
+	var bonnet := asset.find_child("independent clamshell bonnet*",true,false) as MeshInstance3D
+	check(bonnet != null,"independent clamshell bonnet is visible in "+asset.scene_file_path)
+	if bonnet:
+		var material := bonnet.get_active_material(0) as BaseMaterial3D
+		check(material and material.normal_enabled and material.normal_texture and material.clearcoat_enabled,
+			"runtime bonnet retains the baked tangent normal and clearcoat")
 
 func _check_optics(asset: Node3D) -> void:
 	for part in ["convex_tinted_projector_objective", "inboard_ribbed_reflector_chamber",
@@ -101,6 +111,9 @@ func _capture(folder: String) -> void:
 		["right",Vector3(8.7,1.00,0)],
 		["corner-front",Vector3(-4.9,2.25,-5.6)],
 		["corner-rear",Vector3(5.0,2.25,5.6)],
+		["photo-reference-front",Vector3(-5.9,1.92,-6.8)],
+		["photo-reference-rear",Vector3(-6.1,1.84,6.8)],
+		["top",Vector3(0,9.8,.15)],
 		["front-plate",Vector3(0,.83,-3.65)],
 		["rear-plate",Vector3(0,1.01,3.65)],
 	]:
