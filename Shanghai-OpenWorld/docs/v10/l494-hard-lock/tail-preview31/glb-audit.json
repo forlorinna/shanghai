@@ -1,0 +1,14 @@
+{
+  "near": {
+    "sha256": "6cbf7bc99d9203674d95f81e25e23730d273d75370b76ad89ac502e8925fb405",
+    "triangles": 261632
+  },
+  "middle": {
+    "sha256": "1e0fd5ff67305ed268fd52f9a7c96a9504dbf0dfc68a01fcf126270b5c4423c5",
+    "triangles": 193871
+  },
+  "traffic": {
+    "sha256": "0f3fa40a9a06428a3839a79c1c1a1b9aae3f792d28dc11a1ea701a9058707f32",
+    "triangles": 87399
+  }
+}

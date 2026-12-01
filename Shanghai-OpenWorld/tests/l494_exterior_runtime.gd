@@ -40,6 +40,12 @@ func _run() -> void:
 			_check_registered(asset)
 		if OS.get_cmdline_user_args().has("--require-body-reset"):
 			_check_bonnet(asset)
+	if "--require-angular-rear" in OS.get_cmdline_user_args():
+		for asset in [near, middle, rover.range_rover_far]:
+			check(asset != null and asset.find_child("Angular rear tailgate stamping*", true, false) != null
+				and asset.find_child("Angular bumper upper fold*", true, false) != null
+				and asset.find_child("Angular bumper lower fold*", true, false) != null,
+				"production LOD has separate angular tailgate and bumper surfaces")
 	game.enter_vehicle(rover)
 	rover.door_timer = 0
 	game.camera_mode = 0

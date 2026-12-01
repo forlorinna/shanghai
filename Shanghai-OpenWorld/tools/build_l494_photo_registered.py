@@ -15,6 +15,7 @@ from mathutils import Matrix, Vector
 from mathutils.geometry import delaunay_2d_cdt, tessellate_polygon
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from l494_rear_folds import REAR_FACE_EDGE, REAR_FOLDS
 from build_l494_body_reset import panel, bezier, cubic
 from build_r24_l494 import cabin, palette, plate_lettering, PLATE, ROOT
 from build_v10_l494 import box, group, paint, radial, surface
@@ -58,9 +59,26 @@ FLANK = stations([(145,.853,.919),(171,.905,.952),(218,.931,.985),(273,.924,.976
 NOSE = [(.26,.736,2.17,1.97),(.33,.845,2.32,2.08),(.50,.935,2.421,2.157),
         (.66,.968,2.425,2.183),(.86,.992,2.377,2.176),(1.045,.969,2.345,2.136),
         (1.151,.900,2.288,2.10),(1.198,.850,2.227,2.082)]
-TAIL = [(.254,.699,-2.133,-1.92),(.32,.830,-2.248,-2.065),(.47,.918,-2.382,-2.146),
-        (.627,.967,-2.423,-2.212),(.77,.983,-2.425,-2.219),
-        (.95,.984,-2.389,-2.214),(1.119,.973,-2.363,-2.185),(1.232,.899,-2.268,-2.136)]
+# Retain the production widths and light apertures. The longitudinal fold
+# positions come from the angular study, between the sill and the glass joint.
+TAIL_WIDTHS = [(.254,.699),(.32,.830),(.398,.880),(.47,.918),(.538,.944),
+               (.653,.970),(.751,.983),(.950,.984),(1.075,.979),(1.194,.973),(1.232,.899)]
+TAIL_PROFILE = [(.254,-2.133,.172),(.32,-2.170,.140)] + [
+    (z,x,return_depth) for z,x,_,return_depth in REAR_FOLDS if z<=1.294
+]
+TAIL_START,TAIL_END = TAIL_WIDTHS[0][0],TAIL_WIDTHS[-1][0]
+
+
+def tail_edges(z):
+    half_width,=cubic(TAIL_WIDTHS,z)
+    for a,b in zip(TAIL_PROFILE,TAIL_PROFILE[1:]):
+        if z<=b[0]:
+            t=max(0.,(z-a[0])/(b[0]-a[0]))
+            center=a[1]+(b[1]-a[1])*t
+            turn=a[2]+(b[2]-a[2])*t
+            return half_width,center,center+turn
+    raise ValueError(f"Tail section outside its profile: {z}")
+
 
 HEADLAMP = [(.517,1.083),(.593,1.093),(.767,1.104),(.897,1.117),(.938,1.105),
             (.951,1.080),(.920,1.043),(.868,1.009),(.770,.983),(.583,.973),(.534,.985)]
@@ -75,10 +93,14 @@ PLATE_WELL = [(-.349,.947),(-.302,1.090),(.302,1.090),(.349,.947),(.294,.925),(-
 
 
 def shell(y,z,rear=False,depth=0.):
-    width,center,edge=cubic(TAIL if rear else NOSE,z)
+    if rear:
+        width,center,edge=tail_edges(z)
+        across=min(1.05,abs(y)/width)
+        shoulder=max(0.,(across-REAR_FACE_EDGE)/(1.-REAR_FACE_EDGE))
+        return center+(edge-center)*shoulder-depth,y,z
+    width,center,edge=cubic(NOSE,z)
     q=min(1.05,abs(y)/width)
-    # Broad shallow centre, with a quicker but tangent-continuous return.
-    return (center+(edge-center)*(.79*q**5+.21*q*q)+(-depth if rear else depth),y,z)
+    return center+(edge-center)*(.79*q**5+.21*q*q)+depth,y,z
 
 
 def loop_at(points,side=1):
@@ -106,15 +128,14 @@ def tangent_join(a,b,a_tangent,b_tangent,t):
             +(-2*t**3+3*t*t)*b+(t**3-t*t)*db)
 
 
-def cap_with_openings(name,car,mat,rows,rear,holes):
-    shape=TAIL if rear else NOSE
-    start,end=shape[0][0],shape[-1][0]
+def cap_with_openings(name,car,mat,rows,rear,holes,limits=None):
+    start,end=limits if limits else (NOSE[0][0],NOSE[-1][0])
     cols=rows*2
     def point(j,i):
         across=2*i/cols-1
         top=end if rear else bonnet_joint(across).z
         z=start+(top-start)*j/rows
-        w=cubic(shape,z)[0]
+        w=cubic(TAIL_WIDTHS if rear else NOSE,z)[0]
         return w*across,z
     outer=([point(0,i) for i in range(cols)]+[point(j,cols) for j in range(rows)]
           +[point(rows,i) for i in range(cols,0,-1)]+[point(j,0) for j in range(rows,0,-1)])
@@ -208,9 +229,9 @@ def door_surface(x,v,side,front_corner=False,rear_corner=False):
     if front_corner or rear_corner:
         turn=min(1.,max(0.,(abs(x)-1.96)/.315))
         turn=turn*turn*(3-2*turn)
-        shape=TAIL if rear_corner else NOSE
-        seam_z=max(shape[0][0],min(z,shape[-1][0]))
-        edge_w,_,edge_x=cubic(shape,seam_z)
+        low,high=(TAIL_START,TAIL_END) if rear_corner else (NOSE[0][0],NOSE[-1][0])
+        seam_z=max(low,min(z,high))
+        edge_w,_,edge_x=tail_edges(seam_z) if rear_corner else cubic(NOSE,seam_z)
         x+=(edge_x-x)*turn
         w+=(edge_w-w)*turn
         z+=(seam_z-z)*turn
@@ -457,7 +478,10 @@ def front(car,m,n,stage):
 
 def rear(car,m,n,stage):
     lights=[loop_at(TAIL_LAMP,s) for s in (-1,1)]
-    cap_with_openings("Sculpted rear stamping",car,m["body"],n,True,[*lights,PLATE_WELL])
+    cap_with_openings("Angular rear tailgate stamping",car,m["body"],n,True,
+                      [*lights,PLATE_WELL],(.751,TAIL_END))
+    cap_with_openings("Angular bumper upper fold",car,m["body"],n,True,[],(.653,.751))
+    cap_with_openings("Angular bumper lower fold",car,m["trim"],n,True,[],(TAIL_START,.653))
     inside=inset("pressed number plate pocket",car,m["body"],PLATE_WELL,True,-.044)
     lens_panel("plate pocket glare shield",car,m["black"],inside,True,-.046)
     for side,opening in zip((-1,1),lights):
@@ -476,7 +500,7 @@ def rear(car,m,n,stage):
              .004,rear=True,recess=-.011)
         lens_panel("continuous curved rear lamp clear cover",car,m["lens"],opening,True,.002)
     line("full width tailgate lower shut edge",car,m["black"],
-         [(-.873,.761),(-.716,.721),(-.565,.695),(.565,.695),(.716,.721),(.873,.761)],.0031,True,.004)
+         [(-.910,.751),(-.78,.751),(-.40,.751),(.40,.751),(.78,.751),(.910,.751)],.0031,True,.004)
     diffuser=[(-.841,.468),(-.781,.530),(-.629,.562),(-.498,.574),(-.368,.561),
               (.368,.561),(.498,.574),(.629,.562),(.781,.530),(.841,.468),(.744,.326),(-.744,.326)]
     lens_panel("pressed rear lower diffuser panel",car,m["trim"],diffuser,True,.013)
@@ -698,6 +722,7 @@ def create(stage):
     m=finishes()
     car=group("RRS_L494_2015_BLACK")
     car["engineering_source"]="OEM p62 registered exterior / independent new surface mesh"
+    car["angular_rear_revision"]="4005806"
     car["game_plate_text"]=PLATE
     car["game_vehicle_id"]="RRS_L494_2015_BLACK"
     car["lod"]=stage
