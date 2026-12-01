@@ -15,3 +15,15 @@
 继续使用原厂 2015 HSE 图册、正交侧视图与多角度实车照片。Blender MCP 重新导出同一辆车的三档几何。用共享截面连接前挡、后窗、车顶和上窗沿，切出真实天窗槽，侧窗立柱共用采样面。机盖前沿与前围板使用同一条接合线，翼子板切线按外板两侧导数插值。收敛轮拱曲线与侧板、去除分块透镜及开孔三角网的重复点。前后字标沿已登记的安装宽度贴合外壳。保留实体车门分缝和沪B0F016。 [原厂及照片档案](../../../references/range_rover_l494_2015/README.md) · [Blender 母版](../../../assets/models/source_blend/vehicles/rrs_l494_exterior.blend)
 
 统计区分有意保留的开放面片边界与三面以上共边的分支。三档未检出非流形分支边。该测试未穷举所有网格自交。整车仍是参考重建，尚未取得原厂 CAD 或通过最终视觉验收。 [控制网格统计](topology-audit.json) · [运行模型统计](glb-audit.json)
+
+## 视觉与游戏录像
+
+- [实车／蓝图、Blender 和 Godot 对照](reference-comparison.jpg)。正面及尾部实拍带轻微透视，纯侧对照使用可公开的蓝图。各参考图许可和署名见 [来源表](../../../references/range_rover_l494_2015/sources.csv)。
+- [斑马反射、MatCap 和四边面控制网格](surface-checks.jpg) · [高反射摄影棚 HDRI](studio-hdri.jpg)。摄影棚真实光照来源为 [Poly Haven Studio Small 09](https://polyhaven.com/a/studio_small_09)。斑马反射仍能看到前灯周围、前保险杠四角及后扰流板附近的高光转折，视觉验收保持开放。
+- [Godot 多视角与前后沪B0F016](godot-captures.jpg)。取景将正式开局生成的同一辆车挪至无楼梯遮挡的陆家嘴道路视点。
+- [连续正式开局录像](godot-startup.mp4) · [地图车道内出租车跟车停车录像](godot-queue.mp4)。前者保留原始开局停车位和 AI 车流。后者使用游戏跟车逻辑，前车及出租车在地图车道上由验收脚本布置。
+- [三档 LOD 正交轮廓复测](lod-silhouettes.json)。该结果衡量简化后与近景网格的轮廓一致性。
+
+## Android 开发预览 30
+
+APK 使用原包名及原签名，版本代码 30。ZIP 完整性、清单、16 KiB ELF 对齐和 v2/v3 签名检查通过。确认 APK 中的三套 L494 场景均来自本轮，旧版的两张未引用法线贴图仍随全资源导出。GitHub 公开直链返回的整份文件 SHA-256 与本地一致。无 ADB 真机，澎湃 OS 安装、覆盖升级与真机运行待测。 [公开下载](https://github.com/forlorinna/shanghai/releases/download/v10-r26-traffic-surface-build30/Shanghai-Skyline-V10-R26-30-ARM64.apk) · [包内场景核验](android-build30-audit.json)

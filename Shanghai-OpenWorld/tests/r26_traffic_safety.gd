@@ -31,10 +31,8 @@ func _run() -> void:
 			await physics_frame
 			max_traffic = maxi(max_traffic,game.streets.traffic.size())
 			for parked in game.cars:
-				for i in parked.get_slide_collision_count():
-					var hit = parked.get_slide_collision(i).get_collider()
-					if hit is CAR and hit.collision_layer == 8:
-						overlap_count += 1
+				if _touches_traffic(parked):
+					overlap_count += 1
 		var found := _owners(game)
 		check(not game.streets._on_travel_lane(Vector2(start.x,start.z),1.8,
 			game.streets._roads_near(Vector2(start.x,start.z))),"startup bay outside AI lanes")
@@ -57,6 +55,21 @@ func _run() -> void:
 		print("R26 DISTRICT ",district," rover=",_owners(game).size()," tiles=",game.world.loaded.size())
 	print("R26_RESULT ",failures)
 	quit(failures)
+
+func _touches_traffic(parked: CharacterBody3D) -> bool:
+	var shape := parked.get_child(0) as CollisionShape3D
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape.shape
+	query.transform = shape.global_transform
+	query.collision_mask = 8
+	query.margin = .025
+	if not parked.get_world_3d().direct_space_state.intersect_shape(query,1).is_empty():
+		return true
+	for i in parked.get_slide_collision_count():
+		var hit = parked.get_slide_collision(i).get_collider()
+		if hit is CAR and hit.collision_layer==8:
+			return true
+	return false
 
 func _owners(parent: Node) -> Array:
 	var results := []

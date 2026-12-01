@@ -1,0 +1,17 @@
+{
+  "method": "Identical Blender orthographic cameras, RGBA alpha > 127, intersection over union, near as baseline",
+  "views": {
+    "front": {
+      "middle": 99.972,
+      "far": 99.816
+    },
+    "rear": {
+      "middle": 99.972,
+      "far": 99.816
+    },
+    "side": {
+      "middle": 99.76,
+      "far": 99.064
+    }
+  }
+}

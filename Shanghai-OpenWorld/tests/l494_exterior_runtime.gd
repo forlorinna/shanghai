@@ -114,6 +114,12 @@ func _capture(folder: String) -> void:
 	game.ui.hide()
 	game.set_physics_process(false)
 	rover.set_physics_process(false)
+	if OS.get_cmdline_user_args().has("--comparison-lane"):
+		# Reuse the previous version's street camera anchor for unobstructed
+		# comparisons. This moves the already-verified unique opening vehicle.
+		var anchor: Dictionary = game.streets.spawn_space(game.start_position())
+		rover.position = anchor.pos
+		rover.rotation.y = anchor.yaw
 	game.still_photo = true
 	rover.driver_door.basis = rover.door_closed
 	RRS.update_visible_lod(rover)
