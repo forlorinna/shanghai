@@ -10,6 +10,7 @@ from pathlib import Path
 import sys
 
 import bpy
+import bmesh
 from mathutils import Matrix, Vector
 from mathutils.geometry import delaunay_2d_cdt, tessellate_polygon
 
@@ -20,6 +21,7 @@ from build_v10_l494 import box, group, paint, radial, surface
 
 REFERENCE = ROOT / "references/range_rover_l494_2015/blueprint"
 GUIDES = json.loads((REFERENCE / "body-guides.json").read_text())
+SURFACE_CHECKS = {}
 BADGE = json.loads((REFERENCE / "badge-guides.json").read_text())
 REG = GUIDES["side_registration"]
 AXLES = (1.609, -1.31454)
@@ -89,14 +91,31 @@ def inside(p,loop):
                for (a,b),(c,d) in zip(loop,loop[1:]+loop[:1]))%2
 
 
+def bonnet_joint(across):
+    """Shared signed sweep at the shut line above the upper grille."""
+    z=1.144+.036*across*across
+    width=cubic(NOSE,z)[0]
+    return Vector(shell(width*across,z))
+
+
+def tangent_join(a,b,a_tangent,b_tangent,t):
+    length=(b-a).length
+    da=a_tangent.normalized()*(length*.85)
+    db=b_tangent.normalized()*(length*.85)
+    return ((2*t**3-3*t*t+1)*a+(t**3-2*t*t+t)*da
+            +(-2*t**3+3*t*t)*b+(t**3-t*t)*db)
+
+
 def cap_with_openings(name,car,mat,rows,rear,holes):
     shape=TAIL if rear else NOSE
     start,end=shape[0][0],shape[-1][0]
     cols=rows*2
     def point(j,i):
-        z=start+(end-start)*j/rows
+        across=2*i/cols-1
+        top=end if rear else bonnet_joint(across).z
+        z=start+(top-start)*j/rows
         w=cubic(shape,z)[0]
-        return w*(2*i/cols-1),z
+        return w*across,z
     outer=([point(0,i) for i in range(cols)]+[point(j,cols) for j in range(rows)]
           +[point(rows,i) for i in range(cols,0,-1)]+[point(j,0) for j in range(rows,0,-1)])
     vertices=[]
@@ -170,7 +189,12 @@ def shoulder(x):
 def arch(x):
     d=min(abs(x-axle) for axle in AXLES)
     radius=.448
-    return max(.253,.276+.548*sqrt(max(0,1.-(d/radius)**2))) if d<radius else .253
+    if d>=radius:
+        return .253
+    k=d/radius
+    # Radius is vertical at the lip, then eases to the body sill at the foot.
+    half=1.-k*k
+    return .253+.571*sqrt(half)*min(1.,half/.115)
 
 
 def door_surface(x,v,side,front_corner=False,rear_corner=False):
@@ -198,14 +222,26 @@ def reparent(obj,door):
     obj.location=-door.location
 
 
+def roof_rail(u):
+    x=true_x(357+204*u)
+    width,pixel=cubic(ROOF,x)
+    return x,width,true_z(pixel)
+
+
+def canopy(u,q):
+    x,width,z=roof_rail(u)
+    crown=1.-q*q
+    sweep=(.042*(1.-u)**5-.028*u**5)*crown
+    return Vector((x+sweep,width*q,z+.048*crown))
+
+
 def glazing(u,v,side):
     # Each tuple is the measured waist and roof-foot x projection by pillar.
     xa=true_x(288+323*u)
-    xb=true_x(357+204*u)
+    xb,wt,zt=roof_rail(u)
     wb,zb=shoulder(xa)
-    wt,pt=cubic(ROOF,xb)
-    zt=true_z(pt)
-    return xa+(xb-xa)*v,side*(wb+(wt-wb)*v+.017*sin(pi*v)),zb+(zt-zb)*v
+    sweep=.013*sin(pi*v)*(1.0-.40*u)
+    return Vector((xa+(xb-xa)*v,side*(wb+(wt-wb)*v+sweep),zb+(zt-zb)*v))
 
 
 def body_sides(car,door,m,stage):
@@ -233,8 +269,12 @@ def body_sides(car,door,m,stage):
         for a,b,low,high,label in ((.018,.358,.052,.925,"front door glass"),
                                   (.389,.668,.051,.932,"rear door glass"),
                                   (.695,.947,.081,.901,"swept rear quarter glass")):
-            obj=panel(label,lambda u,v:glazing(a+(b-a)*u,low+(high-low)*v,side),n,7,
-                      m["door_glass"] if a<.2 else m["glass"],car,(0,side,0))
+            def gasketed_glass(u,v):
+                point=glazing(a+(b-a)*u,low+(high-low)*v,side)
+                point.y-=side*.0032
+                return point
+            obj=panel(label,gasketed_glass,n,7,
+                      m["door_glass"] if a<.2 else m["glass"],car,(0,side,0),s if stage!="master" else 1)
             seal=[glazing(a+(b-a)*i/13,low,side) for i in range(14)]
             seal += [glazing(b,low+(high-low)*i/6,side) for i in range(1,7)]
             seal += [glazing(b-(b-a)*i/13,high,side) for i in range(1,14)]
@@ -295,20 +335,30 @@ def hood(u,v):
 
 def deck_and_roof(car,m,stage):
     n,v,s=GRIDS[stage]
-    def roof(u,t):
-        x=ROOF[0][0]+(ROOF[-1][0]-ROOF[0][0])*u
-        w,p=cubic(ROOF,x)
-        q=2*t-1
-        return x,w*q,true_z(p)+.050*(1-abs(q)**2.8)
     panel("side-registration steep clamshell bonnet",hood,n,v+5,m["body"],car,(0,0,1),s)
-    panel("crowned aluminium roof",roof,n,v+5,m["body"],car,(0,0,1),s)
-    panel("independent panorama panel",lambda u,v:Vector(roof(.19+.609*u,.09+.82*v))+Vector((0,0,.004)),
-          n,9,m["roof_glass"],car,(0,0,1),1)
+    # Cut a real aperture in the roof. The panorama no longer floats above
+    # a second coincident part. Both rail edges use the same canopy function.
+    for label,a,b,c,d in [("front brow",0,.18,-1,1),("tail rail",.78,1,-1,1),
+                          ("left roof rail",.18,.78,.79,1),("right roof rail",.18,.78,-1,-.79)]:
+        panel(label+" crowned roof",lambda u,t:canopy(a+(b-a)*u,c+(d-c)*t),
+              n,v,m["body"],car,(0,0,1),min(s,2))
+    panel("independent panorama panel",
+          lambda u,v:canopy(.18+.60*u,-.79+1.58*v)-Vector((0,0,.0025)),
+          n,10,m["roof_glass"],car,(0,0,1),1)
+    for side in (-1,1):
+        bezier("roof glazing weatherstrip",[canopy(i/60,side)-Vector((0,side*.0005,.001))
+                for i in range(61)],.0038,m["black"],car,res=3)
     for front in (True,False):
         def wind(u,v):
-            x,y,z=glazing(0 if front else 1,v,1)
             q=2*u-1
-            return x+(.068 if front else -.083)*sin(pi*(.10+.80*v))*(1-q*q),q*y,z+.022*(1-q*q)
+            side=0. if q==0. else q/abs(q)
+            x,width,z=glazing(0 if front else 1,0,1)
+            base=Vector((x+(.035 if front else -.053)*(1-q*q),q*width,z+.013*(1-q*q)))
+            edge=canopy(0 if front else 1,q)
+            point=base.lerp(edge,v)
+            point.y+=side*.011*sin(pi*v)*abs(q)
+            point.x+=(.064 if front else -.068)*sin(pi*v)*(1-q*q)
+            return point
         panel("double curvature windscreen" if front else "raked rear glass",wind,n,12,
               m["glass_front"] if front else m["glass"],car,(1 if front else -1,0,.7),s)
         for t in (0.,1.):
@@ -321,15 +371,22 @@ def deck_and_roof(car,m,stage):
               m["black"] if front else m["body"],car,(1 if front else -1,0,.75))
     for side in (-1,1):
         def wing(u,v):
-            a=Vector(hood(u,1 if side>0 else 0))
-            b=Vector(door_surface(a.x,1,side,True))
-            return a.lerp(b,v)+Vector((0,0,-.006*(1-v)))
-        panel("clamshell wrap onto wing",wing,n,6,m["body"],car,(0,0,1))
+            side_u=1 if side>0 else 0
+            a=Vector(hood(u,side_u))
+            inboard=Vector(hood(u,.97 if side>0 else .03))
+            original_x=true_x(290)+(true_x(151)-true_x(290))*u
+            b=Vector(door_surface(original_x,1,side,True))
+            lower=Vector(door_surface(original_x,.96,side,True))
+            return tangent_join(a,b,a-inboard,lower-b,v)
+        panel("clamshell wrap onto wing",wing,n,8,m["body"],car,(0,0,1),min(s,2))
         bezier("sharp hood-to-wing shut line",[Vector(hood(i/26,1 if side>0 else 0))+Vector((0,0,.0014))
-               for i in range(27)],.0017,m["black"],car,res=4)
+               for i in range(27)],.0015,m["black"],car,res=4)
     def nose(u,v):
-        p=Vector(hood(1,u))
-        return p.lerp(Vector(shell(p.y,1.197-.054*(1-abs(2*u-1)**2))),v)
+        a=Vector(hood(1,u))
+        b=bonnet_joint(2*u-1)
+        inner=Vector(hood(.965,u))
+        below=Vector(shell(b.y,b.z-.035))
+        return tangent_join(a,b,a-inner,below-b,v)
     panel("formed bonnet script panel",nose,n,7,m["body"],car,(1,0,.2))
     def spoiler(u,v):
         x=true_x(593)+(true_x(561)-true_x(593))*u
@@ -547,24 +604,25 @@ def cast_badge_glyph(name, glyph, car, material, at, horizontal, upper, width, h
 
 
 def badge_skin_x(y, z, rear, nose):
-    panel_x=shell(y,z,rear)[0]
     if rear:
-        return panel_x
-    across=.5+y/1.76
-    # Find the bonnet lip at this height. The cast lettering must clear
-    # both the formed lip and the underlying stamped grille surround.
-    ends=[Vector(nose(across,v)) for v in (0,1)]
-    if not min(p.z for p in ends) <= z <= max(p.z for p in ends):
-        return panel_x
-    a,b=0.,1.
-    for _ in range(16):
-        mid=(a+b)*.5
-        point=Vector(nose(across,mid))
-        if (point.z<z)==(ends[0].z<ends[1].z):
-            a=mid
-        else:
-            b=mid
-    return max(panel_x,Vector(nose(across,(a+b)*.5)).x)
+        return shell(y,z,True)[0]
+    # The fascia is capped by the bonnet joint; the wordmark sits on the
+    # front-facing lip that blends into the main hood. Sample both surfaces.
+    hits=[]
+    for i in range(41):
+        v=i/40
+        lo,hi=0.,1.
+        for _ in range(10):
+            mid=(lo+hi)*.5
+            if nose(mid,v).y<y:
+                lo=mid
+            else:
+                hi=mid
+        p=nose((lo+hi)*.5,v)
+        hits.append(p)
+    lip=[a.lerp(b,(z-a.z)/(b.z-a.z)).x for a,b in zip(hits,hits[1:])
+         if abs(b.z-a.z)>.00001 and min(a.z,b.z)<=z<=max(a.z,b.z)]
+    return max([shell(y,z)[0],*lip])
 
 
 def badge_pose(y, z, width, height, rear, nose):
@@ -663,6 +721,35 @@ def create(stage):
     return car
 
 
+def finish_mesh_topology():
+    """Weld split points in the lens patches without crossing real panel gaps."""
+    stats={"mesh_objects":0,"merged_vertices":0,"removed_loose_vertices":0,
+           "open_boundary_edges":0,"non_manifold_branch_edges":0,"quad_faces":0,"triangle_faces":0}
+    for obj in bpy.context.scene.objects:
+        if obj.type!="MESH":
+            continue
+        stats["mesh_objects"]+=1
+        bm=bmesh.new()
+        bm.from_mesh(obj.data)
+        before=len(bm.verts)
+        # At 3 micrometres the operation removes coincident CDT/UV vertices
+        # and preserves millimetre-scale stamped seams and lamp apertures.
+        bmesh.ops.remove_doubles(bm,verts=list(bm.verts),dist=.000003)
+        stats["merged_vertices"]+=before-len(bm.verts)
+        loose=[v for v in bm.verts if not v.link_edges]
+        stats["removed_loose_vertices"]+=len(loose)
+        bmesh.ops.delete(bm,geom=loose,context="VERTS")
+        stats["open_boundary_edges"]+=sum(edge.is_boundary for edge in bm.edges)
+        stats["non_manifold_branch_edges"]+=sum(len(edge.link_faces)>2 for edge in bm.edges)
+        stats["quad_faces"]+=sum(len(face.verts)==4 for face in bm.faces)
+        stats["triangle_faces"]+=sum(len(face.verts)==3 for face in bm.faces)
+        bm.normal_update()
+        bm.to_mesh(obj.data)
+        bm.free()
+        obj.data.update()
+    return stats
+
+
 def export(folder):
     folder.mkdir(parents=True,exist_ok=True)
     for stage in GRIDS:
@@ -672,6 +759,7 @@ def export(folder):
             bpy.data.materials.remove(mat)
         bpy.context.scene.unit_settings.system="METRIC"
         create(stage)
+        SURFACE_CHECKS[stage]=finish_mesh_topology()
         if stage=="master":
             bpy.ops.wm.save_as_mainfile(filepath=str(folder/"rrs_l494_exterior.blend"),compress=True)
         else:
@@ -682,6 +770,7 @@ def export(folder):
             bpy.ops.export_scene.gltf(filepath=str(folder/f"rrs_l494_exterior_{stage}.glb"),
                 export_format="GLB",export_extras=True,export_apply=True)
         print("PHOTO_REGISTERED_WRITTEN",stage,flush=True)
+    (folder/"topology-audit.json").write_text(json.dumps(SURFACE_CHECKS,indent=2)+"\n")
 
 
 if __name__=="__main__":

@@ -196,8 +196,10 @@ func begin(mode: String, starting_vehicle := Car.IONIQ_5) -> void:
 	if started:
 		leave_vehicle(true)
 		for vehicle in cars:
+			remove_child(vehicle)
 			vehicle.queue_free()
 		cars.clear()
+	streets.reset_actors()
 	inside = false
 	in_tunnel = false
 	on_ferry = false
@@ -254,26 +256,30 @@ func begin(mode: String, starting_vehicle := Car.IONIQ_5) -> void:
 	pitch = -0.24
 	player.hero.rotation.y = yaw
 	if saved.has("vehicle") and (saved.vehicle.has("model_id") or saved.vehicle.has("model")):
-		var road: Dictionary = streets.spawn_space(pos)
+		var road := _parking_for(pos, Car.from_save(saved.vehicle))
 		var color := Color.from_string(str(saved.vehicle.get("paint", "")), Color("#458b9d"))
 		var vehicle := spawn_car(Car.from_save(saved.vehicle), road.pos, road.yaw, color)
 		vehicle.integrity = clampf(float(saved.vehicle.get("integrity", 100)), 0, 100)
 		vehicle.restore_plate(str(saved.vehicle.get("plate_text","")))
 		enter_vehicle(vehicle)
 	else:
-		var road: Dictionary = streets.spawn_space(pos)
-		spawn_car(starting_vehicle, road.pos, road.yaw, Color("#59636f"))
+		var parking := _parking_for(pos, starting_vehicle)
+		var starter := spawn_car(starting_vehicle, parking.pos, parking.yaw, Color("#59636f"))
 		if not owned.has(starting_vehicle):
 			owned.append(starting_vehicle)
-		var shoulder := Basis(Vector3.UP, float(road.yaw)).x * 3.0
-		var parking: Vector3 = road.pos + shoulder + Vector3.UP * 0.12
-		if world.in_bounds(parking) and not world.is_water(parking):
-			player.reset_at(parking)
-		var taxi_spot: Dictionary = streets.spawn_space(road.pos + Vector3(19, 0, 14))
-		spawn_car(3, taxi_spot.pos, taxi_spot.yaw, Color("#deb650"))
-		var electric_spot: Dictionary = streets.spawn_space(road.pos + Vector3(-28,0,25))
-		if starting_vehicle != Car.MODEL_3 and electric_spot.pos.distance_to(road.pos)>7.0 and electric_spot.pos.distance_to(taxi_spot.pos)>7.0:
-			spawn_car(Car.MODEL_3,electric_spot.pos,electric_spot.yaw,Color("#7f3334"))
+		if parking.has("walk"):
+			player.reset_at(parking.walk)
+		# The ordinary taxi remains available for taxi jobs, in its own bay.
+		var taxi: Dictionary = streets.parking_space(starter.position + Vector3(19,0,14), 3)
+		if not taxi.is_empty():
+			spawn_car(3, taxi.pos, taxi.yaw, Color("#deb650"))
+		if starting_vehicle != Car.MODEL_3:
+			var electric_bay: Dictionary = streets.parking_space(starter.position + Vector3(-28,0,25),Car.MODEL_3)
+			if not electric_bay.is_empty():
+				spawn_car(Car.MODEL_3,electric_bay.pos,electric_bay.yaw,Color("#7f3334"))
+	if not is_instance_valid(_owner_rover()):
+		var rover_bay := _parking_for(pos, Car.RANGE_ROVER_SPORT)
+		spawn_car(Car.RANGE_ROVER_SPORT, rover_bay.pos, rover_bay.yaw)
 	started = true
 	ui.open("game")
 	_camera(1.0, true)
@@ -299,16 +305,34 @@ func next_ordinary_plate(model: int) -> String:
 		6: return "沪A%04d警" % (ordinary_plate_serial % 10000)
 	return "沪B%05d" % (ordinary_plate_serial % 100000)
 
+func _parking_for(at: Vector3, model: int) -> Dictionary:
+	var parking: Dictionary = streets.parking_space(at, model)
+	if parking.is_empty():
+		world.warm(start_position())
+		parking = streets.parking_space(start_position(), model)
+	assert(not parking.is_empty(), "Starting district must have a clear off-lane parking bay")
+	return parking
+
+func _owner_rover() -> CharacterBody3D:
+	for parked in cars:
+		if is_instance_valid(parked) and parked.variant == Car.RANGE_ROVER_SPORT and not parked.is_queued_for_deletion():
+			return parked
+	return null
+
 func spawn_car(model: int, at: Vector3, direction: float, color := Color("#458b9d")) -> CharacterBody3D:
+	if model == Car.RANGE_ROVER_SPORT:
+		var existing := _owner_rover()
+		if is_instance_valid(existing):
+			return existing
 	var car := Car.new()
 	car.create(self, model, color)
-	add_child(car)
 	car.position = at
 	car.rotation.y = direction
+	add_child(car)
 	cars.append(car)
 	if cars.size() > 12:
 		for old in cars.duplicate():
-			if old != driving and old != car:
+			if old != driving and old != car and old.variant != Car.RANGE_ROVER_SPORT:
 				cars.erase(old)
 				old.queue_free()
 				break
@@ -321,21 +345,22 @@ func summon(model: int, regenerate := false) -> void:
 	if not owned.has(model) and not sandbox and model != 3:
 		return
 	if model == Car.RANGE_ROVER_SPORT:
-		for parked in cars:
-			if parked.variant == Car.RANGE_ROVER_SPORT and not parked.is_queued_for_deletion():
-				if regenerate and parked != driving:
-					var parking: Dictionary = streets.spawn_space(focus() + Vector3(6, 0, 7))
-					var fresh := spawn_car(model,parking.pos,parking.yaw)
-					fresh.integrity = parked.integrity
-					cars.erase(parked)
-					parked.queue_free()
-					set_destination(fresh.position)
-					notice(bi("已重新生成路虎 · 沪B0F016", "Range Rover respawned · 沪B0F016"))
-					return
-				set_destination(parked.position)
-				notice(bi("已标记现有路虎的位置", "Marked your parked Range Rover"))
-				return
-	var near: Dictionary = streets.spawn_space(focus() + Vector3(6, 0, 7))
+		var parked := _owner_rover()
+		if is_instance_valid(parked):
+			if regenerate and parked != driving:
+				var parking: Dictionary = streets.parking_space(focus() + Vector3(6,0,7), model)
+				if not parking.is_empty():
+					parked.position = parking.pos
+					parked.rotation.y = parking.yaw
+					parked.velocity = Vector3.ZERO
+					parked.speed = 0.0
+			set_destination(parked.position)
+			notice(bi("已标记现有路虎的位置", "Marked your parked Range Rover"))
+			return
+	var near: Dictionary = streets.parking_space(focus() + Vector3(6,0,7), model)
+	if near.is_empty():
+		notice(bi("附近没有空闲停车位", "No clear parking bay nearby"))
+		return
 	var car := spawn_car(model, near.pos, near.yaw, Color("#5d6671") if model != 3 else Color("#deb650"))
 	notice(bi("车辆已停在附近道路", "Vehicle parked on a nearby street"))
 	set_destination(car.position)

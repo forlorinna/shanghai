@@ -53,17 +53,15 @@ func _run() -> void:
 	game.camera_mode = 1
 	RRS.update_visible_lod(rover)
 	check(near.visible and not middle.visible,"first-person restores high LOD")
+	var far: Node3D = rover.range_rover_far
+	check(far != null and far.scene_file_path == RRS.FAR,"parked owner car can use its own far LOD")
+	if far and require_optics:
+		_check_optics(far)
+	if far and require_registered:
+		_check_registered(far)
 	var ai := Car.new()
 	ai.create(game,Car.RANGE_ROVER_SPORT,Color.WHITE,true,true)
-	game.add_child(ai)
-	var ai_body: Node3D = ai.shell.get_node("ImportedBody")
-	check(ai_body.scene_file_path==RRS.TRAFFIC and ai.plate_text!=RRS.NUMBER,"low traffic model avoids reusing owner's plate")
-	for part: MeshInstance3D in ai_body.find_children("*0F016*","MeshInstance3D",true,false):
-		check(not part.visible,"traffic hides fixed number on "+str(part.name))
-	if require_optics:
-		_check_optics(ai_body)
-	if require_registered:
-		_check_registered(ai_body)
+	check(ai.variant!=Car.RANGE_ROVER_SPORT and ai.plate_text!=RRS.NUMBER,"traffic request cannot create the owner car")
 	ai.free()
 	if require_optics:
 		_check_lighting()

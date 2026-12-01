@@ -5,6 +5,9 @@ const Car = preload("res://assets/vehicles/vehicle.gd")
 const Citizen = preload("res://assets/characters/citizen.gd")
 const StreetPedestrian = preload("res://assets/characters/protagonist.gd")
 const PREVIEW_ZONE := Rect2(-284, -562, 200, 200)
+const AI_MODELS := [0, 0, 1, 2, 3, 3, 4, 5, Car.IONIQ_5, Car.MODEL_3]
+const BRAKING := 7.0
+const STOP_GAP := 1.65
 const PAINT := [Color("#d4d7d0"), Color("#4d7491"), Color("#866d69"), Color("#637472"), Color("#383e47"), Color("#d3a741")]
 var graph := AStar2D.new()
 var point_ids: Dictionary = {}
@@ -24,6 +27,8 @@ var signals: Array = []
 var active_signals: Dictionary = {}
 var signals_clock := 0.0
 var crowd_target := 0
+var parked_clearance := BoxShape3D.new()
+var road_obstacle_probe := BoxShape3D.new()
 const Env = preload("res://systems/environment_controls.gd")
 
 func district(at: Vector3) -> String:
@@ -200,9 +205,96 @@ func spawn_space(at: Vector3) -> Dictionary:
 					best = {"pos":Vector3(p.x, 0.08, p.y), "yaw":atan2(-look.x, -look.y)}
 	return best
 
+func reset_actors() -> void:
+	for actors in [traffic, people, detectives]:
+		for entry in actors:
+			remove_child(entry.node)
+			entry.node.queue_free()
+		actors.clear()
+	build_clock = 0.0
+	light_clock = 0.0
+
+func _roads_near(at: Vector2) -> Array:
+	var roads: Array = []
+	var cell := Vector2i(floori(at.x / 256.0), floori(at.y / 256.0))
+	for i in range(-1, 2):
+		for j in range(-1, 2):
+			roads.append_array(index_grid.get(cell + Vector2i(i,j), []))
+	return roads
+
+func _on_travel_lane(at: Vector2, half_diagonal: float, roads: Array) -> bool:
+	for road: Dictionary in roads:
+		var line: Curve2D = road.line
+		if line.get_closest_point(at).distance_to(at) < float(road.offset) + 1.85 + half_diagonal:
+			return true
+	return false
+
+func parking_space(at: Vector3, model: int) -> Dictionary:
+	var roadside := spawn_space(at)
+	var forward := -Vector2(sin(roadside.yaw),cos(roadside.yaw))
+	var side := Vector2(-forward.y,forward.x)
+	var near := Vector2(roadside.pos.x,roadside.pos.z)
+	var roads := _roads_near(near)
+	var dims: Vector3 = Car.SIZES[model]
+	var radius := Vector2(dims.x,dims.z).length() * .5
+	for across in [5.,7.,9.5,12.,15.,19.,24.,30.]:
+		for along in [0.,6.,-6.,12.,-12.,20.,-20.,32.,-32.,48.,-48.]:
+			for sign in [1.,-1.]:
+				var pos: Vector2 = near + forward * along + side * float(across) * float(sign)
+				if _on_travel_lane(pos, radius, roads):
+					continue
+				var base := Vector3(pos.x,.12,pos.y)
+				if game.world.is_water(base) or not game.world.in_bounds(base):
+					continue
+				if not _vehicle_space_free(base, float(roadside.yaw), dims, 1.0):
+					continue
+				var walk := base + Vector3(side.x,0,side.y) * (dims.x*.5 + 1.0) * float(sign)
+				return {"pos":base, "yaw":roadside.yaw, "walk":walk}
+	return {}
+
+func _vehicle_space_free(at: Vector3, yaw: float, dims: Vector3, margin: float) -> bool:
+	var radius := Vector2(dims.x,dims.z).length()*.5 + margin
+	for other in _vehicles():
+		var distance := Vector2(at.x-other.position.x,at.z-other.position.z).length()
+		var other_size: Vector3 = other.size
+		if absf(at.y-other.position.y)<2.4 and distance<radius+Vector2(other_size.x,other_size.z).length()*.5:
+			return false
+	parked_clearance.size = Vector3(dims.x + .22, maxf(.85,dims.y*.63), dims.z + .3)
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = parked_clearance
+	query.transform = Transform3D(Basis(Vector3.UP,yaw),at + Vector3.UP*(parked_clearance.size.y*.5+.21))
+	query.collision_mask = 1 | 4 | 8
+	return get_world_3d().direct_space_state.intersect_shape(query,1).is_empty()
+
+func _vehicles() -> Array:
+	var all: Array = game.cars.duplicate()
+	for group in [traffic,detectives]:
+		for entry in group:
+			all.append(entry.node)
+	return all
+
+func _lane_pose(feature: Dictionary, distance: float, heading: int) -> Array:
+	var line: Curve2D = feature.line
+	var p := line.sample_baked(distance)
+	var look := line.sample_baked(clampf(distance-1.4*heading,0.0,feature.length)).direction_to(
+		line.sample_baked(clampf(distance+1.4*heading,0.0,feature.length)))
+	return [p + Vector2(-look.y,look.x)*float(feature.offset), look]
+
+func _traffic_space(entry: Dictionary, model: int, focus: Vector3) -> Dictionary:
+	var lane := _lane_pose(entry.feature,entry.distance,entry.heading)
+	var p: Vector2 = lane[0]
+	var look: Vector2 = lane[1]
+	var at := Vector3(p.x,_vehicle_ground(p),p.y)
+	var yaw := atan2(-look.x,-look.y)
+	if at.distance_squared_to(focus)<24.0*24.0 or game.world.is_water(at):
+		return {}
+	return {"at":at,"yaw":yaw} if _vehicle_space_free(at,yaw,Car.SIZES[model],3.0) else {}
+
 func _near_track(at: Vector3, walk: bool, minimum: float) -> Dictionary:
 	var center := Vector2(at.x, at.z)
-	var target := sidewalks if walk else tracks
+	var target: Array = sidewalks if walk else _roads_near(center)
+	if target.is_empty():
+		return {}
 	for attempt in 24:
 		var feature := target.pick_random() as Dictionary
 		var progress := clampf(feature.line.get_closest_offset(center) + randf_range(-115, 115), 0, feature.length)
@@ -240,18 +332,21 @@ func tick(delta: float, at: Vector3) -> void:
 		if detectives.size() < game.wanted and not game.in_tunnel and not game.on_ferry:
 			var entry := _near_track(at, false, 75)
 			if not entry.is_empty():
-				var police := Car.new()
-				police.create(game, 6, Color("#b0c5d9"), true, true)
-				add_child(police)
-				var pos: Vector2 = entry.feature.line.sample_baked(entry.distance)
-				police.position = Vector3(pos.x, 0.11, pos.y)
-				detectives.append({"node":police, "speed":0.0, "route":route(police.position, at), "wp":1, "timer":1.5})
+				var space := _traffic_space(entry,6,at)
+				if not space.is_empty():
+					var police := Car.new()
+					police.create(game,6,Color("#b0c5d9"),true,true)
+					police.position = space.at
+					police.rotation.y = space.yaw
+					add_child(police)
+					detectives.append({"node":police, "speed":0.0, "route":route(police.position, at), "wp":1, "timer":1.5})
+	var vehicles := _vehicles()
 	for entry in traffic:
-		_move(entry, delta, at, false)
+		_drive(entry, delta, at, vehicles)
 	for entry in people:
-		_move(entry, delta, at, true)
+		_walk(entry,delta,at)
 	for entry in detectives:
-		_pursue(entry, delta, at)
+		_pursue(entry, delta, at, vehicles)
 
 func _spawn(at: Vector3, limit: int, walk: bool) -> void:
 	var actors := people if walk else traffic
@@ -273,13 +368,13 @@ func _spawn(at: Vector3, limit: int, walk: bool) -> void:
 	if entry.is_empty():
 		return
 	var p: Vector2 = entry.feature.line.sample_baked(entry.distance)
-	if walk and game.world.is_water(Vector3(p.x,0,p.y)):
-		return
-	for actor in actors:
-		if Vector2(actor.node.position.x, actor.node.position.z).distance_to(p) < (3 if walk else 10):
-			return
 	var node: Node3D
 	if walk:
+		if game.world.is_water(Vector3(p.x,0,p.y)):
+			return
+		for actor in actors:
+			if Vector2(actor.node.position.x, actor.node.position.z).distance_to(p) < 3.0:
+				return
 		if PREVIEW_ZONE.has_point(p):
 			node = StreetPedestrian.new()
 			node.build(randi() % 4, true)
@@ -287,77 +382,142 @@ func _spawn(at: Vector3, limit: int, walk: bool) -> void:
 			node = Citizen.new()
 			node.build(randi() % 12)
 		node.scale = Vector3.ONE * randf_range(0.91, 1.05)
+		node.position = Vector3(p.x,.04,p.y)
 	else:
+		var model: int = AI_MODELS.pick_random()
+		var space := _traffic_space(entry,model,at)
+		if space.is_empty():
+			return
 		node = Car.new()
-		var models := [0, 0, 1, 2, 3, 3, 4, 5, Car.IONIQ_5, Car.MODEL_3, Car.RANGE_ROVER_SPORT]
-		node.create(game, models.pick_random(), PAINT.pick_random(), true, true)
+		node.create(game,model,PAINT.pick_random(),true,true)
+		node.position = space.at
+		node.rotation.y = space.yaw
 	add_child(node)
-	node.position = Vector3(p.x, 0.04 if walk else _vehicle_ground(p), p.y)
 	entry.node = node
 	entry.speed = 0.0
 	entry.pace = randf_range(0.88, 1.18)
 	entry.pause = 0.0
 	actors.append(entry)
 
-func _move(entry: Dictionary, delta: float, player: Vector3, walking: bool) -> void:
+func _walk(entry: Dictionary, delta: float, player: Vector3) -> void:
 	var node: Node3D = entry.node
 	var feature: Dictionary = entry.feature
-	var line: Curve2D = feature.line
-	var p := line.sample_baked(entry.distance)
-	var ahead := line.sample_baked(clampf(entry.distance + 2.0 * float(entry.heading), 0.0, feature.length))
-	var look := p.direction_to(ahead)
-	if look == Vector2.ZERO:
-		look = line.sample_baked(clampf(entry.distance - 2.0 * float(entry.heading), 0.0, feature.length)).direction_to(p)
-	p += Vector2(-look.y, look.x) * float(feature.offset)
-	var direction := Vector3(look.x, 0, look.y)
-	var target := (1.8 if walking else (12.0 if int(node.variant) != 4 else 8.0)) * float(entry.pace)
+	var lane := _lane_pose(feature,entry.distance,entry.heading)
+	var p: Vector2 = lane[0]
+	var look: Vector2 = lane[1]
+	var direction := Vector3(look.x,0,look.y)
 	var climate = game.climate
-	target *= (1.0-climate.precipitation.z*.18) if walking else (1.0-climate.wetness*.25-climate.snow_depth*.23)
-	if walking:
-		for other in people:
-			if other.node == node:
-				continue
-			var gap: Vector3 = other.node.position-node.position
-			if gap.length_squared() < 2.4 and gap.dot(direction) > .12:
-				target = minf(target,maxf(.24,(gap.length()-.36)*1.3))
-	var to_player := player - node.position
-	if to_player.length() < (1.5 if walking else 13.0) and direction.dot(to_player.normalized()) > 0.65:
+	var target: float = 1.8 * float(entry.pace) * (1.0-climate.precipitation.z*.18)
+	for other in people:
+		if other.node == node:
+			continue
+		var gap: Vector3 = other.node.position-node.position
+		if gap.length_squared() < 2.4 and gap.dot(direction) > .12:
+			target = minf(target,maxf(.24,(gap.length()-.36)*1.3))
+	var to_player := player-node.position
+	if to_player.length_squared()<2.25 and direction.dot(to_player.normalized())>.65:
 		target = 0.0
-	if not walking:
-		for other in traffic:
-			if other.node == node:
-				continue
-			var gap: Vector3 = other.node.position - node.position
-			if gap.length() < 12.0 and gap.dot(direction) > 0.35 and absf(gap.cross(direction).y) < 2.0:
-				target = minf(target, maxf(0, (gap.length() - 5.0) * 0.9))
-		for crossing in feature.lights:
-			var until: float = (float(crossing[0]) - float(entry.distance)) * float(entry.heading)
-			if until > 2.0 and until < 13.0 and _signal_phase(crossing[1]) != 2:
-				target = minf(target, maxf(0.0, (until - 3.0) * 1.1))
-	if walking and entry.pause > 0:
+	if entry.pause > 0:
 		entry.pause -= delta
 		target = 0.0
-	elif walking:
+	else:
 		var visitors: bool = district(node.position)!="office" and climate.hour >= 17.5 and climate.hour <= 22.5
 		if randf() < delta*(.045 if visitors else .012)*(1.0-climate.precipitation.y*.60):
 			entry.pause = randf_range(1.5,5.2 if visitors else 3.0)
-	entry.speed = move_toward(entry.speed, target, delta * (3.1 if walking else 6.5))
-	node.position = Vector3(p.x, 0.018 if walking else _vehicle_ground(p), p.y)
-	node.rotation.y = lerp_angle(node.rotation.y, atan2(-look.x, -look.y), 1.0 - exp(-delta * 8.0))
-	if walking:
-		node.animate(delta, entry.speed, "ground")
-	else:
-		node.animate_wheels(delta, entry.speed)
-		node._lights(target <= 0.1, false, false)
-	entry.distance += float(entry.speed) * float(entry.heading) * delta
-	if entry.distance > feature.length or entry.distance < 0.0:
-		if not walking and _advance(entry, p, look):
-			return
-		if feature.oneway:
-			entry.distance = feature.length
-			node.position.y = -90.0
-		else:
-			entry.distance = clampf(entry.distance, 0.0, feature.length)
+	entry.speed = move_toward(entry.speed,target,delta*3.1)
+	node.position = Vector3(p.x,.018,p.y)
+	node.rotation.y = lerp_angle(node.rotation.y,atan2(-look.x,-look.y),1.0-exp(-delta*8.0))
+	node.animate(delta,entry.speed,"ground")
+	entry.distance = clampf(entry.distance+float(entry.speed)*int(entry.heading)*delta,0.,feature.length)
+	if entry.distance==0.0 or entry.distance==feature.length:
+		entry.heading = 1 if entry.distance==0.0 else -1
+
+func _brake_target(car, speed: float, wanted: float, forward: Vector3, vehicles: Array, player: Vector3) -> float:
+	var side := Vector3(-forward.z,0,forward.x)
+	var stopping := 3.0 + speed*.9 + speed*speed/(BRAKING*2.0)
+	var toward_player: Vector3 = player-car.position
+	if game.driving == null and absf(toward_player.y)<2.0 and toward_player.dot(forward)>0.0 and absf(toward_player.dot(side))<car.size.x*.5+.65:
+		var distance: float = toward_player.dot(forward)-car.size.z*.5
+		wanted = minf(wanted,sqrt(2.0*BRAKING*maxf(0.0,distance-STOP_GAP-speed*.55)))
+	for other in vehicles:
+		if other == car or other.is_queued_for_deletion():
+			continue
+		var relative: Vector3 = other.position-car.position
+		var along := relative.dot(forward)
+		if absf(relative.y)>2.4 or along<=0.0 or along>stopping+16.0:
+			continue
+		var ahead: Vector3 = -other.basis.z
+		var sideways: Vector3 = other.basis.x
+		var projection := absf(ahead.dot(forward))*float(other.size.z) + absf(sideways.dot(forward))*float(other.size.x)
+		var width := absf(ahead.dot(side))*float(other.size.z) + absf(sideways.dot(side))*float(other.size.x)
+		if absf(relative.dot(side)) > (float(car.size.x)+width)*.5+.18:
+			continue
+		var gap := along-(float(car.size.z)+projection)*.5
+		var lead: float = maxf(0.0,float(other.speed)*ahead.dot(forward))
+		var room := gap-STOP_GAP-speed*.7
+		wanted = minf(wanted,sqrt(maxf(0.0,lead*lead+2.0*BRAKING*room)))
+	return wanted
+
+func _road_braking_distance(car, forward: Vector3, speed: float) -> float:
+	# A bumper-height sweep ignores the road surface and detects solid posts,
+	# buildings and bridge fixtures before the physical body reaches them.
+	var distance := maxf(8.0, speed*.75 + speed*speed/(BRAKING*2.0) + STOP_GAP + 2.0)
+	var start: Vector3 = car.global_position + forward * float(car.size.z)*.48 + Vector3.UP*.72
+	road_obstacle_probe.size = Vector3(float(car.size.x)*.92,.54,.24)
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = road_obstacle_probe
+	query.transform = Transform3D(Basis(Vector3.UP,atan2(-forward.x,-forward.z)),start)
+	query.motion = forward * distance
+	query.collision_mask = 1
+	var result := get_world_3d().direct_space_state.cast_motion(query)
+	return result[0] * distance if result.size()>=2 and result[0]<.999 else INF
+
+func _drive(entry: Dictionary, delta: float, player: Vector3, vehicles: Array) -> void:
+	var car: CharacterBody3D = entry.node
+	var feature: Dictionary = entry.feature
+	var heading: int = entry.heading
+	var remaining: float = feature.length-entry.distance if heading==1 else entry.distance
+	var lane := _lane_pose(feature,entry.distance,heading)
+	var look: Vector2 = lane[1]
+	var forward := Vector3(look.x,0,look.y)
+	var target := (8.0 if car.variant == 4 else 12.0)*float(entry.pace)
+	target *= 1.0-game.climate.wetness*.25-game.climate.snow_depth*.23
+	if remaining<14.0:
+		target = minf(target,4.3 + remaining*.22)
+	for crossing in feature.lights:
+		var until := (float(crossing[0])-float(entry.distance))*heading
+		# Cars already in the intersection clear it when the phase changes.
+		if until>=float(car.size.z)*.5 and _signal_phase(crossing[1])!=2:
+			var room := until-float(car.size.z)*.5-.55-float(entry.speed)*.5
+			target = minf(target,sqrt(2.0*BRAKING*maxf(0.,room)))
+	target = _brake_target(car,entry.speed,target,forward,vehicles,player)
+	entry.probe_time = float(entry.get("probe_time",0.0))-delta
+	if entry.probe_time<=0.0:
+		entry.probe_time = .15
+		entry.obstacle_at = car.position
+		entry.obstacle_gap = _road_braking_distance(car,forward,entry.speed)
+	var prior: float = entry.speed
+	var room: float = entry.obstacle_gap-car.position.distance_to(entry.obstacle_at)-STOP_GAP-prior*.55
+	target = minf(target,sqrt(2.0*BRAKING*maxf(0.0,room)))
+	entry.speed = move_toward(prior,target,delta*(BRAKING if target<prior else 2.6))
+	var progress := clampf(float(entry.distance)+entry.speed*heading*delta,0.,feature.length)
+	var point: Vector2 = _lane_pose(feature,progress,heading)[0]
+	var desired := Vector3(point.x,_vehicle_ground(point),point.y)
+	var offset := desired-car.position
+	# Move through the physical world. A connecting track can start laterally
+	# from the current lane, so also bound that transition by driving speed.
+	var travel := offset.limit_length(float(entry.speed)*delta)
+	var impact := car.move_and_collide(travel,false,.001)
+	if impact:
+		entry.speed = 0.0
+	elif car.position.distance_squared_to(desired)<.04:
+		entry.distance = progress
+	car.speed = entry.speed
+	car.rotation.y = lerp_angle(car.rotation.y,atan2(-look.x,-look.y),1.0-exp(-delta*6.0))
+	car.animate_wheels(delta,entry.speed)
+	car._lights(target<prior-.4 or target<.12,false,false)
+	if remaining<.02 and entry.speed>.1 and car.position.distance_squared_to(desired)<.04:
+		if not _advance(entry,point,look):
 			entry.heading *= -1
 
 func _vehicle_ground(point: Vector2) -> float:
@@ -415,7 +575,7 @@ func _advance(entry: Dictionary, p: Vector2, previous: Vector2) -> bool:
 			return true
 	return false
 
-func _pursue(entry: Dictionary, delta: float, player: Vector3) -> void:
+func _pursue(entry: Dictionary, delta: float, player: Vector3, vehicles: Array) -> void:
 	var node: Node3D = entry.node
 	var route_points: PackedVector2Array = entry.route
 	var here := Vector2(node.position.x, node.position.z)
@@ -434,11 +594,13 @@ func _pursue(entry: Dictionary, delta: float, player: Vector3) -> void:
 	if dist < 3.4:
 		entry.wp += 1
 	var speed := 0.0 if to_player < 10 else minf(19, dist * 2.3 + 4)
-	entry.speed = move_toward(entry.speed, speed, delta * 7)
+	speed = _brake_target(node,entry.speed,speed,Vector3(heading.x,0,heading.y),vehicles,player)
+	entry.speed = move_toward(entry.speed,speed,delta*BRAKING)
 	node.rotation.y = lerp_angle(node.rotation.y, atan2(-heading.x, -heading.y), 1.0 - exp(-delta * 4.5))
 	var move := Vector3(heading.x, 0, heading.y) * minf(dist, entry.speed * delta)
-	if not game.world.is_water(node.position + move):
-		node.position += move
+	if not game.world.is_water(node.position + move) and node.move_and_collide(move,false,.001):
+		entry.speed = 0.0
+	node.speed = entry.speed
 	node.animate_wheels(delta, entry.speed)
 	node._lights(to_player < 10, true, true)
 

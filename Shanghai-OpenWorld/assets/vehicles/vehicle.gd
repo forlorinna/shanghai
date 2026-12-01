@@ -53,6 +53,7 @@ var door: Node3D
 var door_timer := 0.0
 var light: SpotLight3D
 var plate_light: OmniLight3D
+var range_rover_far: Node3D
 var range_rover_middle: Node3D
 var range_rover_mid_door: Node3D
 var range_rover_mid_steering: Node3D
@@ -67,9 +68,11 @@ var blades: Array[Node3D] = []
 func create(context, model: int, color: Color, is_traffic := false, stripped := false) -> void:
 	game = context
 	variant = clampi(model, 0, TYPES.size() - 1)
+	if is_traffic and variant == RANGE_ROVER_SPORT:
+		variant = 0
 	paint = RangeRover.FINISH if variant == RANGE_ROVER_SPORT else color
 	if variant == RANGE_ROVER_SPORT:
-		plate_text = context.next_ordinary_plate(0) if is_traffic else RangeRover.NUMBER
+		plate_text = RangeRover.NUMBER
 	size = SIZES[variant]
 	collision_layer = 4 if not is_traffic else 8
 	collision_mask = 1 | 4 | 8
@@ -98,7 +101,7 @@ func create(context, model: int, color: Color, is_traffic := false, stripped := 
 		MODEL_3:
 			imported = Model3.mount(self,stripped)
 		RANGE_ROVER_SPORT:
-			imported = RangeRover.mount(self,stripped)
+			imported = RangeRover.mount(self)
 		_:
 			imported = Imported.mount(self,stripped)
 	if imported and variant >= IONIQ_5:
@@ -108,7 +111,7 @@ func create(context, model: int, color: Color, is_traffic := false, stripped := 
 			Plates.mount_ev(self,shell.get_node("ImportedBody"),plate_text)
 		if not stripped:
 			Art.contact(self,Vector2(size.x*1.46,size.z*1.09))
-	if not imported:
+	if not imported and variant != RANGE_ROVER_SPORT:
 		_build(stripped)
 	if variant < IONIQ_5:
 		plate_text = context.next_ordinary_plate(variant)
@@ -131,7 +134,7 @@ func expected_model_path() -> String:
 	match variant:
 		IONIQ_5: return Imported.DIRECTORY + "ioniq5_v10" + ("_traffic.glb" if collision_layer == 8 else ".glb")
 		MODEL_3: return Imported.DIRECTORY + "model3_v10" + suffix
-		RANGE_ROVER_SPORT: return Imported.DIRECTORY + "rrs_l494_v10" + suffix
+		RANGE_ROVER_SPORT: return RangeRover.NEAR
 	if Imported.MODELS.has(variant):
 		return Imported.DIRECTORY + Imported.MODELS[variant] + suffix
 	return ""
