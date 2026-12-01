@@ -1,0 +1,10 @@
+Preview 28 Blender master, rays from the studio front three-quarter camera
+RAY 448 268 [('sculpted front door.001', (0.251, 0.922, 0.725)), ('black rubber behind door shut lines.001', (0.21, 0.889, 0.717)), ('Door card sculpted padded leather', (0.192, 0.874, 0.713))]
+RAY 453 269 [('sculpted front door.001', (0.192, 0.923, 0.71)), ('black rubber behind door shut lines.001', (0.15, 0.889, 0.702)), ('Door card sculpted padded leather', (0.13, 0.874, 0.698))]
+RAY 451 271 [('sculpted front door.001', (0.216, 0.923, 0.698)), ('black rubber behind door shut lines.001', (0.173, 0.889, 0.689)), ('Door card sculpted padded leather', (0.154, 0.874, 0.685))]
+RAY 457 274 [('sculpted front door.001', (0.145, 0.924, 0.666)), ('black rubber behind door shut lines.001', (0.099, 0.889, 0.657)), ('Door card sculpted padded leather', (0.079, 0.873, 0.653))]
+RAY 460 282 [('sculpted front door.001', (0.108, 0.926, 0.6)), ('black rubber behind door shut lines.001', (0.061, 0.888, 0.59)), ('Door card sculpted padded leather', (0.038, 0.871, 0.585))]
+RAY 441 272 [('sculpted front door.001', (0.335, 0.923, 0.705)), ('black rubber behind door shut lines.001', (0.293, 0.889, 0.696)), ('Door card sculpted padded leather', (0.276, 0.875, 0.692))]
+RAY 472 277 [('sculpted front door.001', (-0.039, 0.927, 0.621)), ('black rubber behind door shut lines.001', (-0.087, 0.89, 0.611)), ('Door card sculpted padded leather', (-0.113, 0.87, 0.605))]
+
+All seven formerly suspect points hit the exterior before cabin geometry.

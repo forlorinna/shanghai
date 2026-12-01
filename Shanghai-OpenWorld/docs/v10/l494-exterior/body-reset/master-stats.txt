@@ -1,0 +1,1 @@
+MASTER_L494 {"triangles": 951682, "subdivision": 91, "bezier_objects": 70, "weighted_normal": 104}

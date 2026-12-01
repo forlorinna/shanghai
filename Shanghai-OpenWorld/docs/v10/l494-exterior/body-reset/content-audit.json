@@ -1,0 +1,31 @@
+{
+  "apk_sha256": "6f277ed587bb21717c2a907212971facaf81831e2edcc2fc53e0fa471eb61a44",
+  "manifest_diff_from_v7": [
+    "versionCode",
+    "versionName"
+  ],
+  "identity": "2be269053a18ba753b66f5317fbb061f1c986e51",
+  "apk_scenes": {
+    "near": {
+      "entry": "assets/.godot/imported/rrs_l494_v10_near.glb-94242264d8b9dd8f55c9b85c25971d3e.scn",
+      "sha256": "3ce8e2d10656c301a505f4458a7185c7cc10e500433005ecb9a307d50c389596",
+      "android_compressed_normal": "assets/.godot/imported/rrs_l494_v10_near_l494_clamshell_normal.png-f806069e91111aa7a5451ab2d1a19235.etc2.ctex"
+    },
+    "middle": {
+      "entry": "assets/.godot/imported/rrs_l494_v10_middle.glb-33f0c30550c158f6966ec562e03b2309.scn",
+      "sha256": "a32f878effa16cf415e694f4423d89e1fa41ddbd9c6ac1fe3960c80dfc916e35",
+      "android_compressed_normal": "assets/.godot/imported/rrs_l494_v10_middle_l494_clamshell_normal.png-f2016331d21b75171d5402a4ed20e441.etc2.ctex"
+    },
+    "traffic": {
+      "entry": "assets/.godot/imported/rrs_l494_v10_traffic.glb-831388dcb13b81302008c13c108d4ae7.scn",
+      "sha256": "9e78daf2899b6d2ad7d3fbae63aa8cf4b9f7f89ca4d4877415c46fc7a36ff383"
+    }
+  },
+  "bake": {
+    "px": [
+      1024,
+      1024
+    ],
+    "sha256": "eafc22a29e099f7951d66b58c40c2ac790fa74a12ac8dfb869f2a08d5230486a"
+  }
+}
