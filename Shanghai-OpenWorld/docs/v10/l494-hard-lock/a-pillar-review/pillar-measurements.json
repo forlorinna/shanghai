@@ -1,0 +1,33 @@
+{
+  "before": {
+    "side_angle_from_horizontal_deg": 37.746,
+    "leading_foot_xyz_m": [
+      0.9328718781471252,
+      -0.9360380172729492,
+      1.1702003479003906
+    ],
+    "leading_head_xyz_m": [
+      0.2757895886898041,
+      -0.699222207069397,
+      1.6788889169692993
+    ],
+    "max_nominal_glass_edge_separation_mm": 2.0,
+    "pillar_tip_to_header_grid_mm": 0.0
+  },
+  "after": {
+    "side_angle_from_horizontal_deg": 33.951,
+    "leading_foot_xyz_m": [
+      1.0997618436813354,
+      -0.8769999742507935,
+      1.2382913827896118
+    ],
+    "leading_head_xyz_m": [
+      0.35971787571907043,
+      -0.6899999976158142,
+      1.7365387678146362
+    ],
+    "max_nominal_glass_edge_separation_mm": 0.0,
+    "pillar_tip_to_header_grid_mm": 0.0
+  },
+  "reference_front_edge_side_angle_deg": 33.951
+}

@@ -1,0 +1,14 @@
+{
+  "near": {
+    "sha256": "8aeeed083a273c38594a768214c634c057413c1f037148ccf5ef215afb8ea9c4",
+    "verified": true
+  },
+  "middle": {
+    "sha256": "0754d530ef46712aea6b25df2249256c93b5f3d87b0840c60451c3d439d8735e",
+    "verified": true
+  },
+  "traffic": {
+    "sha256": "61bfb24db92c828c747a34601ff614304db6441d493465faa9be66ebe51c7030",
+    "verified": true
+  }
+}

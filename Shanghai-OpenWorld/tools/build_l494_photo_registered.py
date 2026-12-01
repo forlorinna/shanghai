@@ -23,6 +23,7 @@ from build_v10_l494 import box, group, paint, radial, surface
 REFERENCE = ROOT / "references/range_rover_l494_2015/blueprint"
 BONNET_PLAN = json.loads((ROOT / "references/l494_2015/bonnet-plan.json").read_text())
 DRAWING = json.loads((ROOT / "references/l494_2015/exterior-drawing.json").read_text())
+A_PILLAR = json.loads((ROOT / "references/l494_2015/a-pillar.json").read_text())
 GUIDES = json.loads((REFERENCE / "body-guides.json").read_text())
 SURFACE_CHECKS = {}
 BADGE = json.loads((REFERENCE / "badge-guides.json").read_text())
@@ -238,7 +239,34 @@ def arch(x):
     return .253+.571*sqrt(half)*min(1.,half/.115)
 
 
-def door_surface(x,v,side,front_corner=False,rear_corner=False):
+def side_reference_point(x_px,z_px):
+    anchors=A_PILLAR["side_anchors"]
+    scale=(AXLES[0]-AXLES[1])/(anchors["front_axle_x_px"]-anchors["rear_axle_x_px"])
+    return AXLES[0]+(x_px-anchors["front_axle_x_px"])*scale,(anchors["ground_y_px"]-z_px)*scale
+
+
+def handle_geometry():
+    for end in ("front","rear"):
+        record=A_PILLAR["side_door_handles"][end]
+        x0,x1=record["grip_x_px"]
+        back,z=side_reference_point(x0,record["grip_centre_y_px"])
+        front,_=side_reference_point(x1,record["grip_centre_y_px"])
+        pocket=side_reference_point(record["pocket_x_px"],record["pocket_y_px"])
+        yield end,back,front,z,pocket
+
+
+SIDE_HANDLES=tuple(handle_geometry())
+
+
+def handle_pocket_depth(x,z):
+    for _,_,_,_,(px,pz) in SIDE_HANDLES:
+        q=((x-px)/.095)**2+((z-pz)/.046)**2
+        if q<1.:
+            return .016*(1.-q)**2
+    return 0.
+
+
+def door_surface(x,v,side,front_corner=False,rear_corner=False,with_pocket=True):
     sill,wide=cubic(FLANK,x)
     belt,top=shoulder(x)
     lo=arch(x)
@@ -255,6 +283,8 @@ def door_surface(x,v,side,front_corner=False,rear_corner=False):
         x+=(edge_x-x)*turn
         w+=(edge_w-w)*turn
         z+=(seam_z-z)*turn
+    if with_pocket and not (front_corner or rear_corner):
+        w-=handle_pocket_depth(x,z)
     return x,side*w,z
 
 
@@ -263,28 +293,89 @@ def reparent(obj,door):
     obj.location=-door.location
 
 
+def pillar_edge(height, side, door_edge=False):
+    """Build the two side-elevation traces on the same metric scale."""
+    name="door_glass_edge_x_px" if door_edge else "windscreen_edge_x_px"
+    rows=A_PILLAR[name]
+    row=rows[0][0]+(rows[-1][0]-rows[0][0])*height
+    pixel_x,=cubic(sorted(rows),row)
+    x,z=side_reference_point(pixel_x,row)
+    width,=cubic(A_PILLAR["plan_half_width_m"],height)
+    if door_edge:
+        width+=.018*(1.-height)
+    return Vector((x,side*width,z))
+
+
+def windscreen_point(q,height):
+    left=pillar_edge(height,-1)
+    right=pillar_edge(height,1)
+    point=left.lerp(right,(q+1.)*.5)
+    crown=1.-q*q
+    foot,head=A_PILLAR["windscreen_plan_sweep_m"]
+    point.x+=(foot+(head-foot)*height+.012*sin(pi*height))*crown
+    point.z+=(.013+.035*height)*crown
+    return point
+
+
 def roof_rail(u):
     along,=cubic(DRAWING["roof_side_fractions"],u)
     x=true_x(357+204*along)
     width,pixel=cubic(ROOF,x)
-    return x,width,true_z(pixel)
+    end=Vector((x,width,true_z(pixel)))
+    x0=true_x(357)
+    w0,p0=cubic(ROOF,x0)
+    return end+(pillar_edge(1,1)-Vector((x0,w0,true_z(p0))))*max(0.,1.-u/.24)**2
 
 
 def canopy(u,q):
     x,width,z=roof_rail(u)
     crown=1.-q*q
-    sweep=(.042*(1.-u)**5-.028*u**5)*crown
+    sweep=(A_PILLAR["windscreen_plan_sweep_m"][1]*(1.-u)**5-.028*u**5)*crown
     return Vector((x+sweep,width*q,z+.048*crown))
 
 
 def glazing(u,v,side):
-    # Each tuple is the measured waist and roof-foot x projection by pillar.
-    waist,=cubic(DRAWING["window_waist_fractions"],u)
-    xa=true_x(288+323*waist)
-    xb,wt,zt=roof_rail(u)
-    wb,zb=shoulder(xa)
-    sweep=.009*sin(pi*v)*(1.0-.46*u)
-    return Vector((xa+(xb-xa)*v,side*(wb+(wt-wb)*v+sweep),zb+(zt-zb)*v))
+    def nominal(along):
+        waist,=cubic(DRAWING["window_waist_fractions"],along)
+        xa=true_x(288+323*waist)
+        xb,wt,zt=roof_rail(along)
+        wb,zb=shoulder(xa)
+        sweep=.009*sin(pi*v)*(1.0-.46*along)
+        return Vector((xa+(xb-xa)*v,side*(wb+(wt-wb)*v+sweep),zb+(zt-zb)*v))
+
+    # Transition the glass boundary into the adjacent door glazing.
+    correction=pillar_edge(v,side,door_edge=True)-nominal(0.)
+    return nominal(u)+correction*max(0.,1.-u/.20)**2
+
+
+def door_grips(car,door,m,side):
+    def on_door(x,z,offset,with_pocket):
+        foot=arch(x)
+        _,tip=shoulder(x)
+        _,y,_=door_surface(x,(z-foot)/(tip-foot),side,with_pocket=with_pocket)
+        return Vector((x,y+side*offset,z))
+
+    for end,x0,x1,z,(px,pz) in SIDE_HANDLES:
+        def grip(u,v):
+            x=x0+(x1-x0)*u
+            angle=tau*v
+            taper=max(.035,sin(pi*u)**.27)
+            return on_door(x,z+.014*cos(angle)*taper,
+                           (.016+.011*sin(angle))*taper,False)
+
+        def pocket(u,v):
+            angle=tau*v
+            return on_door(px+.091*u*cos(angle),pz+.044*u*sin(angle),.001,True)
+
+        paint_grip=panel(end+" door raised colour-matched pull",grip,24,16,m["body"],car,(0,side,0),0)
+        dish=panel(end+" door recessed grip finger pocket",pocket,8,26,m["black"],car,(0,side,0),0)
+        trim=[]
+        if end=="front":
+            trim=[bezier("front door lock cap seam",
+                         [grip(.17,i/20) for i in range(21)],.0009,m["trim"],car,True,2)]
+        if side>0 and end=="front":
+            for obj in (paint_grip,dish,*trim):
+                reparent(obj,door)
 
 
 def body_sides(car,door,m,stage):
@@ -296,6 +387,8 @@ def body_sides(car,door,m,stage):
              (true_x(292)+.0027,2.275,"formed front wing",True,False)):
             def sample(u,t):
                 x=a+(b-a)*u
+                if not (f or r):
+                    t=1.-(1.-t)**1.46
                 if label in ("formed rear quarter","sculpted rear door skin"):
                     x+=max(0,1-abs(x-true_x(511))/.39)*.151*(1-t)**1.9
                 return door_surface(x,t,side,f,r)
@@ -309,7 +402,7 @@ def body_sides(car,door,m,stage):
                 xx,yy,z=door_surface(x,0,side)
                 return xx,yy-side*(.006+t*.155),z-.006-.071*t
             panel("pressed deep wheel-arch return",wheelhouse,n,5,m["trim"],car,(0,side,0))
-        for a,b,low,high,label in ((.018,.358,.052,.925,"front door glass"),
+        for a,b,low,high,label in ((0.,.358,.052,.925,"front door glass"),
                                   (.389,.668,.051,.932,"rear door glass"),
                                   (.695,.947,.081,.901,"swept rear quarter glass")):
             def gasketed_glass(u,v):
@@ -326,26 +419,55 @@ def body_sides(car,door,m,stage):
             if side>0 and a<.2:
                 for o in (obj,seal):
                     reparent(o,door)
-        for a,b,label in ((0,.025,"A"),(.352,.394,"B"),(.663,.701,"C"),(.934,1.,"D")):
+        panel("A pillar windscreen-to-door return",
+              lambda u,v:pillar_edge(v,side).lerp(pillar_edge(v,side,door_edge=True),u),
+              5,24,m["black"],car,(0,side,0),0)
+        bezier("A pillar laminated glass seal",[pillar_edge(i/24,side) for i in range(25)],
+               .0025,m["black"],car,res=3)
+        for a,b,label in ((.352,.394,"B"),(.663,.701,"C"),(.934,1.,"D")):
             obj=panel(label+" floating-roof gloss black pillar",
                       lambda u,v:glazing(a+(b-a)*u,v,side),7,8,m["black"],car,(0,side,0))
             if side>0 and label=="B":
                 reparent(obj,door)
+        def pillar_sill(u,v):
+            upper=glazing(.20*(1.-u),.016,side)
+            if u>.82:
+                upper=upper.lerp(pillar_edge(0,side),(u-.82)/.18)
+            lower=Vector(door_surface(upper.x,1.,side))
+            lower.z-=.006
+            return lower.lerp(upper,v)
+
+        def cowl_corner(u,v):
+            upper=pillar_edge(0,side).lerp(hood(0,1 if side>0 else 0),u)
+            upper.y-=side*.012
+            upper.z-=.005
+            outer=Vector(door_surface(upper.x,1.,side))
+            outer.z-=.004
+            return upper.lerp(outer,v)
+
+        def pillar_header(u,v):
+            lower=glazing(u*.16,.982,side)
+            near,far=0.,.27
+            for _ in range(14):
+                middle=(near+far)*.5
+                if canopy(middle,side).x>lower.x:
+                    near=middle
+                else:
+                    far=middle
+            upper=canopy((near+far)*.5,side)
+            upper.z+=.001
+            return lower.lerp(upper,v)
+
+        panel("front wing to A pillar cowl return",pillar_sill,25,5,m["body"],car,(0,side,1),0)
+        panel("cowl corner edge to wing",cowl_corner,19,7,m["body"],car,(0,side,1),0)
+        panel("A pillar to roof header return",pillar_header,20,5,m["black"],car,(0,side,1),0)
         for low,hi,name in ((0,.082,"window waist"),(.910,1.,"roof seal")):
             panel(name,lambda u,v:glazing(u,low+(hi-low)*v,side),n,5,m["black"],car,(0,side,0))
         def door_back(u,t):
             x,y,z=door_surface(true_x(516)+(true_x(286)-true_x(516))*u,t,side)
             return x,y-side*.020,z-.001
         panel("dark door-shut depth",door_back,n,7,m["black"],car,(0,side,0))
-        for px in (376,491):
-            x=true_x(px)
-            handle=[]
-            for off,t in ((-.067,.905),(-.054,.929),(.050,.933),(.074,.918),(.051,.897),(-.049,.895)):
-                xx,yy,z=door_surface(x+off,t,side)
-                handle.append((xx,yy+side*.008,z))
-            obj=bezier("flush body-colour pull handle",handle,.009,m["body"],car,True)
-            if side>0 and px<420:
-                reparent(obj,door)
+        door_grips(car,door,m,side)
         vent=[]
         for px,t in ((252,.887),(254,.993),(284,.988),(289,.935),(272,.875)):
             x,y,z=door_surface(true_x(px),t,side,True)
@@ -374,9 +496,9 @@ def hood(u,v):
     # The patent has a broad centre and two straight outer break lines. The
     # break lines converge gently toward the prow, without bulbous shoulders.
     ridge=.016*(sin(pi*u)**.75 if 0<u<1 else 0.)*max(0.,1-((edge-(.68-.07*u))/.19)**2)**2
-    x=true_x(290)+(2.292-true_x(290))*u
-    x-=.114*u**5*edge**4
-    x-=.041*(1.-u)**4*edge*edge
+    foot=windscreen_point(q,0)
+    rear_x=foot.x+.031+.027*edge**2
+    x=rear_x+(2.292-rear_x)*u-.114*u**5*edge**4
     z=outer+(center-outer)*(1.-edge**3.8)+ridge
     return Vector((x,width*q,z))
 
@@ -438,28 +560,34 @@ def deck_and_roof(car,m,stage):
     for front in (True,False):
         def wind(u,v):
             q=2*u-1
-            side=0. if q==0. else q/abs(q)
-            x,width,z=glazing(0 if front else 1,0,1)
-            base=Vector((x+(.035 if front else -.053)*(1-q*q),q*width,z+.013*(1-q*q)))
-            edge=canopy(0 if front else 1,q)
-            point=base.lerp(edge,v)
-            point.y+=side*.011*sin(pi*v)*abs(q)
-            point.x+=(.064 if front else -.068)*sin(pi*v)*(1-q*q)
+            if front:
+                return windscreen_point(q,v)
+            x,width,z=glazing(1,0,1)
+            base=Vector((x-.053*(1-q*q),q*width,z+.013*(1-q*q)))
+            point=base.lerp(canopy(1,q),v)
+            point.y+=q*.011*sin(pi*v)
+            point.x-=.068*sin(pi*v)*(1-q*q)
             return point
-        panel("double curvature windscreen" if front else "raked rear glass",wind,n,12,
-              m["glass_front"] if front else m["glass"],car,(1 if front else -1,0,.7),s)
+        panel("double curvature windscreen" if front else "raked rear glass",wind,n,24 if front else 12,
+              m["glass_front"] if front else m["glass"],car,(1 if front else -1,0,.7),0 if front else s)
         for t in (0.,1.):
             bezier("swept glass edge seal",[wind(i/24,t) for i in range(25)],.005,m["black"],car,res=4)
         def scuttle(u,v):
             a=Vector(wind(u,0))
             b=Vector(hood(0,u) if front else shell(a.y,1.230,True))
+            if front:
+                direction=(b-a).normalized()
+                b+=direction*.014
+                a-=direction*.006
+                b.z-=.005
             return a.lerp(b,v)
         panel("windscreen cowl" if front else "tailglass lower panel",scuttle,n,7,
-              m["black"] if front else m["body"],car,(1 if front else -1,0,.75))
+              m["black"] if front else m["body"],car,(1 if front else -1,0,.75),0 if front else 1)
     for side in (-1,1):
         def wing(u,v):
             a=hood(u,1 if side>0 else 0)
-            reference_x=true_x(290)+(true_x(151)-true_x(290))*u
+            rear_x=hood(0,1 if side>0 else 0).x
+            reference_x=rear_x+(true_x(151)-rear_x)*u
             b=Vector(door_surface(reference_x,1,side,True))
             b=b.lerp(bonnet_joint(float(side)),u**6)
             return a.lerp(b,v)
@@ -808,6 +936,7 @@ def create(stage):
     car["angular_rear_revision"]="4005806"
     car["bonnet_drawing_revision"]="USD718188S1-FIG14"
     car["front_fascia_drawing"]="USD734230S1-FIG5"
+    car["a_pillar_drawing"]="USD718188S1-FIG11/FIG14"
     car["game_plate_text"]=PLATE
     car["game_vehicle_id"]="RRS_L494_2015_BLACK"
     car["lod"]=stage

@@ -1,0 +1,103 @@
+{
+  "source": "JLR US D718,188 S1, figures 11 and 14",
+  "url": "https://patents.google.com/patent/USD718188S1/en#drawings",
+  "side_raster": "Sheet 10 monochrome scan rotated clockwise and fit to 900 pixels wide. Nose right. Same xy scale.",
+  "side_anchors": {
+    "front_axle_x_px": 634.5,
+    "rear_axle_x_px": 235.5,
+    "ground_y_px": 456.0
+  },
+  "windscreen_edge_x_px": [
+    [
+      287,
+      565
+    ],
+    [
+      274,
+      553
+    ],
+    [
+      259,
+      530
+    ],
+    [
+      243,
+      505
+    ],
+    [
+      228,
+      480
+    ],
+    [
+      219,
+      464
+    ]
+  ],
+  "door_glass_edge_x_px": [
+    [
+      287,
+      532
+    ],
+    [
+      274,
+      515
+    ],
+    [
+      259,
+      498
+    ],
+    [
+      243,
+      480
+    ],
+    [
+      228,
+      460
+    ],
+    [
+      219,
+      444
+    ]
+  ],
+  "plan_half_width_m": [
+    [
+      0,
+      0.877
+    ],
+    [
+      0.5,
+      0.803
+    ],
+    [
+      1,
+      0.69
+    ]
+  ],
+  "windscreen_plan_sweep_m": [
+    0.161,
+    0.103
+  ],
+  "notes": "The traces are visible front and rear edges of the black A pillar, read at common image rows. Where it blends into the header, the door-glass edge is extrapolated. Lateral offsets, centre sweep and cross section are estimates from Figure 14, not factory engineering tolerances.",
+  "side_door_handles": {
+    "front": {
+      "grip_x_px": [
+        402,
+        433
+      ],
+      "grip_centre_y_px": 303.5,
+      "pocket_x_px": 417,
+      "pocket_y_px": 304.0
+    },
+    "rear": {
+      "grip_x_px": [
+        253,
+        285
+      ],
+      "grip_centre_y_px": 296.5,
+      "pocket_x_px": 269,
+      "pocket_y_px": 297.0
+    },
+    "notes": "Grip length and elevation are read from Figure 11. Photograph confirms body-coloured raised horizontal grips with an approximately circular shallow finger pocket. The locking cap and depths are estimated from the photo.",
+    "photo": "https://commons.wikimedia.org/wiki/File:2015_Land_Rover_Range_Rover_Sport_HSE_3.0_Rear.jpg"
+  }
+}
