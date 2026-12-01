@@ -1,4 +1,4 @@
-"""Author MY2015 L494 exterior from the calibrated OEM four-view sheet.
+"""Author the MY2015 L494 HSE reference reconstruction from an empty scene.
 
 Blender axes are +X front, +Y driver's side, +Z up. No earlier shell, lamps,
 windows, wheel meshes, or trims are imported. The existing LHD interior rig
@@ -15,28 +15,14 @@ from mathutils.geometry import delaunay_2d_cdt, tessellate_polygon
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_r24_l494 import cabin, controls, make_text, palette, plate_lettering, ROOT, PLATE
 from build_v10_l494 import group, paint, radial, surface, tube, box
+from l494_reference_surfaces import (
+    FRONT_AXLE as FRONT, REAR_AXLE as REAR, TIPS as BODY, ROOF,
+    belt_profile, bonnet_point, greenhouse_point, roof_point, roof_profile,
+    section_curves, side_position, side_surface, station, subdivision_grid,
+    windshield_point,
+)
 
-FRONT = 1.609
-REAR = FRONT - 2.92354
-BODY = 4.8514 / 2
 RADIUS = .386
-# x, outer lower sill, max shoulder, glass/hood edge width, body edge height.
-# Stations follow x from OEM p60, locked to axle positions independently of the page aspect ratio.
-BELT = [
-    (-BODY,.828,.920,.875,1.115),(-2.29,.884,.977,.927,1.197),
-    (-2.12,.907,1.003,.946,1.229),(-1.79,.924,1.015,.956,1.237),
-    (-1.315,.932,1.012,.963,1.235),(-.90,.926,1.002,.951,1.230),
-    (-.49,.913,.993,.940,1.222),(.15,.907,.985,.932,1.211),
-    (.69,.911,.991,.936,1.204),(1.04,.919,.999,.947,1.202),
-    (1.60,.927,1.011,.959,1.183),(1.94,.921,1.001,.946,1.152),
-    (2.18,.893,.970,.919,1.110),(BODY,.838,.892,.861,1.060),
-]
-# x, roof edge y, edge z, crown z. The roof trails downward into the spoiler.
-CROWN = [
-    (-1.968,.662,1.633,1.682),(-1.880,.706,1.657,1.707),(-1.620,.746,1.681,1.726),
-    (-1.18,.765,1.691,1.742),(-.69,.767,1.698,1.753),(-.26,.767,1.702,1.762),
-    (.10,.758,1.697,1.752),(.31,.739,1.673,1.730),(.43,.718,1.641,1.706),
-]
 DETAILS = {
     "near": (64,40,True),
     "middle":(40,25,False),
@@ -71,68 +57,15 @@ def path(name, pts, size, mat, car, segments=1, closed=False):
 
 
 def skin_cage(x,z,side):
-    sill, shoulder, _, belt=controls(BELT,x)
-    levels=[(.300,sill-.040),(.405,sill-.006),(.540,sill+.007),(.689,shoulder-.057),
-            (.812,shoulder-.033),(.955,shoulder+.001),(1.03,shoulder+.005),(belt,controls(BELT,x)[2])]
-    # Samples around a cutaway front bumper can have a lower belt line than the crease.
-    levels=sorted(levels)
-    y,=controls(levels,z)
-    if x>1.95:
-        tip=face(side*y,z)
-        x-=min(.24,max(0.,BODY-tip[0]))*((x-1.95)/(BODY-1.95))**2
-    if x< -1.95:
-        tip=face(side*y,z,True)
-        x+=min(.24,max(0.,BODY+tip[0]))*((-x-1.95)/(BODY-1.95))**2
-    return x,side*y,z
+    return side_position(x,z,side,face)
 
 
-def opening(x):
-    d=min(abs(x-FRONT),abs(x-REAR))
-    arch=.448
-    return .305 if d>=arch else max(.307,.393+sqrt(arch**2-d*d))
-
-
-def rear_door_seam(x,z):
-    # OEM page 60 and the early L494 rescue side plate show the rear door
-    # trailing seam bending forward around the leading shoulder of the arch.
-    # Retain the wheel cut at its own datum even as the skin is reparameterized.
-    influence=max(0.,1.-abs(x+1.238)/.60)
-    locations=[(.31,.304),(.52,.265),(.75,.172),(.925,.043),(1.08,-.062),(1.235,-.122)]
-    shift,=controls(locations,z)
-    return x+influence*shift
-
-
-def body(name, x0, x1, side, mat, parent, samples):
-    edges=[x0,x1]
-    for hub in (FRONT,REAR):
-        edges.extend(hub+.448*cos(pi*i/34) for i in range(35) if x0<hub+.448*cos(pi*i/34)<x1)
-    edges=sorted(set(edges + [x0+(x1-x0)*i/samples for i in range(1,samples)]))
-    verts=[]
-    levels=(0,.14,.37,.57,.76,.89,.96,1)
-    for x in edges:
-        lo,hi=opening(x),controls(BELT,x)[3]
-        for t in levels:
-            z=lo+(hi-lo)*t
-            x_new=rear_door_seam(x,z)
-            low,high=opening(x_new),controls(BELT,x_new)[3]
-            verts.append(skin_cage(x_new,low+(high-low)*t,side))
-    h=len(levels)
-    faces=[]
-    for i in range(len(edges)-1):
-        for j in range(h-1):
-            a=i*h+j
-            f=(a,a+1,a+h+1,a+h)
-            faces.append(f if side>0 else f[::-1])
-    return surface(name,verts,faces,mat,parent,True)
+def body(name,x0,x1,side,mat,parent,samples):
+    return side_surface(name,x0,x1,side,mat,parent,face,max(7,samples//2))
 
 
 def greenhouse(u,t,side):
-    # Film plane bends inward with height and is swept along inclined A and D pillars.
-    xbase=.987 + (-2.181-.987)*u
-    xtop=.434 + (-1.940-.434)*u
-    _,_,w0,z0=controls(BELT,xbase)
-    w1,z1,_=controls(CROWN,xtop)
-    return xbase+(xtop-xbase)*t,side*(w0+(w1-w0)*t+.011*sin(pi*t)),z0+(z1-z0)*t
+    return greenhouse_point(u,t,side)
 
 
 def side_trim(car,m,side,samples,dr):
@@ -142,6 +75,12 @@ def side_trim(car,m,side,samples,dr):
         (.364,.668,car,"rear door glass"),
         (.690,.968,car,"D-pillar taper quarter glass"),
     ]
+    # Mount the weather seals along the same loft as the glazing so that the
+    # upper and lower edge do not open up between the hood and roof stations.
+    for a,b,parent in ((0,.351,front_door),(.351,1,car)):
+        for lo,hi in ((0,.057),(.891,1.)):
+            subdivision_grid("formed window perimeter weather seal",
+                lambda u,v:greenhouse(a+(b-a)*u,lo+(hi-lo)*v,side),12,3,m["trim"],parent,side<0)
     # Matte pillars are independent, never overdraw glass with an opaque full-length band.
     for a,b,parent,label in groups:
         lo,hi = (.052,.933) if b<.70 else (.057,.866)
@@ -162,11 +101,14 @@ def side_trim(car,m,side,samples,dr):
         pts=[]
         for i in range(samples+1):
             angle=.021+(pi-.042)*i/samples
-            x=center+.448*cos(angle);z=.393+.448*sin(angle)
+            x=center+.438*cos(angle);z=.255+.553*sin(angle)
             _,y,z=skin_cage(x,z,side)
             pts.append((x,y+side*.004,z))
         patch("wheel arch black return lip",lambda u,v:(
-            (p:=pts[round(u*samples)])[0],p[1]-side*.034*v,p[2]-.017*v),samples,2,m["trim"],car,side<0)
+            (p:=pts[round(u*samples)])[0],p[1]-side*.038*v,p[2]-.013*v),samples,3,m["trim"],car,side<0)
+        patch("deep dark inner wing tub",lambda u,v:(
+            (p:=pts[round(u*samples)])[0],p[1]-side*.032-side*.198*v,p[2]-.008-.071*v),
+            samples,5,m["intake"],car,side<0)
     def sill(u,v):
         x=-.866+2.025*u
         z=.316+(.142+.016*sin(pi*u))*v
@@ -187,23 +129,14 @@ def side_trim(car,m,side,samples,dr):
 
 
 def roof_and_glass(car,m,n):
-    def roof(u,v):
-        x=-1.968+2.403*u
-        w,z,c=controls(CROWN,x)
-        return x,w*(v*2-1),z+(c-z)*(1-abs(v*2-1)**2.2)
-    patch("double curvature aluminium roof",roof,n,18,m["body"],car)
-    patch("flush panoramic glass laminate",lambda u,v:(
-        (p:=roof(.233+.592*u,.092+.816*v))[0],p[1],p[2]+.003),n//2,14,m["roof_glass"],car)
+    subdivision_grid("pressed aluminium roof through registered stations",roof_point,n//3,12,m["body"],car)
+    subdivision_grid("flush panoramic glass laminate",lambda u,v:(
+        (p:=roof_point(.188+.654*u,.082+.836*v))[0],p[1],p[2]+.004),n//4,12,m["roof_glass"],car)
     for nose in (False,True):
         def wind(u,t):
-            y=u*2-1
-            x0=.987 if nose else -2.181
-            x1=.434 if nose else -1.940
-            b=controls(BELT,x0);r=controls(CROWN,x1)
-            x=x0+(x1-x0)*t+(.087 if nose else -.045)*(1-y*y)*sin(pi*(.24+t*.76))
-            z=b[3]+(r[1]-b[3])*t+.025*(1-y*y)
-            return x,y*(b[2]*(1-t)+r[0]*t),z
-        patch("laminated windscreen" if nose else "heated tailgate glass",wind,28,18,m["windshield" if nose else "glass"],car,not nose)
+            return windshield_point(u,t,nose)
+        subdivision_grid("laminated windscreen" if nose else "heated tailgate glass",
+            wind,16,12,m["windshield" if nose else "glass"],car,not nose)
         pts=[wind(i/32,0) for i in range(33)]+[wind(1,i/14) for i in range(1,15)]+[wind(1-i/32,1) for i in range(1,33)]+[wind(0,1-i/14) for i in range(1,14)]
         path("windscreen frit perimeter" if nose else "tailgate glass surround",pts,.014,m["trim"],car,2,True)
         for base in ([.23,.53] if nose else [.53]):
@@ -213,8 +146,10 @@ def roof_and_glass(car,m,n):
     def spoiler(u,v,lower=False):
         width=.651+.032*u
         y=(v*2-1)*width
-        z=1.650+.071*u+.018*(1-abs(v*2-1))
-        return -2.076+.222*u,y,z-(.019+.030*u if lower else 0)
+        x=station(976)+(station(915)-station(976))*u
+        _,edge,crown=roof_profile(station(915))
+        z=edge+(crown-edge)*(1-abs(v*2-1)**2.2)+.010-.036*(1-u)
+        return x,y,z-(.019+.030*u if lower else 0)
     patch("pressed spoiler upper shell",spoiler,12,22,m["body"],car)
     patch("spoiler lower shell",lambda u,v:spoiler(u,v,True),12,22,m["trim"],car,True)
     patch("spoiler molded trailing fascia",lambda u,v:tuple(Vector(spoiler(0,v)).lerp(Vector(spoiler(0,v,True)),u)),4,22,m["body"],car,True)
@@ -222,7 +157,7 @@ def roof_and_glass(car,m,n):
         patch("spoiler end cap",lambda u,v:tuple(Vector(spoiler(u,edge)).lerp(Vector(spoiler(u,edge,True)),v)),12,4,m["body"],car,edge==1)
     path("integrated center stop lamp",[(-2.081,(i/28-.5)*.62,1.650) for i in range(29)],.006,m["optic_red"],car)
     for side in (-1,1):
-        rails=[(x,side*(controls(CROWN,x)[0]-.084),controls(CROWN,x)[2]+.007) for i in range(33) for x in [-1.734+i*1.895/32]]
+        rails=[(x,side*(roof_profile(x)[0]-.084),roof_profile(x)[2]+.007) for i in range(33) for x in [station(856)+(station(506)-station(856))*i/32]]
         path("low-profile roof rail",rails,.011,m["trim"],car,1)
 
     patch("shark fin aerial",lambda u,v:(-1.566+.148*u,(v*2-1)*.030*sin(pi*u),
@@ -230,26 +165,33 @@ def roof_and_glass(car,m,n):
 
 
 def hood(car,m,n):
-    def panel(u,v):
-        x=.997+(2.343-.997)*u
-        _,_,edge,z=controls(BELT,x)
-        yy=2*v-1
-        crease=.009*cos(5.4*pi*abs(yy))
-        return x,yy*edge,z+(.049*(1-abs(yy)**3)+crease*(1-abs(yy)))*(.98-.31*u)
-    patch("stamped aluminium bonnet",panel,n,28,m["body"],car)
+    subdivision_grid("stamped aluminium bonnet through registered stations",
+                     bonnet_point,n//3,16,m["body"],car)
     for side in (-1,1):
-        path("bonnet shut line",[panel(i/46,.11 if side==-1 else .89) for i in range(47)],.0026,m["trim"],car)
-    path("bonnet leading shut line",[panel(.992,i/54) for i in range(55)],.0032,m["trim"],car)
+        path("bonnet folded highlight",[bonnet_point(i/46,.12 if side==-1 else .88)
+             for i in range(47)],.0012,m["body"],car)
+    # Return flanges close the space at the front of the lid.
+    def return_flange(u,v):
+        x,y,z=bonnet_point(1,v)
+        return x-.039*u,y,z-.045*u
+    subdivision_grid("formed bonnet leading return",return_flange,4,18,m["body"],car,True)
 
 
 # z, x plane at the centre, half-width, sweepback at the wings. Projected face outlines
 # use the OEM front/rear views. The sectional definition wraps instead of a vertical plate.
-FACE_FRONT=[(.270,2.220,.750,.415),(.322,2.290,.868,.276),(.445,2.404,.933,.176),
- (.638,2.420,.965,.119),(.789,2.424,.986,.113),(.915,2.404,.987,.135),
- (1.045,2.364,.949,.154),(1.103,2.328,.869,.141)]
-FACE_REAR=[(.267,2.230,.793,.308),(.324,2.353,.875,.253),(.510,2.416,.930,.155),
- (.700,2.422,.962,.114),(.864,2.405,.976,.119),(.991,2.385,.970,.139),
- (1.110,2.358,.947,.151),(1.243,2.285,.907,.116),(1.305,2.221,.856,.086)]
+FACE_FRONT=[
+    (.242,2.237,.738,.260),(.310,2.344,.842,.201),
+    (.422,2.387,.913,.111),(.570,2.393,.953,.092),
+    (.724,2.390,.980,.091),(.875,2.363,.992,.116),
+    (1.002,2.354,.976,.139),(1.106,2.321,.936,.156),
+]
+FACE_REAR=[
+    (.243,2.131,.761,.208),(.314,2.276,.853,.195),
+    (.469,2.367,.918,.157),(.616,2.419,.966,.119),
+    (.757,2.405,.982,.112),(.881,2.396,.981,.115),
+    (.990,2.373,.978,.128),(1.102,2.350,.961,.130),
+    (1.187,2.294,.927,.108),(1.234,2.262,.885,.091),
+]
 
 
 def face(y,z,rear=False,offset=0):
@@ -486,7 +428,7 @@ def front_valance(car,m,stage):
         applied("separate low-mounted fog lamp",fit(fog,side),m["optic_white"],car,depth=.019)
 
 
-def fascia(car,m,n,stage):
+def fascia(car,m,stage):
     for rear,reference in ((False,HEADLAMP),(True,TAILLAMP)):
         apertures=[lamp_points(reference,side,rear) for side in (-1,1)]
         name="sculpted rear tailgate and valance" if rear else "sculpted front bumper skin"
@@ -577,7 +519,7 @@ def branding(car,m):
 def make(stage):
     n,s,inside=DETAILS[stage]
     m=palette()
-    m["body"]=paint("Body",(.012,.014,.018,1),.235,.47,.66)
+    m["body"]=paint("Body",(.009,.011,.015,1),.24,.33,.78)
     m["alloy"]=paint("dark atlas satin",(.32,.33,.34,1),.31,.68,.21)
     m["glass"]=paint("rear solar tinted glass",(.015,.022,.029,.74),.20,.0,.55)
     m["front_side_glass"]=paint("front side glass",(.022,.033,.041,.50),.17,0,.53)
@@ -587,17 +529,17 @@ def make(stage):
     car=group("RRS_L494_2015_BLACK")
     car["game_vehicle_id"]="RRS_L494_2015_BLACK"
     car["game_plate_text"]=PLATE
-    car["generation"]="exterior-blueprint-v3"
+    car["generation"]="exterior-registered-loft-v4"
     car["lod"]=stage
-    d=group("Grp_Door_Left_0",(.922,.944,.858),car)
+    d=group("Grp_Door_Left_0",(station(310),.944,.858),car)
     roof_and_glass(car,m,n)
     hood(car,m,n)
-    fascia(car,m,n,stage)
+    fascia(car,m,stage)
     for side in (-1,1):
-        for x0,x1,label in [(-BODY,-1.240,"rear quarter panel"),
-                            (-1.235,-.174,"rear passenger door outer"),
-                            (-.169,.921,"front passenger door outer"),
-                            (.926,BODY,"front wing outer")]:
+        for x0,x1,label in [(-BODY,station(746)-.0024,"rear quarter panel"),
+                            (station(746)+.0024,station(575)-.0022,"rear passenger door outer"),
+                            (station(575)+.0022,station(310)-.0024,"front passenger door outer"),
+                            (station(310)+.0024,BODY,"front wing outer")]:
             body(label,x0,x1,side,m["body"],car,s)
         if side==1:
             old=bpy.data.objects.get("front passenger door outer.001")
@@ -636,20 +578,27 @@ def make(stage):
     return car
 
 
-def export(folder):
+def export(folder,reset_scene=True):
     folder.mkdir(parents=True,exist_ok=True)
     for stage in ("near","middle","traffic"):
-        bpy.ops.wm.read_factory_settings(use_empty=True)
+        if reset_scene:
+            bpy.ops.wm.read_factory_settings(use_empty=True)
+        else:
+            for obj in list(bpy.data.objects):
+                bpy.data.objects.remove(obj,do_unlink=True)
+            for mat in list(bpy.data.materials):
+                bpy.data.materials.remove(mat)
         bpy.context.scene.unit_settings.system="METRIC"
         ob=make(stage)
         for curve in bpy.data.curves:
             if hasattr(curve,"resolution_u"):
                 curve.resolution_u=6 if stage=="near" else 3
                 curve.render_resolution_u=curve.resolution_u
-        if stage=="near":
-            bpy.ops.wm.save_as_mainfile(filepath=str(folder/"rrs_l494_exterior.blend"),compress=True)
         bpy.ops.export_scene.gltf(filepath=str(folder/f"rrs_l494_exterior_{stage}.glb"),
                                  export_format="GLB",export_extras=True,export_apply=True)
+        if stage=="near":
+            section_curves(ob)
+            bpy.ops.wm.save_as_mainfile(filepath=str(folder/"rrs_l494_exterior.blend"),compress=True)
         print("EXTERIOR_EXPORT",stage,len(ob.children),flush=True)
 
 
