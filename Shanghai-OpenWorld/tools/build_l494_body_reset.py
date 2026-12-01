@@ -708,7 +708,13 @@ def make(stage,baked=None):
     front_and_rear_names(car,m)
     owner_plates(car,m)
     if stage in ("near","middle","master"):
+        before_cabin=set(door.children)
         cabin(car,m)
+        # Seat legacy animated inner trim behind the thinner pressed skin.
+        # Only the cabin's newly added children move; the shell, seals,
+        # exterior handle and hinge retain their authored mount points.
+        for lining in set(door.children)-before_cabin:
+            lining.location.y-=.052
         liner=bpy.data.objects.get("Inside tailgate padded")
         if liner:
             bpy.data.objects.remove(liner,do_unlink=True)
