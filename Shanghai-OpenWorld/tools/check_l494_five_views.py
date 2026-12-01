@@ -90,6 +90,26 @@ def view_masks(name, image, refs):
     return ref,candidate
 
 
+def make_guides(refs, destination):
+    destination.mkdir(parents=True,exist_ok=True)
+    registration=[]
+    for name,(source,(cx,cy),(sx,sy),_,_,outline) in VIEWS.items():
+        left=min(x for x,_ in outline)-3
+        right=max(x for x,_ in outline)+4
+        top=min(y for _,y in outline)-3
+        bottom=max(y for _,y in outline)+4
+        image=Image.open(refs/source).convert("RGBA")
+        clip=Image.new("L",image.size)
+        ImageDraw.Draw(clip).polygon(outline,fill=255)
+        image.putalpha(clip)
+        file=f"guide-{name}.png"
+        image.crop((left,top,right,bottom)).save(destination/file)
+        registration.append({"view":name,"source":source,"file":file,
+                             "origin_px":[cx-left,cy-top],
+                             "metres_per_px":[abs(sx),abs(sy)]})
+    (destination/"guide-registration.json").write_text(json.dumps(registration,indent=2)+"\n")
+
+
 def compare(refs, model, destination):
     results={}
     destination.mkdir(parents=True,exist_ok=True)
@@ -117,5 +137,8 @@ if __name__=="__main__":
     parser.add_argument("references",type=Path)
     parser.add_argument("model_renders",type=Path)
     parser.add_argument("destination",type=Path)
+    parser.add_argument("--guides",type=Path)
     args=parser.parse_args()
+    if args.guides:
+        make_guides(args.references,args.guides)
     compare(args.references,args.model_renders,args.destination)
