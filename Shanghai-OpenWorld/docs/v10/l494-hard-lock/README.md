@@ -4,6 +4,8 @@
 
 最新独立外壳已将右侧提升至 95.457%。新找到的原厂设计图用于核对前后造型，实尺前后门槛仍未验收。 [第三轮外壳、多角度证据和定标](shell-fit/README.md)
 
+新增尾部折线校正，已用相同正后和后侧机位拍摄。 [尾部对照与 Blender 外壳](tail-correction/README.md)
+
 ## 发布链复查
 
 从 GitHub 重新下载公开 APK 30。完整 SHA-256 与发布值一致。近景、驾驶和停车远景的三个 Godot 编译场景分别与本地导入资源逐字节吻合，GLB 亦逐个对照。APK 构建 commit 为 `5b62baa0c463623ac9c4435f86ac12b1ddfdaad1`。本轮基线工程为 `ddbdfad320e9917afa6e857412eea685eedc1251`，运行目录无变更。现场重走正常开局并检查近景、驾驶、远景与渲染绑定。Godot 常规车漆应用游戏侧的清漆材质覆盖，灯具绑定通过。公开包中发现三档同批场景及此前未引用的法线贴图，暂无证据表明 APK 30 加载了旧车壳。无法直接读取玩家手机上的 APK 或运行状态。 [包内身份与哈希](apk30-baseline.json) · [Godot 资源绑定](godot-visible-asset.json) · [基线多角度画面](r26-game-baseline.jpg) · [重新运行日志](godot-opening-baseline.txt)

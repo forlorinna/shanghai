@@ -1,0 +1,124 @@
+{
+  "method": "Evaluated Blender surface, parallel +X rays at y offsets from the rear; central spread uses y=0, .20, .40, .60 m",
+  "transverse_offsets_m": [
+    0.0,
+    0.2,
+    0.4,
+    0.6,
+    0.69,
+    0.77,
+    0.84
+  ],
+  "views": {
+    "before": {
+      "closed_edges": true,
+      "degenerate_faces": 0,
+      "control_faces": 1058,
+      "depth_along_tail": {
+        "0.65": {
+          "x_positions_m": [
+            -2.42255,
+            -2.4231,
+            -2.42091,
+            -2.41185,
+            -2.39913,
+            -2.36974,
+            -2.31767
+          ],
+          "central_spread_mm": 11.2
+        },
+        "0.97": {
+          "x_positions_m": [
+            -2.37706,
+            -2.37685,
+            -2.37609,
+            -2.3731,
+            -2.36703,
+            -2.36126,
+            -2.35275
+          ],
+          "central_spread_mm": 4.0
+        },
+        "1.12": {
+          "x_positions_m": [
+            -2.32488,
+            -2.32456,
+            -2.32358,
+            -2.3209,
+            -2.31526,
+            -2.30112,
+            -2.28452
+          ],
+          "central_spread_mm": 4.0
+        },
+        "1.42": {
+          "x_positions_m": [
+            -2.10123,
+            -2.10069,
+            -2.09909,
+            -2.09532,
+            -2.09099,
+            -2.0694,
+            -1.97931
+          ],
+          "central_spread_mm": 5.9
+        }
+      }
+    },
+    "after": {
+      "closed_edges": true,
+      "degenerate_faces": 0,
+      "control_faces": 1019,
+      "depth_along_tail": {
+        "0.65": {
+          "x_positions_m": [
+            -2.42226,
+            -2.42226,
+            -2.42226,
+            -2.42225,
+            -2.42163,
+            -2.42104,
+            -2.39869
+          ],
+          "central_spread_mm": 0.0
+        },
+        "0.97": {
+          "x_positions_m": [
+            -2.3479,
+            -2.3479,
+            -2.3479,
+            -2.3479,
+            -2.34744,
+            -2.34663,
+            -2.34592
+          ],
+          "central_spread_mm": 0.0
+        },
+        "1.12": {
+          "x_positions_m": [
+            -2.31996,
+            -2.31996,
+            -2.31996,
+            -2.31996,
+            -2.31945,
+            -2.31857,
+            -2.31782
+          ],
+          "central_spread_mm": 0.0
+        },
+        "1.42": {
+          "x_positions_m": [
+            -2.07925,
+            -2.07922,
+            -2.07908,
+            -2.07818,
+            -2.07252,
+            -2.02085,
+            -1.97134
+          ],
+          "central_spread_mm": 1.1
+        }
+      }
+    }
+  }
+}

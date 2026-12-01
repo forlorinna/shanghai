@@ -1,0 +1,24 @@
+{
+  "iou": 0.95566,
+  "target": 0.95,
+  "reference": "GetOutlines right-side low-resolution raster, manual outline; interrupted lower edge of one tyre",
+  "input_render": "right.png",
+  "scale_m_per_raster_pixel": 0.008995507692307692,
+  "render_ortho_width_m": 5.61,
+  "render_aim_height_m": 0.88,
+  "raster_datum": {
+    "front_axle_x": 446.5,
+    "rear_axle_x": 121.5,
+    "floor_y": 208
+  },
+  "pixels": [
+    1000,
+    620
+  ],
+  "axes": "Uniform scale based on wheel spacing. No height fit, longitudinal warp or per-image registration.",
+  "legend": {
+    "red": "reference only",
+    "blue": "Blender only",
+    "graphite": "overlap"
+  }
+}

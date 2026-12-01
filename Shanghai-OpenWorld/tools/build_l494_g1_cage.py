@@ -72,6 +72,65 @@ def ring(x):
     return [(x,y,z) for y,z in half]+[(x,-y,z) for y,z in reversed(half[1:-1])]
 
 
+# Z, centre X, half-width and depth of the short folded corner return.
+# The pre-facelift HSE tail has a raked upper plane, a nearly planar tailgate,
+# and a lower bumper face that stands proud of both.
+REAR_FOLDS = [
+    (.398,-2.217,.718,.099),
+    (.538,-2.352,.834,.085),
+    (.653,-2.4264,.911,.062),
+    (.751,-2.374,.958,.085),
+    (1.075,-2.338,.974,.105),
+    (1.194,-2.297,.952,.107),
+    (1.294,-2.212,.826,.091),
+    (1.685,-1.800,.682,.047),
+]
+REAR_FACE_EDGE = .89
+REAR_SPAN = (-1.,-REAR_FACE_EDGE,0.,REAR_FACE_EDGE,1.)
+
+
+def rear_surface(front_rings):
+    rows,cols=len(REAR_FOLDS),len(REAR_SPAN)
+    def index(row,col):
+        return row*cols+col
+    vertices=[]
+    for z,x,width,return_depth in REAR_FOLDS:
+        for fraction in REAR_SPAN:
+            shoulder=max(0.,(abs(fraction)-REAR_FACE_EDGE)/(1.-REAR_FACE_EDGE))
+            vertices.append((x+return_depth*shoulder,width*fraction,z+.006*shoulder))
+    faces=[(index(row,col),index(row+1,col),index(row+1,col+1),index(row,col+1))
+           for row in range(rows-1) for col in range(cols-1)]
+    perimeter = [index(0,col) for col in range(2,cols)]
+    perimeter += [index(row,cols-1) for row in range(1,rows)]
+    perimeter += [index(rows-1,col) for col in range(cols-2,-1,-1)]
+    perimeter += [index(row,0) for row in range(rows-2,-1,-1)]
+    perimeter += [index(0,1)]
+    assert len(perimeter)==len(front_rings[0])
+    final_ring = [Vector(vertices[i]) for i in perimeter]
+    first = [Vector(v) for v in front_rings[0]]
+    # A tight support row next to the corner preserves the bevel, with a
+    # wider transition row toward the quarter panel to keep the side smooth.
+    rings = [[a.lerp(b,weight) for a,b in zip(final_ring,first)] for weight in (.055,.43)]
+    connected=perimeter
+    for positions in [*rings,*front_rings]:
+        start=len(vertices)
+        count=len(connected)
+        vertices.extend(positions)
+        following=list(range(start,start+count))
+        faces.extend((connected[i],following[i],following[(i+1)%count],connected[(i+1)%count])
+                     for i in range(count))
+        connected=following
+    faces.append(tuple(reversed(connected)))
+    crease = {}
+    for row in (2,3,5,6):
+        for col in range(cols-1):
+            crease[frozenset((index(row,col),index(row,col+1)))]= .91 if row in (3,6) else .79
+    for row in range(1,rows-1):
+        for col in (1,3):
+            crease[frozenset((index(row,col),index(row+1,col)))]=.76
+    return vertices,faces,crease
+
+
 def mesh_object(name, coords, faces, material):
     mesh = bpy.data.meshes.new(name)
     mesh.from_pydata(coords,[],faces)
@@ -101,7 +160,7 @@ def side_guides(scene, cage):
                                  (-.15,1.246),(-1.075,1.247),(-2.05,1.252)],
         "B pillar": [(-.265,1.697),(-.116,1.247)],
         "C pillar": [(-1.153,1.697),(-1.283,1.247)],
-        "Shoulder and lamp wrap": [(-2.23,1.123),(-1.83,1.184),(-1.123,1.188),
+        "Shoulder and lamp wrap": [(-2.17,1.123),(-1.83,1.184),(-1.123,1.188),
                                    (-.35,1.194),(.39,1.199),(1.03,1.192),
                                    (1.60,1.147),(2.13,1.068)],
     }
@@ -139,16 +198,12 @@ def build(output):
     x_values=sorted({row[0] for row in STATIONS}|{
         round(axle+delta,5) for axle in AXLES
         for delta in (-.448,-.415,-.36,-.27,-.13,0,.13,.27,.36,.415,.448)})
-    rings=[ring(x) for x in x_values]
-    sides=len(rings[0])
-    vertices=[v for strip in rings for v in strip]
-    faces=[]
-    for r in range(len(rings)-1):
-        for i in range(sides):
-            j=(i+1)%sides
-            faces.append((r*sides+i,(r+1)*sides+i,(r+1)*sides+j,r*sides+j))
-    faces += [tuple(range(sides)),tuple(range(len(vertices)-sides,len(vertices)))[::-1]]
+    rings=[ring(x) for x in x_values if x>=-1.777]
+    vertices,faces,creases=rear_surface(rings)
     cage=mesh_object("Independent G1 exterior section cage",vertices,faces,clay)
+    crease=cage.data.attributes.new("crease_edge","FLOAT","EDGE")
+    for edge in cage.data.edges:
+        crease.data[edge.index].value=creases.get(frozenset(edge.vertices),0.)
     mod=cage.modifiers.new("Continuous section surface","SUBSURF")
     mod.levels=2
     mod.render_levels=2
