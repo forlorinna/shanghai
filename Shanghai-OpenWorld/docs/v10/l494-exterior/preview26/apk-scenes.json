@@ -1,0 +1,18 @@
+{
+  "manifest": "Only versionCode and versionName bytes differ from V7; all others match.",
+  "apk_sha256": "693832da65c0018062de987be018011da43b6b5d38a1d54616e5893b815ce0e5",
+  "models": {
+    "near": {
+      "entry": "assets/.godot/imported/rrs_l494_v10_near.glb-94242264d8b9dd8f55c9b85c25971d3e.scn",
+      "sha256": "49b8ed2597ad76481222dade882d93d6779804ea79f5558364c82ee9289d8053"
+    },
+    "middle": {
+      "entry": "assets/.godot/imported/rrs_l494_v10_middle.glb-33f0c30550c158f6966ec562e03b2309.scn",
+      "sha256": "f16d004e22000abf83035cd4dd98ad0e773bdf59bac804b58c93404e0306c597"
+    },
+    "traffic": {
+      "entry": "assets/.godot/imported/rrs_l494_v10_traffic.glb-831388dcb13b81302008c13c108d4ae7.scn",
+      "sha256": "fd9e5fee2d340406e19745af780f25b6f743d6d10043511bb60632c4802a35c7"
+    }
+  }
+}
