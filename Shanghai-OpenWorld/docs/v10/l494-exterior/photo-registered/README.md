@@ -19,3 +19,7 @@ P0 外观仍未验收。预览 28 的整车外观已由玩家撤销验收。本�
 桌面游戏加载及运行结果见 [日志](runtime.txt)。GLB 回读的车体包围盒包含反光镜、牌照等外饰，不能直接和排除后视镜的车身宽度比较。实车前后保险杠、灯腔曲面、翼子板反光和与原厂照片的视觉一致性仍待复核。原厂 CAD 或标定整车扫描尚未取得，未达到可证明的 1:1。未连接 Android 真机。
 
 Blender 母版评估为 1,287,098 个网格三角面，近景、驾驶、车流分别为 241416 / 182534 / 82676 面。 [母版统计](master-audit.json) · [运行资产统计及校验](glb-audit.json)
+
+## Android 开发预览 29
+
+发布单独的 ARM64 APK。版本代码为 29，包名为 `com.shanghai.openworld`，使用原发布签名。APK 已通过 ZIP 完整性、签名、对齐和 Android 清单检查。三档编译场景均与本地 Godot 导入文件逐字节核对。未连接澎湃 OS 设备，安装与启动待真机验证。 [GitHub 发布页](https://github.com/forlorinna/shanghai/releases/tag/v10-l494-reference-rebuild-build29) · [包内资产与 SHA-256](android-build29-audit.json)

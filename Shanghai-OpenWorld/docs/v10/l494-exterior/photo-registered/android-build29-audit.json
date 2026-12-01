@@ -1,0 +1,22 @@
+{
+  "apk_sha256": "05c800c51633bf30603d8c00b330972214a21900872501ded03d02f333302e89",
+  "built_from": "441b60e2f904c84ccdc70b18809a0d0955cf35cf",
+  "android_version_code": 29,
+  "models": {
+    "near": {
+      "entry": "assets/.godot/imported/rrs_l494_v10_near.glb-94242264d8b9dd8f55c9b85c25971d3e.scn",
+      "compiled_sha256": "7cbf6a41c15893ecc580873c41a02e5437dcd043ac2348f57635f05b8ff48209",
+      "source_glb_sha256": "9aa556e8a2025707d9fa27e060265f6f3d2f5ecbd0c6471e849e54245e7e61fe"
+    },
+    "middle": {
+      "entry": "assets/.godot/imported/rrs_l494_v10_middle.glb-33f0c30550c158f6966ec562e03b2309.scn",
+      "compiled_sha256": "0bdbefd3e3d05fadfd42aaaa2b9ac9a1d2e8e978fa21377f59122b36520f93fd",
+      "source_glb_sha256": "da4cb24cdf557e84cb7a394afe335d140de7b738731b978b96273da2bd4daad3"
+    },
+    "traffic": {
+      "entry": "assets/.godot/imported/rrs_l494_v10_traffic.glb-831388dcb13b81302008c13c108d4ae7.scn",
+      "compiled_sha256": "53623bc28f4ab8ce29f91d69a1931fa98fa94129e8762403a3eea10906c7b11c",
+      "source_glb_sha256": "2c55f3cb5d44ea249e20397721735ed3c218ddcb045c10fbca88801fdb4c7661"
+    }
+  }
+}
