@@ -1,0 +1,28 @@
+name: Attach verified V10 L494 Preview 26
+on:
+  push:
+    branches: [delivery/v10-l494-preview-build26]
+    paths: [.github/workflows/shanghai-v10-preview26.yml]
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify and attach the original signed APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=v10-l494-preview-build26
+          apk=Shanghai-Skyline-V10-L494-Preview-26-ARM64.apk
+          base="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA"
+          curl -fL --retry 3 --max-time 320 -o "$apk" "https://media.githubusercontent.com/media/$GITHUB_REPOSITORY/$GITHUB_SHA/$apk"
+          curl -fL --retry 3 --max-time 30 -o SHA256SUMS "$base/SHA256SUMS"
+          curl -fL --retry 3 --max-time 30 -o RELEASE_NOTES.md "$base/RELEASE_NOTES.md"
+          sha256sum --check SHA256SUMS
+          unzip -tq "$apk"
+          gh release upload "$tag" "$apk" SHA256SUMS --repo "$GITHUB_REPOSITORY"
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease --notes-file RELEASE_NOTES.md
