@@ -1,0 +1,78 @@
+Godot desktop Compatibility (1280 x 720), candidate with OE optics and patent-based fascia
+EXTERIOR PASS normal start binds a new high LOD
+EXTERIOR PASS driving LOD is a separate packed scene
+EXTERIOR PASS appearance scene is populated: res://assets/vehicles/models/rrs_l494_v10_near.glb
+EXTERIOR PASS two physical owner plates: res://assets/vehicles/models/rrs_l494_v10_near.glb
+EXTERIOR PASS both sides use convex_tinted_projector_objective in res://assets/vehicles/models/rrs_l494_v10_near.glb
+EXTERIOR PASS both sides use inboard_ribbed_reflector_chamber in res://assets/vehicles/models/rrs_l494_v10_near.glb
+EXTERIOR PASS both sides use Light_Day_rising_outer_light_guide in res://assets/vehicles/models/rrs_l494_v10_near.glb
+EXTERIOR PASS both sides use Light_Tail_folded_outer_red_wing in res://assets/vehicles/models/rrs_l494_v10_near.glb
+EXTERIOR PASS both sides use lower_clear_ribbed_reverse_lens in res://assets/vehicles/models/rrs_l494_v10_near.glb
+EXTERIOR PASS appearance scene is populated: res://assets/vehicles/models/rrs_l494_v10_middle.glb
+EXTERIOR PASS two physical owner plates: res://assets/vehicles/models/rrs_l494_v10_middle.glb
+EXTERIOR PASS both sides use convex_tinted_projector_objective in res://assets/vehicles/models/rrs_l494_v10_middle.glb
+EXTERIOR PASS both sides use inboard_ribbed_reflector_chamber in res://assets/vehicles/models/rrs_l494_v10_middle.glb
+EXTERIOR PASS both sides use Light_Day_rising_outer_light_guide in res://assets/vehicles/models/rrs_l494_v10_middle.glb
+EXTERIOR PASS both sides use Light_Tail_folded_outer_red_wing in res://assets/vehicles/models/rrs_l494_v10_middle.glb
+EXTERIOR PASS both sides use lower_clear_ribbed_reverse_lens in res://assets/vehicles/models/rrs_l494_v10_middle.glb
+EXTERIOR PASS third-person renders middle
+EXTERIOR PASS middle wheel rotation follows driving rig
+EXTERIOR PASS diagnostics reports actual visible LOD
+EXTERIOR PASS first-person restores high LOD
+EXTERIOR PASS low traffic model avoids reusing owner's plate
+EXTERIOR PASS traffic hides fixed number on Front game plate 沪B0F016
+EXTERIOR PASS traffic hides fixed number on Rear game plate 沪B0F016
+EXTERIOR PASS both sides use convex_tinted_projector_objective in res://assets/vehicles/models/rrs_l494_v10_traffic.glb
+EXTERIOR PASS both sides use inboard_ribbed_reflector_chamber in res://assets/vehicles/models/rrs_l494_v10_traffic.glb
+EXTERIOR PASS both sides use Light_Day_rising_outer_light_guide in res://assets/vehicles/models/rrs_l494_v10_traffic.glb
+EXTERIOR PASS both sides use Light_Tail_folded_outer_red_wing in res://assets/vehicles/models/rrs_l494_v10_traffic.glb
+EXTERIOR PASS both sides use lower_clear_ribbed_reverse_lens in res://assets/vehicles/models/rrs_l494_v10_traffic.glb
+EXTERIOR PASS Godot capture front
+EXTERIOR PASS Godot capture rear
+EXTERIOR PASS Godot capture left
+EXTERIOR PASS Godot capture right
+EXTERIOR PASS Godot capture corner-front
+EXTERIOR PASS Godot capture corner-rear
+EXTERIOR PASS Godot capture front-plate
+EXTERIOR PASS Godot capture rear-plate
+EXTERIOR PASS Godot capture front-lamp
+EXTERIOR PASS Godot capture rear-lamp
+L494_EXTERIOR_RESULT 0
+
+Ordinary garage, vehicle and persistence smoke test (headless)
+PASS unlocked in the standard starting garage
+PASS fixed fictional plate has one car even after repeated garage requests
+PASS normal garage references independent early L494 GLB
+PASS wheel pivots and measured wheelbase
+PASS both vehicle meshes bear the exact scripted fictional plate
+PASS two fictional green EV plates
+PASS two fictional green EV plates
+PASS walk to door and enter with normal vehicle action
+PASS left driver door physical hinge
+PASS ordinary first-person driver camera
+PASS surface driving moves functional speed display
+PASS save and continue retain vehicle and exact plate string
+L494_RESULT 0
+
+Waibaidu bridge (headless physics, 60 FPS configured)
+PASS bridge road-to-road model 9 reverse false trial 0 frames 1513
+PASS bridge road-to-road model 9 reverse false trial 1 frames 1514
+PASS stopped on approach then resumed model 9 reverse false
+PASS bridge road-to-road model 9 reverse false trial 2 frames 1513
+PASS bridge road-to-road model 9 reverse true trial 0 frames 1513
+PASS bridge road-to-road model 9 reverse true trial 1 frames 1513
+PASS stopped on approach then resumed model 9 reverse true
+PASS bridge road-to-road model 9 reverse true trial 2 frames 1512
+WAIBAIDU_DRIVE_RESULT failures 0 attempts 6
+
+Independent light binding and braking test (headless)
+EXTERIOR PASS new optical meshes bind to existing vehicle light controls
+EXTERIOR PASS night enables the new front light guides
+EXTERIOR PASS braking brightens the new rear optics
+L494_EXTERIOR_RESULT 0
+
+Recorded desktop driving using the play scene
+L494_CAPTURE_MOVING bridge (-1177.001, 3.705578, -992.7712) speed 6.25478853797894
+L494_RECORD_RESULT bridge completed at 1477 frames
+L494_CAPTURE_MOVING ring (-176.6306, -0.013058, -507.9231) speed 6.37197742471236
+L494_RECORD_RESULT ring completed at 1893 frames

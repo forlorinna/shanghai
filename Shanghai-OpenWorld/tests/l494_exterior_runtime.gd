@@ -2,6 +2,7 @@ extends SceneTree
 const Game = preload("res://game/main.tscn")
 const Car = preload("res://assets/vehicles/vehicle.gd")
 const RRS = preload("res://assets/vehicles/rrs_l494_vehicle.gd")
+const Imported = preload("res://assets/vehicles/imported_vehicle.gd")
 const Diagnostics = preload("res://systems/build_diagnostics.gd")
 var failures := 0
 var game: Node3D
@@ -28,9 +29,12 @@ func _run() -> void:
 	if not near or not middle:
 		quit(1)
 		return
+	var require_optics := OS.get_cmdline_user_args().has("--require-oem-optics")
 	for asset in [near,middle]:
 		check(asset.get_child(0).get_child_count()>0,"appearance scene is populated: "+asset.scene_file_path)
 		check(asset.find_children("*0F016*","MeshInstance3D",true,false).size()==2,"two physical owner plates: "+asset.scene_file_path)
+		if require_optics:
+			_check_optics(asset)
 	game.enter_vehicle(rover)
 	rover.door_timer = 0
 	game.camera_mode = 0
@@ -51,11 +55,36 @@ func _run() -> void:
 	check(ai_body.scene_file_path==RRS.TRAFFIC and ai.plate_text!=RRS.NUMBER,"low traffic model avoids reusing owner's plate")
 	for part: MeshInstance3D in ai_body.find_children("*0F016*","MeshInstance3D",true,false):
 		check(not part.visible,"traffic hides fixed number on "+str(part.name))
+	if require_optics:
+		_check_optics(ai_body)
 	ai.free()
-	if DisplayServer.get_name()!="headless" and OS.get_cmdline_user_args().size()>0:
+	if require_optics:
+		_check_lighting()
+	if DisplayServer.get_name()!="headless" and OS.get_cmdline_user_args().size()>0 and not OS.get_cmdline_user_args()[0].begins_with("--"):
 		await _capture(OS.get_cmdline_user_args()[0])
 	print("L494_EXTERIOR_RESULT ", failures)
 	quit(failures)
+
+func _check_optics(asset: Node3D) -> void:
+	for part in ["convex_tinted_projector_objective", "inboard_ribbed_reflector_chamber",
+		"Light_Day_rising_outer_light_guide", "Light_Tail_folded_outer_red_wing",
+		"lower_clear_ribbed_reverse_lens"]:
+		var count := 0
+		for mesh in asset.find_children("*","MeshInstance3D",true,false):
+			count += int(str(mesh.name).replace(" ","_").contains(part))
+		check(count==2,"both sides use "+part+" in "+asset.scene_file_path)
+
+func _check_lighting() -> void:
+	check(rover.model_headlights.size()>=4 and rover.model_brakelights.size()>=12 and
+		rover.indicator_materials.size()>=8,"new optical meshes bind to existing vehicle light controls")
+	Imported.lighting(rover,true,false,false,false)
+	check(rover.model_headlights.all(func(lamp): return lamp.emission_enabled),
+		"night enables the new front light guides")
+	Imported.lighting(rover,false,true,false,false)
+	check(rover.model_brakelights.all(func(lamp):
+		return lamp.emission_enabled and is_equal_approx(lamp.emission_energy_multiplier,2.4)
+	),"braking brightens the new rear optics")
+	Imported.lighting(rover,false,false,false,false)
 
 func _capture(folder: String) -> void:
 	assert(DirAccess.make_dir_recursive_absolute(folder)==OK)
@@ -81,5 +110,16 @@ func _capture(folder: String) -> void:
 		await process_frame
 		await RenderingServer.frame_post_draw
 		check(root.get_texture().get_image().save_png(folder.path_join(str(pose[0])+".png"))==OK,"Godot capture "+str(pose[0]))
+	for closeup in [
+		["front-lamp",Vector3(.96,1.14,-3.16),Vector3(.72,1.00,-2.26)],
+		["rear-lamp",Vector3(.99,1.19,3.21),Vector3(.72,1.02,2.30)],
+	]:
+		game.camera.global_position = rover.to_global(closeup[1])
+		game.camera.look_at(rover.to_global(closeup[2]))
+		game.camera.fov = 38.0
+		await process_frame
+		await RenderingServer.frame_post_draw
+		check(root.get_texture().get_image().save_png(folder.path_join(str(closeup[0])+".png"))==OK,
+			"Godot capture "+str(closeup[0]))
 	var diag := FileAccess.open(folder.path_join("visible-asset.json"),FileAccess.WRITE)
 	diag.store_string(JSON.stringify(Diagnostics.inspect(game).current_vehicle,"  "))

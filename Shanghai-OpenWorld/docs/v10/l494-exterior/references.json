@@ -55,6 +55,27 @@
       "kind": "Chinese small vehicle plate standard",
       "url": "https://ywtb.mps.gov.cn/gabzh/portal/stdDetail/315218",
       "constraint": "GA 36-2018 440×140 mm blue and white, physical plate retained with fictional internal identifier only."
+    },
+    {
+      "kind": "Original-equipment lamp catalogue",
+      "url": "https://www.magnetimarelli-parts-and-services.de/content/dam/mmamps/italy/products/ricambi/bodyparts/Parts_Lighting_EN.pdf#page=272",
+      "sha256": "5c86603ee5276b03824d7d83a9b014a58f410ee7c2bf81bf60e18b1a62755987",
+      "locator": "PDF p.272, printed p.268, 04/2013–12/2017 applications",
+      "constraint": "Early L494 front D3S 712476601129 / 712476701129 and rear 714026320802 / 714026320702. Outer outlines and optical features were digitized; perspective and lens depth remain uncertain."
+    },
+    {
+      "kind": "Jaguar Land Rover front bumper design filing",
+      "url": "https://patents.google.com/patent/USD726083S1/en",
+      "sha256": "0a185d8c21b28540c720083829f8679cc9bda60f67618cee0bcc59ba44e6d86d",
+      "locator": "Fig. 5, PDF p.5",
+      "constraint": "Front view of lower bumper and supports. Used to register relative openings, outboard apertures and fog lamp positions. Figure has no production XYZ dimensions."
+    },
+    {
+      "kind": "Jaguar Land Rover grille design filing",
+      "url": "https://patents.google.com/patent/USD711293S1/en",
+      "sha256": "324cbc05d2ffeef557f560a29edfb8aa234153618c650e9f581aef11f21e48e9",
+      "locator": "Fig. 5, PDF p.5",
+      "constraint": "Front view of two perforated rows, central links and the oval mount. Fore/aft placement remains fitted to the existing model."
     }
   ],
   "vehicle": {

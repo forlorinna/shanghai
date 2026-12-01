@@ -1,5 +1,5 @@
 {
-  "side_corrected_projection_iou": 0.8614,
+  "side_corrected_projection_iou": 0.8697,
   "correspondence": "Brochure p60 side image and Blender orthographic alpha; wheel centres and height used for registration.",
   "limitations": "Source projection, photo segmentation, shadows and ground differ. This value does not verify production surface tolerance.",
   "legend": {

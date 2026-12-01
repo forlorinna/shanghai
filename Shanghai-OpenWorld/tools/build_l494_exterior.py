@@ -11,7 +11,7 @@ import sys
 
 import bpy
 from mathutils import Matrix, Vector
-from mathutils.geometry import tessellate_polygon
+from mathutils.geometry import delaunay_2d_cdt, tessellate_polygon
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_r24_l494 import cabin, controls, make_text, palette, plate_lettering, ROOT, PLATE
 from build_v10_l494 import group, paint, radial, surface, tube, box
@@ -288,67 +288,221 @@ def applied(name, outline, mat, car, rear=False, depth=.007):
     return surface(name,mesh_verts,faces,mat,car,True)
 
 
+# Lens landmarks digitized from Marelli Parts Lighting EN, PDF p.272.
+# Source pixel coordinates use the 1020 x 1500 page raster. The supplier's
+# isolated assemblies are not orthographic: map position to the existing OEM
+# fascia envelope and keep projection depth an editable estimate.
+HEADLAMP = [(82,583),(85,558),(103,537),(119,529),(125,517),
+            (195,516),(242,511),(274,503),(287,511),(289,548),
+            (282,574),(263,587),(219,599),(148,609),(105,613),(89,608)]
+TAILLAMP = [(81,1077),(176,1077),(221,1080),(264,1091),(285,1098),
+            (289,1116),(273,1121),(259,1136),(251,1157),
+            (246,1186),(80,1190),(77,1178)]
+
+
+def lamp_points(samples, side, rear=False):
+    if rear:
+        return [(side*(.518+(x-77)*.00201), 1.117-(y-1077)*.00173) for x,y in samples]
+    return [(side*(.534+(x-82)*.00192), 1.080-(y-503)*.00155) for x,y in samples]
+
+
+def inside_loop(point, loop):
+    y,z=point
+    inside=False
+    for (y0,z0),(y1,z1) in zip(loop,loop[1:]+loop[:1]):
+        if (z0>z)!=(z1>z) and y<(y1-y0)*(z-z0)/(z1-z0)+y0:
+            inside=not inside
+    return inside
+
+
+def fascia_skin(car, material, name, rear, stage, apertures):
+    recipe=FACE_REAR if rear else FACE_FRONT
+    low, high=recipe[0][0],recipe[-1][0]
+    rows,columns=(33,48) if stage=="near" else (21,33)
+    def profile(row, col):
+        z=low+(high-low)*row/rows
+        _,width,_=controls(recipe,z)
+        return (width*(2*col/columns-1),z)
+    outlines=[[profile(0,c) for c in range(columns)]
+              +[profile(r,columns) for r in range(rows)]
+              +[profile(rows,c) for c in range(columns,0,-1)]
+              +[profile(r,0) for r in range(rows,0,-1)], *apertures]
+    points=[]
+    edges=[]
+    for loop in outlines:
+        offset=len(points)
+        points.extend(loop)
+        edges.extend((offset+i,offset+(i+1)%len(loop)) for i in range(len(loop)))
+    for r in range(1,rows):
+        for c in range(1,columns):
+            point=profile(r,c)
+            if not any(inside_loop(point,loop) for loop in apertures):
+                points.append(point)
+    vertices,_,triangles,*_=delaunay_2d_cdt([Vector(p) for p in points],edges,[],0,1.e-6)
+    faces=[]
+    for tri in triangles:
+        yz=sum((vertices[i] for i in tri),Vector((0,0)))/3
+        if not inside_loop(yz,outlines[0]) or any(inside_loop(yz,loop) for loop in apertures):
+            continue
+        faces.append(tri[::-1] if rear else tri)
+    return surface(name,[face(*point,rear) for point in vertices],faces,material,car,True)
+
+
+def lamp_seal(name, loop, car, material, rear, step):
+    lip=[face(y,z,rear,d) for d in (0.,step) for y,z in loop]
+    n=len(loop)
+    # The pocket walls must be visible looking down into the headlamp.
+    verts=lip+lip
+    rim=[(i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n)]
+    faces=rim+[tuple(i+2*n for i in reversed(q)) for q in rim]
+    surface(name,verts,faces,material,car,False)
+
+
+def optical_guide(name, controls_px, side, car, material, thickness, depth, rear=False, closed=False):
+    pts=lamp_points(controls_px,side,rear)
+    path(name,[face(y,z,rear,depth) for y,z in pts],thickness,material,car,2,closed)
+
+
+def front_optics(side,car,m,outline,stage):
+    lamp_seal("molded headlamp aperture sidewall",outline,car,m["trim"],False,-.061)
+    applied("inset headlight black backing pan",outline,m["intake"],car,depth=-.061)
+    inner=[(90,579),(97,561),(112,549),(149,547),(160,553),(168,566),
+           (167,581),(160,592),(144,600),(114,602),(98,596)]
+    optical_guide("inboard rounded rectangular D3S reflector bezel",inner,side,car,m["alloy"],.0055,-.036,closed=True)
+    applied("inboard ribbed reflector chamber",lamp_points([(100,580),(107,564),(120,556),(148,555),
+            (157,562),(158,577),(149,589),(115,591),(104,587)],side),m["atlas"],car,depth=-.044)
+    optical_guide("inboard reflector lower light pipe",[(101,583),(109,591),(127,593),(148,589),(158,578)],
+                  side,car,m["optic_white"],.004,-.030)
+    y,z=lamp_points([(212,544)],side)[0]
+    segments=40 if stage=="near" else 24
+    ring=[(y+.047*cos(i*tau/segments),z+.040*sin(i*tau/segments)) for i in range(segments)]
+    path("single outboard xenon projector surround",
+         [face(u,v,False,-.032) for u,v in ring],.005,m["alloy"],car,1,True)
+    patch("convex tinted projector objective",lambda u,v:face(
+        y+.041*u*cos(v*tau),z+.035*u*sin(v*tau),False,-.038+.018*(1-u*u)),
+        7,segments,m["screen"],car)
+    optical_guide("Light_Day rising outer light guide",
+                  [(164,594),(185,593),(208,589),(227,584),(240,577),(250,567),
+                   (255,554),(257,539),(257,526)],side,car,m["optic_white"],.005,-.022)
+    suffix="Left" if side==1 else "Right"
+    for i in range(4 if stage=="near" else 2):
+        x=266+i*3
+        optical_guide("Light_Indicator_"+suffix+" segmented outer marker",
+                      [(x,557-i*4),(x+1,545-i*4),(x,534-i*4)],side,car,m["amber"],.0028,-.024)
+    applied("clear swept headlamp glazing",outline,m["head_glass"],car,depth=.003)
+
+
+def rear_optics(side,car,m,outline,stage):
+    lamp_seal("rear lamp aperture sidewall",outline,car,m["trim"],True,-.030)
+    applied("recessed rear lamp backing pan",outline,m["intake"],car,True,-.030)
+    core=[(99,1090),(117,1083),(196,1084),(215,1090),(222,1106),
+          (222,1124),(216,1138),(198,1147),(120,1148),(108,1141),(100,1127)]
+    wing=[(224,1091),(248,1095),(276,1103),(280,1110),(269,1116),
+          (255,1126),(243,1144),(224,1147),(228,1125),(228,1108)]
+    for name,loop in (("inner stop lamp cell",core),("folded outer red wing",wing)):
+        applied("Light_Tail "+name,lamp_points(loop,side,True),m["red_lens"],car,True,-.010)
+    optical_guide("Light_Brake inner running light guide",
+                  [(117,1095),(111,1107),(112,1120),(117,1131),(128,1137),
+                   (190,1137),(202,1132),(209,1121)],side,car,m["optic_red"],.004,-.004,True)
+    clear=[(88,1161),(240,1157),(237,1178),(88,1184)]
+    applied("lower broad silver reverse and indicator reflector",lamp_points(clear,side,True),m["alloy"],car,True,-.017)
+    for i in range(13 if stage=="near" else 6):
+        x=94+i*(130/(12 if stage=="near" else 5))
+        optical_guide("reverse lens molded flutes",[(x,1179),(x+1,1163)],side,
+                      car,m["atlas"],.0018,-.008,True)
+    applied("lower clear ribbed reverse lens",lamp_points(clear,side,True),m["head_glass"],car,True,-.003)
+    applied("clear rear outer lens cover",outline,m["head_glass"],car,True,.002)
+
+
+def front_grille(car,m,stage):
+    # JLR D711293, fig. 5: two diamond-pattern horizontal grille bands,
+    # wider at the top, with the oval badge integrated into the lower band.
+    outline=[(-.577,1.068),(-.548,1.024),(-.518,.995),(-.535,.940),
+             (-.505,.896),(-.438,.887),(.438,.887),(.505,.896),
+             (.535,.940),(.518,.995),(.548,1.024),(.577,1.068)]
+    applied("radiator grille dark molded surround",outline,m["trim"],car,depth=.014)
+    for row,(width,z) in enumerate(((.485,1.024),(.460,.947))):
+        half_height=.024
+        rails=[(-width,z+half_height),(width,z+half_height),
+               (width-.023,z-half_height),(-width+.023,z-half_height)]
+        applied("black backing for HSE diamond grille band",rails,m["intake"],car,depth=.026)
+        path("satin edge of HSE grille band",[face(y,h,False,.035) for y,h in rails],
+             .0048,m["alloy"],car,1,True)
+        cell_w=2*width/9
+        for i in range(9):
+            middle=-width+(i+.5)*cell_w
+            cell=[(middle-cell_w*.5,z),(middle,z+.016),
+                  (middle+cell_w*.5,z),(middle,z-.016)]
+            path("stamped diamond web",[face(y,h,False,.036) for y,h in cell],
+                 .0038 if stage=="traffic" else .0045,m["atlas"],car,0,True)
+        if row==1:
+            ellipse=[(.324+.057*cos(i*tau/36),z+.022*sin(i*tau/36)) for i in range(36)]
+            applied("oval black green radiator badge",ellipse,m["badge"],car,depth=.044)
+            path("oval radiator badge satin rim",[face(y,h,False,.047) for y,h in ellipse],
+                 .0027,m["atlas"],car,1,True)
+    for y in (-.321,-.162,0,.162,.321):
+        path("vertical ties separating the HSE grille bands",
+             [face(y,z,False,.027) for z in (.968,1.003)],.0062,m["trim"],car)
+
+
+def front_valance(car,m,stage):
+    # JLR D726083, fig. 5. Calibrate the separated fog lamps, outboard
+    # vents, twin central bars and broad pressed silver insert to the nose.
+    def fit(samples,side=1):
+        return [(side*(x-380)*.00425,.316+(434-y)*.00369) for x,y in samples]
+    central=[(225,415),(233,391),(248,355),(261,344),(277,337),
+             (483,337),(499,345),(511,363),(525,393),(535,417),
+             (515,428),(247,428)]
+    applied("deep charcoal central bumper surround",fit(central),m["trim"],car,depth=.016)
+    for row,(left,right,y0,y1) in enumerate(((257,503,337,350),(272,488,373,385))):
+        slot=[(left+9,y0),(right-9,y0),(right,y1),(left,y1)]
+        applied("upper and lower horizontal cooling openings",fit(slot),m["intake"],car,depth=.023)
+        for x in (300,342,412,475):
+            pts=fit([(x,y0+1),(x,y1)])
+            path("cooling opening separator",[face(y,z,False,.030) for y,z in pts],
+                 .004 if row==1 else .005,m["trim"],car)
+    skid=[(257,414),(263,403),(275,385),(290,382),(476,382),
+          (488,392),(499,412),(495,427),(266,427)]
+    applied("wide satin pressed HSE lower bumper insert",fit(skid),m["alloy"],car,depth=.027)
+    for x in (301,417):
+        outline=fit([(x-11,420),(x-7,406),(x,401),(x+44,401),
+                     (x+51,405),(x+60,420),(x+47,425),(x-1,425)])
+        path("pressed relief in skid trim",[face(y,z,False,.032) for y,z in outline],
+             .0025,m["trim"],car,1,True)
+    for side in (1,-1):
+        vent=[(514,329),(533,323),(579,324),(587,330),(585,349),
+              (577,362),(568,370),(531,370),(522,360)]
+        applied("separate outboard bumper opening",fit(vent,side),m["intake"],car,depth=.016)
+        for y in (333,355,365):
+            pts=fit([(526+(y-333)*.28,y),(572+(333-y)*.10,y-1)],side)
+            path("dark outboard vent vane",[face(h,z,False,.024) for h,z in pts],
+                 .0043,m["alloy"] if y==333 else m["trim"],car)
+        if stage=="near":
+            for x in range(531,574,8):
+                pts=fit([(x,330),(x+4,342)],side)
+                path("secondary outer vent lattice",[face(h,z,False,.025) for h,z in pts],
+                     .0015,m["atlas"],car)
+        fog=[(546,389),(576,389),(570,397),(551,398)]
+        applied("separate low-mounted fog lamp",fit(fog,side),m["optic_white"],car,depth=.019)
+
+
 def fascia(car,m,n,stage):
-    for rear,recipe in [(False,FACE_FRONT),(True,FACE_REAR)]:
-        low,high=recipe[0][0],recipe[-1][0]
-        def fn(u,v):
-            z=low+(high-low)*u
-            _,w,_=controls(recipe,z)
-            return face(w*(2*v-1),z,rear)
-        patch("sculpted rear tailgate and valance" if rear else "sculpted front bumper skin",fn,n,52 if stage=="near" else 30,m["body"],car,not rear)
-    grille=[(-.573,1.042),(-.524,.935),(-.435,.886),(.436,.886),(.524,.933),(.573,1.042)]
-    applied("radiator surround dark molded step",grille,m["trim"],car,depth=.009)
-    inside=[(y*.926,.968+(z-.968)*.82) for y,z in grille]
-    applied("recessed black radiator core",inside,m["intake"],car,depth=.013)
-    path("small satin lip around upper grille",[face(y,z,False,.015) for y,z in grille],.006,m["alloy"],car,1,True)
-    for z,num,dx in [(.916,12,0),(.952,13,.018),(.989,13,0)]:
-        for i in range(num):
-            y=(i-(num-1)*.5)*.076+dx
-            loop=[face(y+.043*cos(j*tau/6),z+.016*sin(j*tau/6),False,.020) for j in range(6)]
-            path("early HSE dark silver grille cell",loop,.004,m["alloy"],car,0,True)
-    for z,w in ((.979,.481),(1.012,.465)):
-        path("upper HSE horizontal radiator accent",[face(w*(i/29*2-1),z,False,.024) for i in range(30)],.0045,m["atlas"],car)
-    intake=[(-.684,.319),(-.619,.454),(-.531,.628),(-.421,.652),(.421,.652),(.531,.628),(.619,.454),(.684,.319)]
-    applied("main bumper dark frame",intake,m["trim"],car,depth=.012)
-    applied("lower radiator intake recess",[(y*.86,.47+(z-.47)*.77) for y,z in intake],m["intake"],car,depth=.016)
-    for z,w in [(.373,.537),(.425,.517),(.479,.487),(.533,.453),(.573,.426)]:
-        path("recessed lower grille vane",[face(w*(i/16*2-1),z,False,.022) for i in range(17)],.007,m["trim"],car)
-    applied("lower front satin skid bar",[(-.571,.354),(-.482,.335),(.482,.335),(.571,.354),(.462,.374),(-.462,.374)],m["alloy"],car,depth=.026)
-    bumper_line=[(-.646,.380),(-.592,.481),(-.526,.587),(-.417,.630),(.417,.630),(.526,.587),(.592,.481),(.646,.380)]
-    path("satin aperture contour", [face(y,z,False,.027) for y,z in bumper_line],.009,m["alloy"],car,2)
+    for rear,reference in ((False,HEADLAMP),(True,TAILLAMP)):
+        apertures=[lamp_points(reference,side,rear) for side in (-1,1)]
+        name="sculpted rear tailgate and valance" if rear else "sculpted front bumper skin"
+        fascia_skin(car,m["body"],name,rear,stage,apertures)
+        for side,outline in zip((-1,1),apertures):
+            if rear:
+                rear_optics(side,car,m,outline,stage)
+            else:
+                front_optics(side,car,m,outline,stage)
+
+    front_grille(car,m,stage)
+    front_valance(car,m,stage)
     applied("rear step and bumper lower valance",[(-.885,.397),(-.719,.541),(-.587,.536),(-.412,.589),(.412,.589),(.587,.536),(.719,.541),(.885,.397),(.703,.311),(-.703,.311)],m["trim"],car,True,.012)
     applied("tailgate number plate recess",[(-.360,.873),(-.319,1.047),(.319,1.047),(.360,.873)],m["trim"],car,True,.015)
-    path("rear liftgate upper brightwork",[face((i/52-.5)*1.67,1.079,True,.018) for i in range(53)],.010,m["alloy"],car)
     for side in [-1,1]:
         local=lambda vec:[(y*side,z) for y,z in vec]
-        ft=local([(.505,1.058),(.634,1.066),(.869,1.094),(.955,1.078),(.927,1.038),(.881,.958),(.810,.919),(.529,.907)])
-        applied("xenon projector moulded blackout housing",ft,m["intake"],car,depth=.018)
-        for yy,z,r in [(side*.624,.949,.035),(side*.757,.960,.040)]:
-            pts=[(yy+r*cos(i*tau/36),z+r*.88*sin(i*tau/36)) for i in range(36)]
-            applied("satin projector ring surround",pts,m["alloy"],car,depth=.027)
-            pupil=[(yy+(y-yy)*.76,z+(zz-z)*.74) for y,zz in pts]
-            applied("dark projector clear objective",pupil,m["screen"],car,depth=.030)
-            path("soft silver lower projector bezel",
-                 [face(yy+r*.90*cos(pi+i*pi/30),z+r*.82*sin(pi+i*pi/30),False,.034) for i in range(31)],
-                 .0034,m["atlas"],car)
-        drl=local([(.527,.932),(.625,.927),(.753,.934),(.821,.956),(.865,1.002),(.907,1.028)])
-        path("Light_Day_early signature bent optic",[face(y,z,False,.033) for y,z in drl],.0065,m["optic_white"],car,2)
-        lamp_side="Left" if side==1 else "Right"
-        path("Light_Indicator_"+lamp_side+" recessed lens",
-             [face(y,z,False,.034) for y,z in local([(.808,.968),(.866,.983),(.895,1.000)])],.004,m["amber"],car)
-        applied("crossover fluted clear headlight lens",ft,m["head_glass"],car,depth=.039)
-        fog=local([(.647,.621),(.899,.627),(.857,.453),(.702,.454)])
-        applied("outer lower air intake",fog,m["intake"],car,depth=.012)
-        applied("front recessed fog lens",local([(.715,.484),(.823,.482),(.848,.524),(.700,.525)]),m["optic_white"],car,depth=.023)
-        for z in (.548,.574):
-            path("outer intake rib",[face(y,z,False,.021) for y in (side*.678,side*.738,side*.878)],.006,m["trim"],car)
-        rt=local([(.511,1.101),(.906,1.115),(.964,1.111),(.936,1.072),(.893,.964),(.738,.920),(.515,.921)])
-        applied("rear L-shaped smoked edge",rt,m["intake"],car,True,.018)
-        applied("Light_Tail wraparound ruby lamp jewel",local([(.541,1.083),(.906,1.095),(.916,1.068),(.870,.981),(.793,.982),(.746,.957),(.550,.961)]),m["red_lens"],car,True,.026)
-        reverse=local([(.541,.936),(.761,.936),(.807,.962),(.541,.960)])
-        applied("rear satin light-pipe backing",reverse,m["alloy"],car,True,.029)
-        applied("rear lower clear reverse lens",reverse,m["head_glass"],car,True,.032)
-        path("Light_Brake tail optic internal bar",[face(y,z,True,.036) for y,z in local([(.583,.982),(.765,.982),(.827,1.007),(.885,1.065)])],.0065,m["optic_red"],car,2)
         applied("lower rear red reflector",local([(.762,.479),(.899,.494),(.895,.461),(.785,.446)]),m["red_lens"],car,True,.021)
         exhaust= group("rolled exhaust outlet",(face(side*.648,.347,True)[0],side*.648,.347),car)
         exhaust.rotation_euler.z=pi*.5
@@ -428,11 +582,12 @@ def make(stage):
     m["glass"]=paint("rear solar tinted glass",(.015,.022,.029,.74),.20,.0,.55)
     m["front_side_glass"]=paint("front side glass",(.022,.033,.041,.50),.17,0,.53)
     m["windshield"]=paint("windshield low iron glass",(.031,.051,.066,.30),.14,0,.55)
+    m["badge"]=paint("black green grille badge",(.021,.051,.033,1),.24,.24,.44)
     m["head_glass"]=paint("clear lamp polycarbonate",(.30,.37,.41,.16),.12,0,.48)
     car=group("RRS_L494_2015_BLACK")
     car["game_vehicle_id"]="RRS_L494_2015_BLACK"
     car["game_plate_text"]=PLATE
-    car["generation"]="exterior-blueprint-v2"
+    car["generation"]="exterior-blueprint-v3"
     car["lod"]=stage
     d=group("Grp_Door_Left_0",(.922,.944,.858),car)
     roof_and_glass(car,m,n)
@@ -460,6 +615,14 @@ def make(stage):
     if inside or stage=="middle":
         existing=set(bpy.data.objects)
         cabin(car,m)
+        # The reused flat inner liner protrudes through the swept outer rear
+        # corners and through both lamp pockets. Follow the skin at a fixed
+        # interior setback while retaining the finished cargo area.
+        liner=bpy.data.objects.get("Inside tailgate padded")
+        bpy.data.objects.remove(liner,do_unlink=True)
+        patch("inside tailgate padded swept liner",
+              lambda u,v:face((v*2-1)*.88,.60+.54*u,True,-.091),
+              13,18,m["leather"],car,True)
         if stage=="middle":
             for component in set(bpy.data.objects)-existing:
                 if component.type == "CURVE":

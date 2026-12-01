@@ -1,8 +1,8 @@
 {
   "near": {
-    "sha256": "948e6df093facba6da9acdc5ed125f4976ff8c2c7a87f2a62813dfa62bc3fed5",
+    "sha256": "86d5e23f048080051fa3b8bd096a9f0e310fb411daf983f190cbeadfc7171daf",
     "extents_m": [
-      4.88519,
+      4.89195,
       2.22,
       1.805
     ],
@@ -13,12 +13,12 @@
         0.0
       ],
       [
-        2.4493918418884277,
+        2.456155776977539,
         1.1100000143051147,
         1.8049999475479126
       ]
     ],
-    "triangle_total": 134017,
+    "triangle_total": 122495,
     "axle_points": {
       "Grp_Wheel_Steering_Rotating_0_0": [
         1.6089999675750732,
@@ -43,9 +43,9 @@
     }
   },
   "middle": {
-    "sha256": "5d0f98e23f2f2ba1a1f60dd29b52a66674169a7f95180f80acdfd3edf06bdecc",
+    "sha256": "d8c6c6a99b944451130f52c4e13fb5dd147ca8a6c8ecb03a3d2c66841a4fce81",
     "extents_m": [
-      4.88519,
+      4.89195,
       2.22,
       1.805
     ],
@@ -56,12 +56,12 @@
         0.0
       ],
       [
-        2.4493918418884277,
+        2.456155776977539,
         1.1100000143051147,
         1.8049999475479126
       ]
     ],
-    "triangle_total": 99340,
+    "triangle_total": 91169,
     "axle_points": {
       "Grp_Wheel_Steering_Rotating_0_0": [
         1.6089999675750732,
@@ -86,9 +86,9 @@
     }
   },
   "traffic": {
-    "sha256": "b6110e75eecf46666a1da54c7e23e35dfdb00924992dfd16eaab76e9bc646096",
+    "sha256": "24cfe5efc01e89551d0418c2b758e2a71affd96cd0100a4dbc068c17c1da6916",
     "extents_m": [
-      4.88519,
+      4.89195,
       2.22,
       1.80219
     ],
@@ -99,12 +99,12 @@
         0.002814382314682007
       ],
       [
-        2.4493918418884277,
+        2.456155776977539,
         1.1100000143051147,
         1.8049999475479126
       ]
     ],
-    "triangle_total": 60359,
+    "triangle_total": 54045,
     "axle_points": {
       "Grp_Wheel_Steering_Rotating_0_0": [
         1.6089999675750732,
