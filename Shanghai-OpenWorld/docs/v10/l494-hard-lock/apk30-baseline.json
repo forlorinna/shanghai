@@ -1,0 +1,53 @@
+{
+  "download_sha256": "f0467f89fa8d3a9a32f4878120998eb24bf3e65af789871551b197d44602a320",
+  "git_head": "ddbdfad320e9917afa6e857412eea685eedc1251",
+  "master": "assets/models/source_blend/vehicles/rrs_l494_exterior.blend",
+  "master_sha256": "be25391d73d0c94961484bf2fb6c4474e86a87348d4ce867a28b71f3084746b9",
+  "build_identity": {
+    "build_code": 30,
+    "version_name": "9.2.4",
+    "commit": "5b62baa0c463623ac9c4435f86ac12b1ddfdaad1",
+    "export_utc": "2026-12-01T07:10:03+00:00",
+    "asset_manifest_sha256": "1a5566e7e66ae66e1a040726e0a9234e11e4ea912b6e327d4eaf929476a72569",
+    "map_revision": "72e4e52b0896",
+    "map_sha256": {
+      "maps/city.json": "9465b34b9f69c00e636e07301ff41c4a79841e2e4e322dee923e932d9bb6e6b0",
+      "maps/transport_v9.json": "04d267e91bd2e0b161f8a5f9475c9e97bb41a3b1d2cfc9ec34b4d63f3c8375ab",
+      "maps/reality/index.json": "7e32627e2e19bbedd9bddec71037e7398d341fb12002111a4cef96c82d20d360"
+    }
+  },
+  "models": {
+    "near": {
+      "apk_scene": "assets/.godot/imported/rrs_l494_v10_near.glb-94242264d8b9dd8f55c9b85c25971d3e.scn",
+      "scene_sha256": "ac4eebf687f7706b5b95316cde23b9223ded8177fdaaf6354f380bcf82811446",
+      "glb": "assets/vehicles/models/rrs_l494_v10_near.glb",
+      "glb_sha256": "92d1626a02b02168f4570572c75a3ff959383f591445b00f8b1dea0126a5e3ad"
+    },
+    "middle": {
+      "apk_scene": "assets/.godot/imported/rrs_l494_v10_middle.glb-33f0c30550c158f6966ec562e03b2309.scn",
+      "scene_sha256": "10f58de5783c0804636ca95e324a7ed1af5cb4166504efe76f7fbaef63b25765",
+      "glb": "assets/vehicles/models/rrs_l494_v10_middle.glb",
+      "glb_sha256": "01df3b02818b7f49ca52341f966c1c528291ccb89a60d2b88909777a7d8a9c96"
+    },
+    "far": {
+      "apk_scene": "assets/.godot/imported/rrs_l494_v10_traffic.glb-831388dcb13b81302008c13c108d4ae7.scn",
+      "scene_sha256": "02678788d2cb1d8871c5cfeedef57726c9f24300db105d63f9ca4eaec2ab7b1d",
+      "glb": "assets/vehicles/models/rrs_l494_v10_traffic.glb",
+      "glb_sha256": "7d59952bed33ea37e74293afd8621ba3c9c90cbac153f0ce75b246799d6ee391"
+    }
+  },
+  "packaged_l494_entries": [
+    "assets/.godot/imported/rrs_l494_v10_middle.glb-33f0c30550c158f6966ec562e03b2309.scn",
+    "assets/assets/vehicles/models/rrs_l494_v10_middle.glb.import",
+    "assets/.godot/imported/rrs_l494_v10_middle_l494_clamshell_normal.png-f2016331d21b75171d5402a4ed20e441.etc2.ctex",
+    "assets/assets/vehicles/models/rrs_l494_v10_middle_l494_clamshell_normal.png.import",
+    "assets/.godot/imported/rrs_l494_v10_near.glb-94242264d8b9dd8f55c9b85c25971d3e.scn",
+    "assets/assets/vehicles/models/rrs_l494_v10_near.glb.import",
+    "assets/.godot/imported/rrs_l494_v10_near_l494_clamshell_normal.png-f806069e91111aa7a5451ab2d1a19235.etc2.ctex",
+    "assets/assets/vehicles/models/rrs_l494_v10_near_l494_clamshell_normal.png.import",
+    "assets/.godot/imported/rrs_l494_v10_traffic.glb-831388dcb13b81302008c13c108d4ae7.scn",
+    "assets/assets/vehicles/models/rrs_l494_v10_traffic.glb.import",
+    "assets/assets/vehicles/rrs_l494_vehicle.gdc",
+    "assets/assets/vehicles/rrs_l494_vehicle.gd.remap"
+  ]
+}

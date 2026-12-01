@@ -1,0 +1,19 @@
+{
+  "configuration": "2015 US MY HSE, standard bumpers, road suspension, 20-inch Style 520, left-hand drive",
+  "dimensions_source": "Land Rover 2015 North American brochure PDF page 62, unless noted. The wheel selection is from p.26. US values printed in inches are converted using 25.4 mm/in.",
+  "overall_length_mm": 4851.4,
+  "wheelbase_mm": 2923.54,
+  "front_track_mm": 1689.1,
+  "rear_track_mm": 1684.02,
+  "height_roof_rails_mm": 1780.54,
+  "height_aerial_mm": 1800.86,
+  "standard_obstacle_clearance_mm": 213.36,
+  "mirrors_deployed_mm": 2219.96,
+  "mirrors_folded_mm": 2072.64,
+  "tyre": "255/55 R20",
+  "tyre_nominal_diameter_mm": 788.5,
+  "front_axle_x_mm": 1609.0,
+  "rear_axle_x_mm": -1314.54,
+  "datum_note": "The x positions locate the OEM wheelbase on the cage against the traced side profile. The fore/aft split is estimated from the side image, not an OEM specification. Contact datum Z=0. Body width without mirrors and unladen tyre loaded radius are not signed-off by the brochure.",
+  "raster_note": "Right-side working raster marks front axle (446.5,164), rear axle (121.5,164) and floor row 208. Uniform scale on both axes uses their horizontal separation only."
+}

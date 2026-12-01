@@ -1,0 +1,36 @@
+R26 STARTUP 1 seed=14260 AI=4 collision=0 rover=1 bay=(-241.0131, 0.12, -513.8213)
+R26 STARTUP 2 seed=14261 AI=9 collision=0 rover=1 bay=(-241.0131, 0.12, -513.8213)
+R26 STARTUP 3 seed=14262 AI=13 collision=0 rover=1 bay=(-241.0131, 0.12, -513.8213)
+R26 STARTUP 4 seed=14263 AI=4 collision=0 rover=1 bay=(-241.0131, 0.12, -513.8213)
+R26 STARTUP 5 seed=14264 AI=9 collision=0 rover=1 bay=(-241.0131, 0.12, -513.8213)
+R26 STARTUP 6 seed=14265 AI=13 collision=0 rover=1 bay=(-241.0131, 0.12, -513.8213)
+R26 STARTUP 7 seed=14266 AI=4 collision=0 rover=1 bay=(-241.0131, 0.12, -513.8213)
+R26 STARTUP 8 seed=14267 AI=9 collision=0 rover=1 bay=(-241.0131, 0.12, -513.8213)
+R26 STARTUP 9 seed=14268 AI=13 collision=0 rover=1 bay=(-241.0131, 0.12, -513.8213)
+R26 STARTUP 10 seed=14269 AI=4 collision=0 rover=1 bay=(-241.0131, 0.12, -513.8213)
+R26 STARTUP 11 seed=14270 AI=9 collision=0 rover=1 bay=(-241.0131, 0.12, -513.8213)
+R26 STARTUP 12 seed=14271 AI=13 collision=0 rover=1 bay=(-241.0131, 0.12, -513.8213)
+R26 STARTUP 13 seed=14272 AI=4 collision=0 rover=1 bay=(-241.0131, 0.12, -513.8213)
+R26 STARTUP 14 seed=14273 AI=9 collision=0 rover=1 bay=(-241.0131, 0.12, -513.8213)
+R26 STARTUP 15 seed=14274 AI=13 collision=0 rover=1 bay=(-241.0131, 0.12, -513.8213)
+R26 STARTUP 16 seed=14275 AI=4 collision=0 rover=1 bay=(-241.0131, 0.12, -513.8213)
+R26 STARTUP 17 seed=14276 AI=9 collision=0 rover=1 bay=(-241.0131, 0.12, -513.8213)
+R26 STARTUP 18 seed=14277 AI=13 collision=0 rover=1 bay=(-241.0131, 0.12, -513.8213)
+R26 STARTUP 19 seed=14278 AI=4 collision=0 rover=1 bay=(-241.0131, 0.12, -513.8213)
+R26 STARTUP 20 seed=14279 AI=9 collision=0 rover=1 bay=(-241.0131, 0.12, -513.8213)
+R26 STARTUP 21 seed=14280 AI=13 collision=0 rover=1 bay=(-241.0131, 0.12, -513.8213)
+R26 STARTUP 22 seed=14281 AI=4 collision=0 rover=1 bay=(-241.0131, 0.12, -513.8213)
+R26 STARTUP 23 seed=14282 AI=9 collision=0 rover=1 bay=(-241.0131, 0.12, -513.8213)
+R26 STARTUP 24 seed=14283 AI=13 collision=0 rover=1 bay=(-241.0131, 0.12, -513.8213)
+R26 STARTUP 25 seed=14284 AI=4 collision=0 rover=1 bay=(-241.0131, 0.12, -513.8213)
+R26 STARTUP 26 seed=14285 AI=9 collision=0 rover=1 bay=(-241.0131, 0.12, -513.8213)
+R26 STARTUP 27 seed=14286 AI=13 collision=0 rover=1 bay=(-241.0131, 0.12, -513.8213)
+R26 STARTUP 28 seed=14287 AI=4 collision=0 rover=1 bay=(-241.0131, 0.12, -513.8213)
+R26 STARTUP 29 seed=14288 AI=9 collision=0 rover=1 bay=(-241.0131, 0.12, -513.8213)
+R26 STARTUP 30 seed=14289 AI=13 collision=0 rover=1 bay=(-241.0131, 0.12, -513.8213)
+R26 QUEUE standstill_gap=1.68025016784668 impact_frames=0 restart_m=1.8283793926239
+R26 SIGNAL red_stop=37.2351611779162 green_progress=45.736438955694
+R26 DISTRICT (-226.0, 0.1, -500.0) rover=1 tiles=30
+R26 DISTRICT (-1360.0, 0.1, -600.0) rover=1 tiles=27
+R26 DISTRICT (-1600.0, 0.1, -900.0) rover=1 tiles=21
+R26 DISTRICT (-363.0, 0.1, 96.0) rover=1 tiles=27
