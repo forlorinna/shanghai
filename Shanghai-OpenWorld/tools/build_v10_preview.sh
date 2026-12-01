@@ -42,7 +42,12 @@ if [[ "${SHANGHAI_APK_ISOLATED_TMP:-0}" != 1 ]] && command -v bwrap >/dev/null &
 else
     "$project/tools/godot.sh" --headless --export-release Android "$work/export.apk"
 fi
-python3 "$root/tools/repack_android_compat.py" "$shell" "$work/export.apk" "$work/compat.apk" --version-code "$version_code" --template "$template"
+shell_policy=()
+if [[ "${SHANGHAI_PRESERVE_V7_POLICY:-0}" == 1 ]]; then
+    shell_policy+=(--preserve-v7-policy)
+fi
+python3 "$root/tools/repack_android_compat.py" "$shell" "$work/export.apk" "$work/compat.apk" \
+    --version-code "$version_code" --template "$template" "${shell_policy[@]}"
 rm "$work/export.apk"
 "$ANDROID_BUILD_TOOLS/zipalign" -f -P 16 4 "$work/compat.apk" "$work/aligned.apk"
 rm "$work/compat.apk"
@@ -50,7 +55,7 @@ rm "$work/compat.apk"
     --ks-pass "file:$signing/password" --v1-signing-enabled true --v4-signing-enabled false \
     --out "$output" "$work/aligned.apk"
 rm "$work/aligned.apk"
-python3 "$root/tools/verify_apk.py" "$output" --compat --integrated --preview
+python3 "$root/tools/verify_apk.py" "$output" --compat --integrated --preview "${shell_policy[@]}"
 if [[ -n "${APKANALYZER:-}" ]]; then
     "$APKANALYZER" manifest print "$output" > "$(dirname "$output")/manifest.xml"
 fi

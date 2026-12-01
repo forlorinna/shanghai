@@ -30,6 +30,7 @@ code = re.search(r'^version/code=(\d+)$', preset, re.M).group(1)
 version = re.search(r'^version/name="([^"]+)"$', preset, re.M).group(1)
 compat = "--compat" in sys.argv[2:]
 preview = "--preview" in sys.argv[2:]
+preserve_v7_policy = "--preserve-v7-policy" in sys.argv[2:]
 if compat:
     from repack_android_compat import CODE, VERSION
 
@@ -37,7 +38,8 @@ if compat:
     legacy = query('apksigner', 'verify', '--min-sdk-version', '23', '--max-sdk-version', '23',
                    '--verbose', str(apk))
     assert "Verified using v1 scheme (JAR signing): true" in legacy
-    assert "install-location:'internalOnly'" in badging
+    expected_location = "auto" if preserve_v7_policy else "internalOnly"
+    assert f"install-location:'{expected_location}'" in badging
 assert f"name='com.shanghai.openworld' versionCode='{code}' versionName='{version}'" in badging
 assert "application-label:'魔都天际线'" in badging
 assert "targetSdkVersion:'36'" in badging and "sdkVersion:'24'" in badging
@@ -137,7 +139,7 @@ with ZipFile(apk) as pack:
     assert not any(name.endswith(('.p12','.jks','.keystore','/password')) for name in names)
     assert re.search(r'org\.godotengine\.rendering\.method[^\n]*\n\s+A: android:value[^=]*="mobile"', manifest)
     for feature in ("android.hardware.vulkan.level", "android.hardware.vulkan.version"):
-        if compat:
+        if compat and not preserve_v7_policy:
             assert feature not in manifest
         else:
             assert f"uses-feature-not-required: name='{feature}'" in badging

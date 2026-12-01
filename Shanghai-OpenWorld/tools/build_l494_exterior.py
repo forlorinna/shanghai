@@ -312,7 +312,11 @@ def front_optics(side,car,m,outline,stage):
            (167,581),(160,592),(144,600),(114,602),(98,596)]
     optical_guide("inboard rounded rectangular D3S reflector bezel",inner,side,car,m["alloy"],.0055,-.036,closed=True)
     applied("inboard ribbed reflector chamber",lamp_points([(100,580),(107,564),(120,556),(148,555),
-            (157,562),(158,577),(149,589),(115,591),(104,587)],side),m["atlas"],car,depth=-.044)
+            (157,562),(158,577),(149,589),(115,591),(104,587)],side),m["reflector"],car,depth=-.044)
+    if stage=="near":
+        for x in (115,123,131,139,147):
+            optical_guide("formed inboard reflector flute",
+                [(x,563),(x-2,573),(x,585)],side,car,m["optics_metal"],.0017,-.040)
     optical_guide("inboard reflector lower light pipe",[(101,583),(109,591),(127,593),(148,589),(158,578)],
                   side,car,m["optic_white"],.004,-.030)
     y,z=lamp_points([(212,544)],side)[0]
@@ -356,35 +360,49 @@ def rear_optics(side,car,m,outline,stage):
     applied("clear rear outer lens cover",outline,m["head_glass"],car,True,.002)
 
 
+# Two contours from the HSE grille on MY2015 p.24, corroborated by D711293.
+# The outer panel remains gloss black. Two Atlas webs sit below its edge.
+GRILLE_RIM=[(-.561,1.063),(-.545,1.028),(-.538,.988),(-.528,.944),
+            (-.505,.908),(-.449,.894),(.449,.894),(.505,.908),
+            (.528,.944),(.538,.988),(.545,1.028),(.561,1.063)]
+GRILLE_THROAT=[(-.515,1.039),(-.500,1.017),(-.493,.986),(-.482,.951),
+               (-.462,.929),(-.422,.923),(.422,.923),(.462,.929),
+               (.482,.951),(.493,.986),(.500,1.017),(.515,1.039)]
+
+
 def front_grille(car,m,stage):
-    # JLR D711293, fig. 5: two diamond-pattern horizontal grille bands,
-    # wider at the top, with the oval badge integrated into the lower band.
-    outline=[(-.577,1.068),(-.548,1.024),(-.518,.995),(-.535,.940),
-             (-.505,.896),(-.438,.887),(.438,.887),(.505,.896),
-             (.535,.940),(.518,.995),(.548,1.024),(.577,1.068)]
-    applied("radiator grille dark molded surround",outline,m["trim"],car,depth=.014)
-    for row,(width,z) in enumerate(((.485,1.024),(.460,.947))):
-        half_height=.024
-        rails=[(-width,z+half_height),(width,z+half_height),
-               (width-.023,z-half_height),(-width+.023,z-half_height)]
-        applied("black backing for HSE diamond grille band",rails,m["intake"],car,depth=.026)
-        path("satin edge of HSE grille band",[face(y,h,False,.035) for y,h in rails],
-             .0048,m["alloy"],car,1,True)
+    n=len(GRILLE_RIM)
+    def rim_point(u,v):
+        i=min(n-1,int(u*n))
+        f=u*n-i
+        outer=Vector(GRILLE_RIM[i]).lerp(Vector(GRILLE_RIM[(i+1)%n]),f)
+        inner=Vector(GRILLE_THROAT[i]).lerp(Vector(GRILLE_THROAT[(i+1)%n]),f)
+        yz=outer.lerp(inner,v)
+        return face(yz.x,yz.y,False,-.029*v+.007*sin(pi*v))
+    patch("HSE gloss black grille return into nose",rim_point,n*4,5,m["grille_black"],car)
+    applied("deep dark radiator grille backing",GRILLE_THROAT,m["intake"],car,depth=-.045)
+    for row,(width,z) in enumerate(((.477,1.017),(.462,.955))):
+        half_height=.011
+        for edge in (-1,1):
+            path("satin Atlas strip along the punched grille",
+                 [face(y,z+edge*half_height,False,-.007) for y in (-width,-width*.5,0,width*.5,width)],
+                 .0024,m["grille_atlas"],car,1)
         cell_w=2*width/9
         for i in range(9):
-            middle=-width+(i+.5)*cell_w
-            cell=[(middle-cell_w*.5,z),(middle,z+.016),
-                  (middle+cell_w*.5,z),(middle,z-.016)]
-            path("stamped diamond web",[face(y,h,False,.036) for y,h in cell],
-                 .0038 if stage=="traffic" else .0045,m["atlas"],car,0,True)
+            mid=-width+(i+.5)*cell_w
+            cell=[(mid-cell_w*.5,z),(mid-cell_w*.23,z+.010),
+                  (mid+cell_w*.23,z+.010),(mid+cell_w*.5,z),
+                  (mid+cell_w*.23,z-.010),(mid-cell_w*.23,z-.010)]
+            path("Atlas flattened grille cell", [face(y,h,False,-.006) for y,h in cell],
+                 .0028 if stage=="traffic" else .0033,m["grille_atlas"],car,0,True)
         if row==1:
-            ellipse=[(.324+.057*cos(i*tau/36),z+.022*sin(i*tau/36)) for i in range(36)]
-            applied("oval black green radiator badge",ellipse,m["badge"],car,depth=.044)
-            path("oval radiator badge satin rim",[face(y,h,False,.047) for y,h in ellipse],
-                 .0027,m["atlas"],car,1,True)
+            ellipse=[(.326+.052*cos(i*tau/36),z+.019*sin(i*tau/36)) for i in range(36)]
+            applied("oval black green radiator badge",ellipse,m["badge"],car,depth=.001)
+            path("oval radiator badge satin rim",[face(y,h,False,.003) for y,h in ellipse],
+                 .0019,m["grille_atlas"],car,1,True)
     for y in (-.321,-.162,0,.162,.321):
-        path("vertical ties separating the HSE grille bands",
-             [face(y,z,False,.027) for z in (.968,1.003)],.0062,m["trim"],car)
+        path("vertical ties behind the Atlas grille",
+             [face(y,z,False,-.020) for z in (.967,1.005)],.0026,m["grille_black"],car)
 
 
 def front_valance(car,m,stage):
@@ -396,21 +414,24 @@ def front_valance(car,m,stage):
              (483,337),(499,345),(511,363),(525,393),(535,417),
              (515,428),(247,428)]
     applied("deep charcoal central bumper surround",fit(central),m["trim"],car,depth=.016)
-    for row,(left,right,y0,y1) in enumerate(((257,503,337,350),(272,488,373,385))):
-        slot=[(left+9,y0),(right-9,y0),(right,y1),(left,y1)]
-        applied("upper and lower horizontal cooling openings",fit(slot),m["intake"],car,depth=.023)
-        for x in (300,342,412,475):
-            pts=fit([(x,y0+1),(x,y1)])
-            path("cooling opening separator",[face(y,z,False,.030) for y,z in pts],
-                 .004 if row==1 else .005,m["trim"],car)
+    # Keep the central black cooling aperture broad, with a physical
+    # rounded transverse bar above the narrower lower air channel.
+    opening=[(243,380),(252,361),(263,352),(494,352),(506,360),
+             (516,380),(510,399),(248,399)]
+    applied("continuous upper radiator air opening",fit(opening),m["intake"],car,depth=.020)
+    def beam(u,v):
+        x=249+263*u
+        y=369+13*v
+        lateral,height=fit([(x,y)])[0]
+        return face(lateral,height,False,.023+.008*sin(pi*v))
+    patch("swept black cooling crossbar",beam,22,5,m["grille_black"],car,True)
     skid=[(257,414),(263,403),(275,385),(290,382),(476,382),
           (488,392),(499,412),(495,427),(266,427)]
     applied("wide satin pressed HSE lower bumper insert",fit(skid),m["alloy"],car,depth=.027)
     for x in (301,417):
         outline=fit([(x-11,420),(x-7,406),(x,401),(x+44,401),
                      (x+51,405),(x+60,420),(x+47,425),(x-1,425)])
-        path("pressed relief in skid trim",[face(y,z,False,.032) for y,z in outline],
-             .0025,m["trim"],car,1,True)
+        applied("dark cooling slot in the Atlas lower blade",outline,m["intake"],car,depth=.031)
     for side in (1,-1):
         vent=[(514,329),(533,323),(579,324),(587,330),(585,349),
               (577,362),(568,370),(531,370),(522,360)]
@@ -424,15 +445,20 @@ def front_valance(car,m,stage):
                 pts=fit([(x,330),(x+4,342)],side)
                 path("secondary outer vent lattice",[face(h,z,False,.025) for h,z in pts],
                      .0015,m["atlas"],car)
-        fog=[(546,389),(576,389),(570,397),(551,398)]
-        applied("separate low-mounted fog lamp",fit(fog,side),m["optic_white"],car,depth=.019)
+        fog=[(532,347),(578,345),(575,354),(567,362),(541,362)]
+        applied("Atlas fog-lamp cradle inside bumper bay",fit(fog,side),m["grille_atlas"],car,depth=.027)
+        glass=[(539,350),(572,349),(568,357),(545,358)]
+        applied("fog lamp glass integrated in the bumper bay",fit(glass,side),m["reflector"],car,depth=.033)
+        lower=[(546,387),(575,387),(569,393),(551,394)]
+        applied("lower tow-eye access finisher",fit(lower,side),m["grille_atlas"],car,depth=.021)
 
 
 def fascia(car,m,stage):
     for rear,reference in ((False,HEADLAMP),(True,TAILLAMP)):
         apertures=[lamp_points(reference,side,rear) for side in (-1,1)]
         name="sculpted rear tailgate and valance" if rear else "sculpted front bumper skin"
-        fascia_skin(car,m["body"],name,rear,stage,apertures)
+        cutouts=apertures if rear else [*apertures,GRILLE_RIM]
+        fascia_skin(car,m["body"],name,rear,stage,cutouts)
         for side,outline in zip((-1,1),apertures):
             if rear:
                 rear_optics(side,car,m,outline,stage)
@@ -510,9 +536,15 @@ def branding(car,m):
             box(p+" plate fixing",(tx,y,z+.057),(.003,.008,.008),m["alloy"],car,.002)
         if rear:
             path("Light_Tail_license_plate_top_fixture",[(xx-.012,-.185,z+.079),(xx-.012,.185,z+.079)],.0045,m["type"],car)
-        bz=1.133 if rear else 1.109
-        bx=face(0,bz,rear,.027)[0]
-        make_text(p+" spaced bonnet or liftgate lettering","R A N G E   R O V E R",font,(bx,0,bz),basis,.038,m["atlas"],car,1.13)
+        if rear:
+            bz=1.133
+            bx=face(0,bz,True,.027)[0]
+            make_text("Tailgate lettering","R A N G E   R O V E R",font,(bx,0,bz),basis,.038,m["atlas"],car,1.13)
+        else:
+            for char, y in zip("RANGEROVER",(-.302,-.245,-.188,-.131,-.074,.074,.131,.188,.245,.302)):
+                bz=1.083+.006*(1-(y/.31)**2)
+                make_text("Bonnet raised "+char,char,font,face(y,bz,False,.004),basis,
+                          .033,m["grille_atlas"],car,1.0)
     make_text("Tailgate SPORT grade marking","S P O R T",font,face(.451,.947,True,.041),Matrix(((0,0,-1),(-1,0,0),(0,1,0))),.027,m["atlas"],car)
 
 
@@ -524,12 +556,16 @@ def make(stage):
     m["glass"]=paint("rear solar tinted glass",(.015,.022,.029,.74),.20,.0,.55)
     m["front_side_glass"]=paint("front side glass",(.022,.033,.041,.50),.17,0,.53)
     m["windshield"]=paint("windshield low iron glass",(.031,.051,.066,.30),.14,0,.55)
+    m["grille_black"]=paint("moulded piano black grille surround",(.010,.011,.013,1),.24,.06,.28)
+    m["grille_atlas"]=paint("HSE Atlas satin grille",(.18,.19,.20,1),.36,.56,.16)
+    m["reflector"]=paint("smoked lamp reflector",(.076,.087,.10,1),.29,.48,.21)
+    m["optics_metal"]=paint("reflector fluted anodised metal",(.21,.23,.26,1),.33,.56,.12)
     m["badge"]=paint("black green grille badge",(.021,.051,.033,1),.24,.24,.44)
     m["head_glass"]=paint("clear lamp polycarbonate",(.30,.37,.41,.16),.12,0,.48)
     car=group("RRS_L494_2015_BLACK")
     car["game_vehicle_id"]="RRS_L494_2015_BLACK"
     car["game_plate_text"]=PLATE
-    car["generation"]="exterior-registered-loft-v4"
+    car["generation"]="exterior-registered-loft-v5-hse-nose"
     car["lod"]=stage
     d=group("Grp_Door_Left_0",(station(310),.944,.858),car)
     roof_and_glass(car,m,n)

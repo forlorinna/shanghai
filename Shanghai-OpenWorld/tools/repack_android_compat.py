@@ -16,7 +16,7 @@ CODE = 20
 VULKAN_FEATURES = {"android.hardware.vulkan.level", "android.hardware.vulkan.version"}
 
 
-def compatibility_manifest(xml, code):
+def compatibility_manifest(xml, code, preserve_v7_policy=False):
     assert u16(xml, 0) == 3 and u32(xml, 4) == len(xml)
     start = u16(xml, 2)
     chunks = []
@@ -54,15 +54,16 @@ def compatibility_manifest(xml, code):
                 assert u32(chunk, code_at + 16) == 14
                 assert names[u32(chunk, attrs["versionName"] + 16)] == OLD_VERSION
                 struct.pack_into("<I", chunk, code_at + 16, code)
-                struct.pack_into("<I", chunk, location_at + 16, 1)
-            elif tag == "uses-feature" and "name" in attrs:
+                if not preserve_v7_policy:
+                    struct.pack_into("<I", chunk, location_at + 16, 1)
+            elif not preserve_v7_policy and tag == "uses-feature" and "name" in attrs:
                 feature = names[u32(chunk, attrs["name"] + 16)]
                 if feature in VULKAN_FEATURES:
                     dropped.add(feature)
                     skip_end = True
                     continue
         output.append(chunk)
-    assert not skip_end and dropped == VULKAN_FEATURES
+    assert not skip_end and dropped == (set() if preserve_v7_policy else VULKAN_FEATURES)
     payload = bytearray(xml[:start]) + b"".join(output)
     struct.pack_into("<I", payload, 4, len(payload))
     return payload
@@ -89,6 +90,8 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--version-code", default=CODE, type=int)
     parser.add_argument("--template", type=Path, help="Official Godot Android template for the themed icon")
+    parser.add_argument("--preserve-v7-policy", action="store_true",
+                        help="Keep the tested shell manifest apart from versionCode/versionName.")
     args = parser.parse_args()
     if not 14 < args.version_code < 2**31:
         parser.error("the build code must exceed the V7 shell code")
@@ -102,7 +105,7 @@ def main():
             if name.startswith("assets/") or signature_entry(name):
                 continue
             if name == "AndroidManifest.xml":
-                target.writestr(name, compatibility_manifest(v7.read(item), args.version_code), compress_type=item.compress_type)
+                target.writestr(name, compatibility_manifest(v7.read(item), args.version_code, args.preserve_v7_policy), compress_type=item.compress_type)
             else:
                 copy_entry(v7, item, target)
         if THEMED_ICON not in v7.namelist():
