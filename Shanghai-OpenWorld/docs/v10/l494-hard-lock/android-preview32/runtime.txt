@@ -1,0 +1,37 @@
+EXTERIOR PASS normal start binds a new high LOD
+EXTERIOR PASS driving LOD is a separate packed scene
+EXTERIOR PASS appearance scene is populated: res://assets/vehicles/models/rrs_l494_v10_near.glb
+EXTERIOR PASS two physical owner plates: res://assets/vehicles/models/rrs_l494_v10_near.glb
+EXTERIOR PASS registered bonnet loaded in res://assets/vehicles/models/rrs_l494_v10_near.glb
+EXTERIOR PASS black paint retains GLB clearcoat
+EXTERIOR PASS Front uses ten raised bonnet or tailgate characters
+EXTERIOR PASS Rear uses ten raised bonnet or tailgate characters
+EXTERIOR PASS appearance scene is populated: res://assets/vehicles/models/rrs_l494_v10_middle.glb
+EXTERIOR PASS two physical owner plates: res://assets/vehicles/models/rrs_l494_v10_middle.glb
+EXTERIOR PASS registered bonnet loaded in res://assets/vehicles/models/rrs_l494_v10_middle.glb
+EXTERIOR PASS black paint retains GLB clearcoat
+EXTERIOR PASS Front uses ten raised bonnet or tailgate characters
+EXTERIOR PASS Rear uses ten raised bonnet or tailgate characters
+EXTERIOR PASS A pillar revision has a production scene
+EXTERIOR PASS both rebuilt A pillars loaded at res://assets/vehicles/models/rrs_l494_v10_near.glb
+EXTERIOR PASS all four solid grips loaded at res://assets/vehicles/models/rrs_l494_v10_near.glb
+EXTERIOR PASS all four grip pockets loaded at res://assets/vehicles/models/rrs_l494_v10_near.glb
+EXTERIOR PASS A pillar revision has a production scene
+EXTERIOR PASS both rebuilt A pillars loaded at res://assets/vehicles/models/rrs_l494_v10_middle.glb
+EXTERIOR PASS all four solid grips loaded at res://assets/vehicles/models/rrs_l494_v10_middle.glb
+EXTERIOR PASS all four grip pockets loaded at res://assets/vehicles/models/rrs_l494_v10_middle.glb
+EXTERIOR PASS A pillar revision has a production scene
+EXTERIOR PASS both rebuilt A pillars loaded at res://assets/vehicles/models/rrs_l494_v10_traffic.glb
+EXTERIOR PASS all four solid grips loaded at res://assets/vehicles/models/rrs_l494_v10_traffic.glb
+EXTERIOR PASS all four grip pockets loaded at res://assets/vehicles/models/rrs_l494_v10_traffic.glb
+EXTERIOR PASS third-person renders middle
+EXTERIOR PASS middle wheel rotation follows driving rig
+EXTERIOR PASS diagnostics reports actual visible LOD
+EXTERIOR PASS first-person restores high LOD
+EXTERIOR PASS parked owner car can use its own far LOD
+EXTERIOR PASS registered bonnet loaded in res://assets/vehicles/models/rrs_l494_v10_traffic.glb
+EXTERIOR PASS black paint retains GLB clearcoat
+EXTERIOR PASS Front uses ten raised bonnet or tailgate characters
+EXTERIOR PASS Rear uses ten raised bonnet or tailgate characters
+EXTERIOR PASS traffic request cannot create the owner car
+L494_EXTERIOR_RESULT 0
