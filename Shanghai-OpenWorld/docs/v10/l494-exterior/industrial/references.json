@@ -1,0 +1,147 @@
+{
+  "sources": [
+    {
+      "title": "GetOutlines free raster",
+      "requested_url": "https://getoutlines.com/blueprints/26572/2015-land-rover-range-rover-sport-suv-blueprints",
+      "usage": "Downloaded image is a single 541\u00d7288 GIF side view; listing says front/top/rear/side and links CC BY 4.0. Used for right-side examination. The paid vector was not purchased.",
+      "archive": [
+        {
+          "local_archive_filename": "outlines.html",
+          "sha256": "120028449f85a08b92c466b94214fb74b8f5b6f1346ae697a223294c1feed19f"
+        },
+        {
+          "local_archive_filename": "raster.download",
+          "sha256": "1d7596f45e06c64e687d63e22b122eec148ef886438abb2c089306779e179d0d"
+        },
+        {
+          "local_archive_filename": "outlines-terms.html",
+          "sha256": "bdfcb539f9e560937bbb2c652557c88683b3e122a1322f11e8bfab05d5793a5a"
+        }
+      ]
+    },
+    {
+      "title": "JLR US MY2015 full brochure",
+      "requested_url": "https://s3.amazonaws.com/cdn.autoipacket.com/brochures/land%20rover/2015/2015-range-rover-sport.pdf#page=62",
+      "usage": "Physical dimensions on printed p.60 / PDF p.62. Side, front, rear and plan are packshots rather than engineering projections.",
+      "archive": [
+        {
+          "local_archive_filename": "us.pdf",
+          "sha256": "7060644c215820f39783cad559b8f13443005df97376205a2a483831cba1d244"
+        },
+        {
+          "local_archive_filename": "factory-p62.png",
+          "sha256": "6a6cdc7777e9e6416ce04877b817d97dc9b165d26b70bd7f33b48ab5f5b28c5d"
+        }
+      ]
+    },
+    {
+      "title": "JLR UK MY2015 full brochure",
+      "requested_url": "https://autocatalogarchive.com/wp-content/uploads/2017/05/Range-Rover-Sport-2015-UK-.pdf",
+      "usage": "Requested host returned HTTP 403 in shell. Page 84 opened via indexed PDF; a 20 MB matching UK edition retrieved through the alternate catalogue. UK values cross-check the rounded US dimensions.",
+      "archive": [
+        {
+          "local_archive_filename": "uk-mirror.pdf",
+          "sha256": "ab2d5b614efb0e5328d4040ad969f5dcce24aeb22312ce72cd748d5d68c816ed"
+        }
+      ],
+      "catalogue_mirror": "https://www.brochure-catalogue-voiture-neuve.fr/brochures/land-rover/range-rover-sport/land-rover-range-rover-sport-2013/L494-2-ANG-2015-UK/"
+    },
+    {
+      "title": "JLR repair-manual public sample",
+      "requested_url": "https://www.epcatalogs.com/?ACT=32&uq=6185_34_5492&ut=land-rower-range-rover-sport-l494-set-of-manuals-and-diagrams-pdf.pdf",
+      "usage": "E142496 front-end mounting datums: 1692.60, 1765.80 mm transverse, 1866.13/1866.24 mm diagonal. The holes are not skin widths.",
+      "archive": [
+        {
+          "local_archive_filename": "shop.pdf",
+          "sha256": "bc942da951e4f4123252765f3a767b05d277d17e18ad52dd7c77774462d617de"
+        }
+      ]
+    },
+    {
+      "title": "The Car Connection photo gallery",
+      "requested_url": "https://www.thecarconnection.com/photos/land-rover_range-rover-sport_2015",
+      "usage": "Gallery includes hybrid and 2014 press photos. Only common early L494 curves and broad reflected highlights used. Lighting, grille and bumper specs were taken from HSE references.",
+      "archive": [
+        {
+          "local_archive_filename": "photos.html",
+          "sha256": "64d4602fbaf3addc82deea5890e2dc7473a2e8870e26feeb5b89a7e2289625af"
+        },
+        {
+          "local_archive_filename": "gallery-2015.jpg",
+          "sha256": "fa3e563c778d7fac7098ba44cd716555f9d70206437e213df0908c4316712206"
+        },
+        {
+          "local_archive_filename": "cars-100423051.jpg",
+          "sha256": "b285493f96b0ad814ded2690ec9f3553d3d72dd009ed6f15eb5f40dca4a903a4"
+        },
+        {
+          "local_archive_filename": "cars-100423080.jpg",
+          "sha256": "c4aef7aac0d5018b9fe56a6ad0b3b17cc8bb612fed8f7b21d17cc75d52829cae"
+        },
+        {
+          "local_archive_filename": "cars-100431770.jpg",
+          "sha256": "2464d6d35a014a2121aa3bf9265729467abdabf42972111ae339da143504fc38"
+        },
+        {
+          "local_archive_filename": "cars-100431789.jpg",
+          "sha256": "172b7a41567d8170e6ba759ab9045e3744525e3f6b3d7871ee6834b8a57c73a1"
+        },
+        {
+          "local_archive_filename": "cars-100431805.jpg",
+          "sha256": "ce9049e0173cfd74d525a9a4bf82bde6dbec3c2a0161b5da27b2442ddc9d7cbf"
+        },
+        {
+          "local_archive_filename": "cars-100431808.jpg",
+          "sha256": "45a4c89644d0313e7a421721d00dee1b60a70652de8051c70dea5119eb3189b8"
+        }
+      ]
+    },
+    {
+      "title": "2015 HSE dealer lighting diagrams",
+      "requested_url": "https://www.landroverpartscounter.com/v-2015-land-rover-range-rover-sport--hse--3-0l-v6-gas/electrical--lighting-exterior?assembly=2",
+      "usage": "Requested URL opens the fog lamp diagram. Followed through to the headlamp and rear combination lamp tabs and opened both exploded illustrations.",
+      "archive": [
+        {
+          "local_archive_filename": "lamps.html",
+          "sha256": "f7e35544fe7fb2d64b987973a548f93aad5afdade9402f320c762f6113f50809"
+        },
+        {
+          "local_archive_filename": "headlamps.html",
+          "sha256": "bd0747e5f18249f45c6afb18cda1aa495b523bafe3a9b1b026d0ceedb9f5f54d"
+        },
+        {
+          "local_archive_filename": "taillamps.html",
+          "sha256": "15454f828dce811dd636c43d743cb0374a8db38ed5a970b6fb002992bf6a43ab"
+        },
+        {
+          "local_archive_filename": "headlamps-diagram.png",
+          "sha256": "b54302e293ea9637f3920ff585af9fb1912c8d0c18536cd88efbfe58056a25cd"
+        },
+        {
+          "local_archive_filename": "taillamps-diagram.png",
+          "sha256": "1e489720a2cae55fe213155a2d1958de873eda32578abd5cb9e4d047cc4fdcbb"
+        }
+      ],
+      "diagram_queries": [
+        "?assembly=4",
+        "?assembly=3"
+      ]
+    },
+    {
+      "title": "JLR pre-facelift L494 rescue illustration",
+      "requested_url": "https://www.landrover.be/content/dam/lrdx/pdfs/be/be-nl/LR-RR-Sport-Hybrid.pdf",
+      "usage": "Upper body and wheel anchors only. Hybrid interior systems and trim do not define this candidate.",
+      "archive": [
+        {
+          "local_archive_filename": "rescue.pdf",
+          "sha256": "07344cd55fb03206667ea23f99c77467f3bae6cbabd711723b80b5e8712c6ec6"
+        },
+        {
+          "local_archive_filename": "rescue.png",
+          "sha256": "a38126abb6a0d321416c27a810787c68dcb4dc56747aacd106ecb8d126251c40"
+        }
+      ]
+    }
+  ],
+  "notes": "Downloaded originals, extracted photo plates and Blender reference rig are private working references. No third-party raster, photograph, model or logo texture is distributed in the APK."
+}

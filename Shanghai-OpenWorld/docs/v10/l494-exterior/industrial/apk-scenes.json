@@ -1,0 +1,14 @@
+{
+  "near": {
+    "entry": "assets/.godot/imported/rrs_l494_v10_near.glb-94242264d8b9dd8f55c9b85c25971d3e.scn",
+    "sha256": "ba49612a2e4655c24065bfb96df37afb5da7824585c9b45cd4457c17ec084ee9"
+  },
+  "middle": {
+    "entry": "assets/.godot/imported/rrs_l494_v10_middle.glb-33f0c30550c158f6966ec562e03b2309.scn",
+    "sha256": "f92a69d10257af90359431cf9b4295b5d57276a5db394a8c49789c13c0f74e02"
+  },
+  "traffic": {
+    "entry": "assets/.godot/imported/rrs_l494_v10_traffic.glb-831388dcb13b81302008c13c108d4ae7.scn",
+    "sha256": "fbc4fac9a83ab63ea29fdca643967058612ddd56763bef33f1f39c7331cb653d"
+  }
+}
