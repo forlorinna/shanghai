@@ -1,0 +1,26 @@
+{
+  "target_iou": 0.98,
+  "limitation": "Registration and closed silhouette screening only. Four brochure packshots are not optical orthos and the right raster has a partly interrupted front tyre. No acceptance from IoU alone.",
+  "views": {
+    "left": {
+      "reference": "factory-p62.png",
+      "intersection_over_union": 0.9195
+    },
+    "right": {
+      "reference": "orthos.png",
+      "intersection_over_union": 0.9141
+    },
+    "front": {
+      "reference": "factory-p62.png",
+      "intersection_over_union": 0.8864
+    },
+    "rear": {
+      "reference": "factory-p62.png",
+      "intersection_over_union": 0.9015
+    },
+    "top": {
+      "reference": "factory-p62.png",
+      "intersection_over_union": 0.8932
+    }
+  }
+}

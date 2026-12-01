@@ -1,0 +1,16 @@
+{
+  "configuration": "2015 L494 pre-facelift HSE, standard bonnet",
+  "sources": {
+    "whole_vehicle": "https://patents.google.com/patent/USD718188S1/en",
+    "front_assembly": "https://patents.google.com/patent/USD734230S1/en",
+    "2015_hse_parts": "https://landroverparts.hendrickcars.com/v-2015-land-rover-range-rover-sport--hse--3-0l-v6-gas/body--hood-and-components"
+  },
+  "drawing_trace": {
+    "source": "US D718,188 Figure 14, plan, plus Figure 11 for profile",
+    "u_axis": "0 at windscreen, 1 at front lip",
+    "v_axis": "0 left seam, .5 centre, 1 right seam",
+    "right_vent_uv": [[0.086,0.920],[0.120,0.867],[0.263,0.820],[0.351,0.831],[0.316,0.884],[0.220,0.933],[0.129,0.946]],
+    "limitations": "Dimensionless inset locations and shell contour are traced from the design figure. Longitudinal and height stations are design estimates checked against the figure and the adjacent game vehicle geometry, without factory surface CAD."
+  },
+  "skin_stations_m": [[0.0,0.85,1.175,1.213],[0.22,0.912,1.16,1.207],[0.52,0.938,1.136,1.191],[0.79,0.921,1.114,1.170],[1.0,0.858,1.126,1.157]]
+}

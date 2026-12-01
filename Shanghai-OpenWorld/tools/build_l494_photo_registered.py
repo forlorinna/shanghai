@@ -21,6 +21,8 @@ from build_r24_l494 import cabin, palette, plate_lettering, PLATE, ROOT
 from build_v10_l494 import box, group, paint, radial, surface
 
 REFERENCE = ROOT / "references/range_rover_l494_2015/blueprint"
+BONNET_PLAN = json.loads((ROOT / "references/l494_2015/bonnet-plan.json").read_text())
+DRAWING = json.loads((ROOT / "references/l494_2015/exterior-drawing.json").read_text())
 GUIDES = json.loads((REFERENCE / "body-guides.json").read_text())
 SURFACE_CHECKS = {}
 BADGE = json.loads((REFERENCE / "badge-guides.json").read_text())
@@ -80,16 +82,30 @@ def tail_edges(z):
     raise ValueError(f"Tail section outside its profile: {z}")
 
 
-HEADLAMP = [(.517,1.083),(.593,1.093),(.767,1.104),(.897,1.117),(.938,1.105),
-            (.951,1.080),(.920,1.043),(.868,1.009),(.770,.983),(.583,.973),(.534,.985)]
-GRILLE = [(-.509,1.102),(.509,1.102),(.491,1.055),(.473,.988),(.434,.973),
-          (-.434,.973),(-.473,.988),(-.491,1.055)]
-LOWER = [(-.598,.422),(-.582,.514),(-.533,.627),(-.489,.650),(.489,.650),
-         (.533,.627),(.582,.514),(.598,.422),(.516,.389),(-.516,.389)]
-FOG = [(.665,.636),(.873,.653),(.879,.619),(.854,.525),(.811,.506),(.700,.516),(.670,.551)]
-TAIL_LAMP = [(.530,1.147),(.666,1.151),(.809,1.145),(.926,1.160),(.960,1.145),
-             (.948,1.107),(.889,1.093),(.861,1.035),(.814,1.018),(.535,1.023)]
-PLATE_WELL = [(-.349,.947),(-.302,1.090),(.302,1.090),(.349,.947),(.294,.925),(-.294,.925)]
+def front_outline(points):
+    reg=DRAWING["front_sheet"]["registration"]
+    a,b=reg["reference_x_centres_px"]
+    scale=reg["front_track_mm"]*.001/(b-a)
+    return [((x-reg["centre_x_px"])*scale,
+             reg["fascia_top_height_m"]+(reg["fascia_top_reference_y_px"]-z)*scale) for x,z in points]
+
+
+def rear_outline(points):
+    reg=DRAWING["rear_sheet"]["registration"]
+    a,b=reg["reference_x_centres_px"]
+    scale=reg["rear_track_mm"]*.001/(b-a)
+    return [((x-reg["centre_x_px"])*scale,(reg["tyre_ground_y_px"]-z)*scale) for x,z in points]
+
+
+FRONT_SHEET=DRAWING["front_sheet"]
+REAR_SHEET=DRAWING["rear_sheet"]
+HEADLAMP=front_outline(FRONT_SHEET["right_headlamp_px"])
+GRILLE=front_outline(FRONT_SHEET["grille_px"])
+LOWER=front_outline(FRONT_SHEET["lower_inlet_px"])
+FOG=[front_outline(loop) for loop in FRONT_SHEET["right_side_inlets_px"]]
+FRONT_SKID=front_outline(FRONT_SHEET["skid_plate_px"])
+TAIL_LAMP=rear_outline(REAR_SHEET["right_tail_lamp_px"])
+PLATE_WELL=rear_outline(REAR_SHEET["plate_recess_px"])
 
 
 def shell(y,z,rear=False,depth=0.):
@@ -100,7 +116,11 @@ def shell(y,z,rear=False,depth=0.):
         return center+(edge-center)*shoulder-depth,y,z
     width,center,edge=cubic(NOSE,z)
     q=min(1.05,abs(y)/width)
-    return center+(edge-center)*(.79*q**5+.21*q*q)+depth,y,z
+    # Broad datum across the grille, with the sharper outboard return in
+    # D734,230 figure 5 rather than a continuously bowed front panel.
+    corner=max(0.,(q-.70)/.30)
+    turn=.10*q*q+.90*corner**1.5
+    return center+(edge-center)*turn+depth,y,z
 
 
 def loop_at(points,side=1):
@@ -115,7 +135,7 @@ def inside(p,loop):
 
 def bonnet_joint(across):
     """Shared signed sweep at the shut line above the upper grille."""
-    z=1.144+.036*across*across
+    z=1.132-.008*across*across
     width=cubic(NOSE,z)[0]
     return Vector(shell(width*across,z))
 
@@ -244,7 +264,8 @@ def reparent(obj,door):
 
 
 def roof_rail(u):
-    x=true_x(357+204*u)
+    along,=cubic(DRAWING["roof_side_fractions"],u)
+    x=true_x(357+204*along)
     width,pixel=cubic(ROOF,x)
     return x,width,true_z(pixel)
 
@@ -258,10 +279,11 @@ def canopy(u,q):
 
 def glazing(u,v,side):
     # Each tuple is the measured waist and roof-foot x projection by pillar.
-    xa=true_x(288+323*u)
+    waist,=cubic(DRAWING["window_waist_fractions"],u)
+    xa=true_x(288+323*waist)
     xb,wt,zt=roof_rail(u)
     wb,zb=shoulder(xa)
-    sweep=.013*sin(pi*v)*(1.0-.40*u)
+    sweep=.009*sin(pi*v)*(1.0-.46*u)
     return Vector((xa+(xb-xa)*v,side*(wb+(wt-wb)*v+sweep),zb+(zt-zb)*v))
 
 
@@ -312,8 +334,8 @@ def body_sides(car,door,m,stage):
         for low,hi,name in ((0,.082,"window waist"),(.910,1.,"roof seal")):
             panel(name,lambda u,v:glazing(u,low+(hi-low)*v,side),n,5,m["black"],car,(0,side,0))
         def door_back(u,t):
-            x,y,z=door_surface(true_x(505)+(true_x(298)-true_x(505))*u,t,side)
-            return x,y-side*.029,z-.004
+            x,y,z=door_surface(true_x(516)+(true_x(286)-true_x(516))*u,t,side)
+            return x,y-side*.020,z-.001
         panel("dark door-shut depth",door_back,n,7,m["black"],car,(0,side,0))
         for px in (376,491):
             x=true_x(px)
@@ -345,18 +367,62 @@ def body_sides(car,door,m,stage):
 
 
 def hood(u,v):
-    x=true_x(290)+(true_x(151)-true_x(290))*u
-    q=v*2-1
-    # OEM p.62 nose trace, indexed from the glass-foot to the leading edge.
-    w,edge,crown=cubic([(0,.850,1.180,1.196),(.22,.918,1.177,1.220),(.53,.935,1.160,1.202),
-                        (.79,.907,1.115,1.168),(1,.852,1.071,1.129)],u)
-    ridge=.019*sin(pi*u)*max(0,1-((abs(q)-.59)/.31)**2)**2
-    return x-.12*u**4*abs(q)**3,w*q,edge+(crown-edge)*(1-abs(q)**2.85)+ridge
+    """Clamshell skin registered to JLR design figures 11 and 14."""
+    q=2*v-1
+    edge=abs(q)
+    width,outer,center=cubic(BONNET_PLAN["skin_stations_m"],u)
+    # The patent has a broad centre and two straight outer break lines. The
+    # break lines converge gently toward the prow, without bulbous shoulders.
+    ridge=.016*(sin(pi*u)**.75 if 0<u<1 else 0.)*max(0.,1-((edge-(.68-.07*u))/.19)**2)**2
+    x=true_x(290)+(2.292-true_x(290))*u
+    x-=.114*u**5*edge**4
+    x-=.041*(1.-u)**4*edge*edge
+    z=outer+(center-outer)*(1.-edge**3.8)+ridge
+    return Vector((x,width*q,z))
+
+
+def bonnet_skin(car,m,rows,cols):
+    right=[tuple(point) for point in BONNET_PLAN["drawing_trace"]["right_vent_uv"]]
+    holes=[right,[(u,1.-v) for u,v in right]]
+    outer=([(i/rows,0.) for i in range(rows)]
+           +[(1.,j/cols) for j in range(cols)]
+           +[(i/rows,1.) for i in range(rows,0,-1)]
+           +[(0.,j/cols) for j in range(cols,0,-1)])
+    vertices=[]
+    edges=[]
+    for loop in (outer,*holes):
+        start=len(vertices)
+        vertices.extend(loop)
+        edges.extend((start+i,start+(i+1)%len(loop)) for i in range(len(loop)))
+    for i in range(1,rows):
+        for j in range(1,cols):
+            uv=(i/rows,j/cols)
+            if not any(inside(uv,opening) for opening in holes):
+                vertices.append(uv)
+    points,_,triangles,*_=delaunay_2d_cdt([Vector(uv) for uv in vertices],edges,[],0,1.e-6)
+    faces=[tri for tri in triangles if not any(inside(sum((points[i] for i in tri),Vector((0.,0.)))/3,opening)
+                                             for opening in holes)]
+    surface("side-registration steep clamshell bonnet", [hood(*uv) for uv in points],faces,m["body"],car,True)
+    for opening in holes:
+        outer_positions=[hood(*uv) for uv in opening]
+        inner_positions=[point-Vector((0.,0.,.015)) for point in outer_positions]
+        count=len(opening)
+        walls=[(i,(i+1)%count,(i+1)%count+count,i+count) for i in range(count)]
+        surface("2015 HSE bonnet vent sidewall",outer_positions+inner_positions,walls,m["trim"],car)
+        surface("2015 HSE recessed bonnet vent",inner_positions,[tuple(range(count))],m["black"],car)
+        center=sum((Vector(uv) for uv in opening),Vector((0.,0.)))/count
+        for i in range(4):
+            a=Vector(opening[1]).lerp(Vector(opening[2]),(i+.7)/5)
+            b=Vector(opening[-1]).lerp(Vector(opening[4]),(i+.7)/5)
+            a=a.lerp(center,.22)
+            b=b.lerp(center,.22)
+            bezier("HSE vent rib", [hood(*a)-Vector((0,0,.010)),hood(*b)-Vector((0,0,.010))],
+                   .0028,m["trim"],car,res=2)
 
 
 def deck_and_roof(car,m,stage):
     n,v,s=GRIDS[stage]
-    panel("side-registration steep clamshell bonnet",hood,n,v+5,m["body"],car,(0,0,1),s)
+    bonnet_skin(car,m,n,v+7)
     # Cut a real aperture in the roof. The panorama no longer floats above
     # a second coincident part. Both rail edges use the same canopy function.
     for label,a,b,c,d in [("front brow",0,.18,-1,1),("tail rail",.78,1,-1,1),
@@ -392,27 +458,27 @@ def deck_and_roof(car,m,stage):
               m["black"] if front else m["body"],car,(1 if front else -1,0,.75))
     for side in (-1,1):
         def wing(u,v):
-            side_u=1 if side>0 else 0
-            a=Vector(hood(u,side_u))
-            inboard=Vector(hood(u,.97 if side>0 else .03))
-            original_x=true_x(290)+(true_x(151)-true_x(290))*u
-            b=Vector(door_surface(original_x,1,side,True))
-            lower=Vector(door_surface(original_x,.96,side,True))
-            return tangent_join(a,b,a-inboard,lower-b,v)
-        panel("clamshell wrap onto wing",wing,n,8,m["body"],car,(0,0,1),min(s,2))
-        bezier("sharp hood-to-wing shut line",[Vector(hood(i/26,1 if side>0 else 0))+Vector((0,0,.0014))
-               for i in range(27)],.0015,m["black"],car,res=4)
+            a=hood(u,1 if side>0 else 0)
+            reference_x=true_x(290)+(true_x(151)-true_x(290))*u
+            b=Vector(door_surface(reference_x,1,side,True))
+            b=b.lerp(bonnet_joint(float(side)),u**6)
+            return a.lerp(b,v)
+        panel("clamshell wrap onto wing",wing,n,8,m["body"],car,(0,0,1),0)
+        bezier("sharp hood-to-wing shut line",[hood(i/32,1 if side>0 else 0)+Vector((0,0,.0008))
+               for i in range(33)],.0012,m["black"],car,res=4)
     def nose(u,v):
-        a=Vector(hood(1,u))
+        a=hood(1,u)
         b=bonnet_joint(2*u-1)
-        inner=Vector(hood(.965,u))
-        below=Vector(shell(b.y,b.z-.035))
-        return tangent_join(a,b,a-inner,below-b,v)
+        point=a.lerp(b,v)
+        # The lip is a bounded ruled continuation; unlike the old Hermite
+        # joint this cannot push its outer corners above either endpoint.
+        point.x+=.007*4*v*(1.-v)
+        return point
     panel("formed bonnet script panel",nose,n,7,m["body"],car,(1,0,.2))
     def spoiler(u,v):
         x=true_x(593)+(true_x(561)-true_x(593))*u
         q=2*v-1
-        return x,q*(.683+.047*u),true_z(267-7*u)+.028*(1-q*q)
+        return x,q*(.683+.047*u),true_z(267-7*u)+.017*(1-q*q)
     tail=panel("low swept roof spoiler",spoiler,n,8,m["body"],car,(0,0,1),s)
     thickness=tail.modifiers.new("Closed spoiler edge","SOLIDIFY")
     thickness.thickness=.023
@@ -428,12 +494,14 @@ def projector(name,car,mat,y,z,ry,rz,depth,bulge,rear=False):
 
 def front(car,m,n,stage):
     head=[loop_at(HEADLAMP,s) for s in (-1,1)]
-    fog=[loop_at(FOG,s) for s in (-1,1)]
+    fog=[loop_at(duct,s) for s in (-1,1) for duct in FOG]
     cap_with_openings("Press-formed front apron",car,m["body"],n,False,[GRILLE,LOWER,*head,*fog])
-    for side,opening,duct in zip((-1,1),head,fog):
+    for side,opening in zip((-1,1),head):
         inner=inset("deep front lamp moulded side wall",car,m["black"],opening,False,-.067)
         lens_panel("dark zinc front headlight chassis",car,m["intake"],inner,False,-.069)
-        for y,z,ry,rz in ((.619,1.029,.052,.040),(.768,1.053,.047,.038)):
+        for x_px,z_px,rx_px,rz_px in FRONT_SHEET["right_optics_px"]:
+            (y,z),(edge,base)=front_outline(((x_px,z_px),(x_px+rx_px,z_px+rz_px)))
+            ry,rz=edge-y,z-base
             y*=side
             projector("turned chrome reflector",car,m["chrome"],y,z,ry,rz,-.046,.003)
             projector("convex tinted projector objective" if abs(y)>.7 else "inboard ribbed reflector chamber",
@@ -441,20 +509,20 @@ def front(car,m,n,stage):
             line("curved inner optical ring",car,m["chrome"],
                  [(y+ry*.91*cos(tau*i/20),z+rz*.89*sin(tau*i/20)) for i in range(20)],.0022,
                  recess=-.030,closed=True)
-        line("Light_Day rising outer light guide",car,m["day"],loop_at([(.559,1.010),(.626,.987),(.730,.995),
-             (.825,1.007),(.865,1.028),(.891,1.062),(.908,1.091)],side),.0046,recess=-.020)
+        line("Light_Day rising outer light guide",car,m["day"],loop_at(front_outline([(290,296),(307,298),(325,296),(342,293),(350,284),(353,276)]),side),.0046,recess=-.020)
         for y in (.900,.913):
             line("Light_Indicator_"+("Left" if side>0 else "Right")+" etched rib",car,m["amber"],
                  loop_at([(y,1.04),(y+.004,1.064),(y-.001,1.083)],side),.0026,recess=-.015)
         lens_panel("independent clear headlamp lens",car,m["lens"],opening,False,.0017)
-        inner=inset("side intake and fog lamp recess",car,m["trim"],duct,False,-.058)
-        lens_panel("lateral intake black backing",car,m["intake"],inner,False,-.059)
-        rim=loop_at([(.688,.566),(.826,.583),(.836,.569),(.812,.546),(.699,.539)],side)
-        lens_panel("Atlas HSE fog blade",car,m["atlas"],rim,False,-.015)
-        projector("inset fog lamp glass",car,m["optical"],side*.747,.557,.035,.012,-.010,.005)
+        for i,duct in enumerate(FOG):
+            opening=loop_at(duct,side)
+            inner=inset(f"D734230 side opening {i+1} return",car,m["trim"],opening,False,-.044)
+            lens_panel(f"D734230 side opening {i+1} backing",car,m["intake"],inner,False,-.046)
+            if i==1:
+                projector("recessed side fog lamp glass",car,m["optical"],side*.789,.602,.038,.009,-.025,.005)
     inner=inset("deep glossy grille surround",car,m["black"],GRILLE,False,-.034)
     lens_panel("independent radiator wall",car,m["intake"],inner,False,-.050)
-    for z,w in ((1.072,.465),(1.015,.445)):
+    for z,w in ((1.081,.455),(1.022,.435)):
         line("upper milled grille rail",car,m["atlas"],[(-w,z+.010),(0,z+.010),(w,z+.010)],
              .0035,recess=-.019)
         line("lower milled grille rail",car,m["atlas"],[(-w,z-.010),(0,z-.010),(w,z-.010)],
@@ -467,49 +535,64 @@ def front(car,m,n,stage):
     projector("Land Rover enamel oval mounting",car,m["badge"],.339,.992,.046,.017,-.012,.002)
     deep=inset("broad lower inlet moulding",car,m["trim"],LOWER,False,-.091)
     lens_panel("black lower cooling pack",car,m["intake"],deep,False,-.093)
-    for z,w in ((.486,.510),(.550,.509),(.603,.486)):
-        line("thick curved duct crossbar",car,m["black"],[(-w,z),(0,z+.009),(w,z)],.010,recess=-.034)
-    shield=[(-.541,.375),(-.475,.435),(.475,.435),(.541,.375),(.478,.325),(-.478,.325)]
-    lens_panel("HSE broad rolled lower skid panel",car,m["atlas"],shield,False,.006)
-    for y in (-.255,.255):
-        lens_panel("recess formed into undertray",car,m["intake"],
-                   [(y-.075,.343),(y-.063,.383),(y+.063,.383),(y+.075,.343)],False,.009)
+    for z,w in ((.541,.498),(.597,.494),(.652,.477),(.705,.443)):
+        line("D734230 lower inlet crossbar",car,m["black"],[(-w,z),(0,z+.006),(w,z)],
+             .0078,recess=-.034)
+    lens_panel("D734230 pressed silver skid plate",car,m["atlas"],FRONT_SKID,False,.010)
+    for outline in FRONT_SHEET["skid_embosses_px"]:
+        cover=front_outline(outline)
+        for i,point in enumerate(cover):
+            following=cover[(i+1)%len(cover)]
+            line("skid press-tool radius",car,m["atlas"],[point,following],.003,recess=.014)
+        lens_panel("raised skid plate embossment",car,m["atlas"],cover,False,.014)
+
+
+def rear_lamp_return(car,m,side):
+    # Fig. 11 shows a short taper into the quarter panel at the end of the
+    # horizontal lens, sharing the tailgate lens height.
+    outline=[(-2.275,.907),(-2.275,.973),(-2.103,.966),
+             (-2.046,.952),(-2.111,.928),(-2.209,.902)]
+    marks=[Vector((x,v,0.)) for x,v in outline]
+    positions=[]
+    for x,v in outline:
+        px,py,pz=door_surface(x,v,side,False,True)
+        positions.append((px,py+side*.005,pz))
+    faces=[tuple(reversed(tri)) if side<0 else tri for tri in tessellate_polygon([marks])]
+    surface("Light_Tail rear quarter lens return",positions,faces,m["red_lens"],car,True)
 
 
 def rear(car,m,n,stage):
     lights=[loop_at(TAIL_LAMP,s) for s in (-1,1)]
     cap_with_openings("Angular rear tailgate stamping",car,m["body"],n,True,
                       [*lights,PLATE_WELL],(.751,TAIL_END))
-    cap_with_openings("Angular bumper upper fold",car,m["body"],n,True,[],(.653,.751))
-    cap_with_openings("Angular bumper lower fold",car,m["trim"],n,True,[],(TAIL_START,.653))
+    diffuser=rear_outline(REAR_SHEET["valance_outline_px"])
+    cap_with_openings("Angular bumper upper fold",car,m["body"],n,True,[],(.675,.751))
+    cap_with_openings("Angular painted bumper corner wraps",car,m["body"],n,True,
+                      [diffuser],(TAIL_START,.675))
+    trough=inset("D718188 rear valance pressed return",car,m["trim"],diffuser,True,-.019)
+    lens_panel("D718188 dark lower diffuser panel",car,m["black"],trough,True,-.021)
     inside=inset("pressed number plate pocket",car,m["body"],PLATE_WELL,True,-.044)
     lens_panel("plate pocket glare shield",car,m["black"],inside,True,-.046)
     for side,opening in zip((-1,1),lights):
         inner=inset("long tail lens aperture depth",car,m["black"],opening,True,-.047)
         lens_panel("tail lamp backing frame behind outer lenses",car,m["intake"],inner,True,-.050)
-        p=loop_at([(.550,1.120),(.58,1.132),(.752,1.13),(.793,1.112),(.783,1.076),
-                   (.739,1.066),(.555,1.073)],side)
-        lens_panel("Light_Tail red inner optical element",car,m["red_lens"],p,True,-.018)
-        p=loop_at([(.800,1.136),(.933,1.138),(.926,1.114),(.876,1.101),
-                   (.851,1.067),(.807,1.071)],side)
-        lens_panel("Light_Tail folded_outer_red_wing",car,m["red_lens"],p,True,-.015)
-        p=loop_at([(.552,1.038),(.825,1.034),(.849,1.060),(.552,1.056)],side)
-        lens_panel("lower clear ribbed reverse lens",car,m["chrome"],p,True,-.021)
-        line("Light_Brake shaped red optic",car,m["optic_red"],
-             loop_at([(.580,1.119),(.571,1.092),(.608,1.088),(.732,1.087),(.774,1.103)],side),
-             .004,rear=True,recess=-.011)
+        red=rear_outline([(397,497),(415,498),(419,502),(419,511),(395,512)])
+        clear=rear_outline([(395,513),(419,513),(418,517),(394,519)])
+        lens_panel("Light_Tail red inner optical element",car,m["red_lens"],loop_at(red,side),True,-.014)
+        lens_panel("lower clear ribbed reverse lens",car,m["chrome"],loop_at(clear,side),True,-.017)
+        optical_ring=rear_outline([(401,499),(412,500),(416,504),(413,509),(400,509),(398,505)])
+        line("Light_Brake shaped red optic",car,m["optic_red"],loop_at(optical_ring,side),
+             .003,rear=True,recess=-.009,closed=True)
         lens_panel("continuous curved rear lamp clear cover",car,m["lens"],opening,True,.002)
+        rear_lamp_return(car,m,side)
     line("full width tailgate lower shut edge",car,m["black"],
-         [(-.910,.751),(-.78,.751),(-.40,.751),(.40,.751),(.78,.751),(.910,.751)],.0031,True,.004)
-    diffuser=[(-.841,.468),(-.781,.530),(-.629,.562),(-.498,.574),(-.368,.561),
-              (.368,.561),(.498,.574),(.629,.562),(.781,.530),(.841,.468),(.744,.326),(-.744,.326)]
-    lens_panel("pressed rear lower diffuser panel",car,m["trim"],diffuser,True,.013)
+         rear_outline(REAR_SHEET["tailgate_lower_shut_px"]),.0026,True,.0035)
     lens_panel("Atlas rear bumper centre inset",car,m["atlas"],
-               [(-.48,.356),(-.418,.418),(.418,.418),(.48,.356)],True,.018)
+               rear_outline(REAR_SHEET["skid_plate_px"]),True,.018)
     for side in (-1,1):
         lens_panel("reverse bumper red reflector",car,m["red_lens"],
                    loop_at([(.77,.50),(.858,.493),(.873,.473),(.817,.466)],side),True,.017)
-        pipe=group("turned rear exhaust trim",shell(side*.633,.389,True,.015),car)
+        pipe=group("turned rear exhaust trim",shell(side*.531,.365,True,.019),car)
         pipe.rotation_euler.z=pi/2
         radial("double wall exhaust rim",[(.05,-.014),(.052,.016),(.042,.017),(.038,.012),(.038,-.038)],
                m["chrome"],pipe,28)
@@ -674,7 +757,7 @@ def plates_and_letters(car,m,nose):
         sign=-1 if rear else 1
         label="Rear" if rear else "Front"
         basis=Matrix(((0,0,sign),(sign,0,0),(0,1,0)))
-        z=.994 if rear else .808
+        z=1.030 if rear else .808
         x=sign*(max(sign*shell(y,z+e,rear)[0] for y in (-.217,0,.217) for e in (-.069,0,.069))+.007)
         box(label+" pressed plate 440x140mm",(x,0,z),(.006,.44,.14),m["blue"],car,.002)
         plate_lettering(label+" game plate "+PLATE,font,(x+sign*.0045,0,z),basis,m["type"],car)
@@ -690,7 +773,7 @@ def plates_and_letters(car,m,nose):
         for index,(glyph,(left,right)) in enumerate(zip("RANGEROVER",slots)):
             y=sign*((left+right)*.5-center)*scale
             width=(right-left)*scale
-            z=(1.207 if rear else 1.135)-.004*(abs(y)/.44)**2
+            z=(1.207 if rear else 1.151)-.004*(abs(y)/.44)**2
             at,horizontal,upper=badge_pose(y,z,width,height,rear,nose)
             cast_badge_glyph(f"{label} RANGE ROVER raised {index} {glyph}",glyph,car,m["script"],
                              at,horizontal,upper,width,height)
@@ -723,6 +806,8 @@ def create(stage):
     car=group("RRS_L494_2015_BLACK")
     car["engineering_source"]="OEM p62 registered exterior / independent new surface mesh"
     car["angular_rear_revision"]="4005806"
+    car["bonnet_drawing_revision"]="USD718188S1-FIG14"
+    car["front_fascia_drawing"]="USD734230S1-FIG5"
     car["game_plate_text"]=PLATE
     car["game_vehicle_id"]="RRS_L494_2015_BLACK"
     car["lod"]=stage

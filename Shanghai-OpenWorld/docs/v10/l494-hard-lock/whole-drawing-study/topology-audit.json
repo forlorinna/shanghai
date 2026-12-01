@@ -1,0 +1,38 @@
+{
+  "master": {
+    "mesh_objects": 290,
+    "merged_vertices": 1981,
+    "removed_loose_vertices": 6,
+    "open_boundary_edges": 12419,
+    "non_manifold_branch_edges": 0,
+    "quad_faces": 39080,
+    "triangle_faces": 30151
+  },
+  "near": {
+    "mesh_objects": 290,
+    "merged_vertices": 1765,
+    "removed_loose_vertices": 6,
+    "open_boundary_edges": 10285,
+    "non_manifold_branch_edges": 0,
+    "quad_faces": 30702,
+    "triangle_faces": 17537
+  },
+  "middle": {
+    "mesh_objects": 290,
+    "merged_vertices": 1549,
+    "removed_loose_vertices": 5,
+    "open_boundary_edges": 8624,
+    "non_manifold_branch_edges": 0,
+    "quad_faces": 24618,
+    "triangle_faces": 9918
+  },
+  "traffic": {
+    "mesh_objects": 201,
+    "merged_vertices": 1429,
+    "removed_loose_vertices": 6,
+    "open_boundary_edges": 6401,
+    "non_manifold_branch_edges": 0,
+    "quad_faces": 12355,
+    "triangle_faces": 6457
+  }
+}
